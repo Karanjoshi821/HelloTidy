@@ -8,6 +8,7 @@ import {
   createOrderAction,
   markRecoverySentAction,
   recordRefundAction,
+  sendCustomerEmailAction,
   sendToShiprocketAction,
   setOrderTagsAction,
   updateContactAction,
@@ -38,6 +39,7 @@ import {
 } from "../../orders/labels";
 import { getOrderById, priceLocked } from "../../orders/service";
 import { invoiceBlocker, invoiceFileName } from "../../invoice/invoice";
+import { CUSTOMER_EMAIL_KINDS, CUSTOMER_EMAILS, customerEmailBlocker } from "../../notify/email";
 import { signedInvoicePath } from "../../invoice/response";
 import { adminOrderLimits } from "../../pricing";
 import { getStoreSettings } from "../../settings";
@@ -139,6 +141,11 @@ export const orderRoutes: Route[] = [
         transitions: STATUS_TRANSITIONS[order.status] ?? [],
         whatsapp,
         links: { customerPage: absoluteUrl(`/order/${order.publicToken}`), track: absoluteUrl("/track") },
+        emails: CUSTOMER_EMAIL_KINDS.map((kind) => ({
+          key: kind,
+          label: CUSTOMER_EMAILS[kind],
+          blocked: customerEmailBlocker(order, kind),
+        })),
         visit,
       };
     },
@@ -151,6 +158,13 @@ export const orderRoutes: Route[] = [
       runAction(updateStatusAction, { orderId: params.id, status: body.status, from: body.from, reason: body.reason, restock: body.restock }),
   },
   { method: "POST", path: "orders/:id/cod", access: "user", handler: ({ params }) => runAction(convertToCodAction, { orderId: params.id }) },
+  {
+    // Sends (or re-sends) one customer email: confirmation, shipped, delivered, cancelled, refund, delivery_failed.
+    method: "POST",
+    path: "orders/:id/email",
+    access: "user",
+    handler: ({ params, body }) => runAction(sendCustomerEmailAction, { orderId: params.id, kind: body.kind }),
+  },
   {
     // A 15-minute link to the invoice PDF: the app opens it in the phone's browser to save or share.
     method: "POST",

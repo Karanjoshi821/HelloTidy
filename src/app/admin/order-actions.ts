@@ -24,7 +24,13 @@ import {
   uuidField,
 } from "@/lib/form";
 import { notifyOrderConfirmed, notifyPaid } from "@/lib/notify";
-import { sendOrderConfirmationEmail, sendShippedEmail } from "@/lib/notify/email";
+import {
+  CUSTOMER_EMAIL_KINDS,
+  sendCustomerEmail,
+  sendOrderConfirmationEmail,
+  sendStatusEmail,
+  type CustomerEmail,
+} from "@/lib/notify/email";
 import {
   addOrderComment,
   BULK_ACTIONS,
@@ -55,9 +61,19 @@ const statusSchema = z.object({
   restock: checkboxField,
 });
 
-async function notifyShipped(orderId: string) {
+/** The customer email each status change sends. Cancelling an unpaid checkout sends nothing. */
+const STATUS_EMAIL: Partial<Record<(typeof ORDER_STATUSES)[number], CustomerEmail>> = {
+  shipped: "shipped",
+  delivered: "delivered",
+  cancelled: "cancelled",
+  rto: "delivery_failed",
+};
+
+async function emailStatusChange(orderId: string, status: (typeof ORDER_STATUSES)[number], actor: string) {
+  const kind = STATUS_EMAIL[status];
+  if (!kind) return;
   const order = await getOrderById(orderId);
-  if (order) await sendShippedEmail(order);
+  if (order) await sendStatusEmail(order, kind, actor);
 }
 
 export async function updateStatusAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -76,7 +92,7 @@ export async function updateStatusAction(_prev: ActionResult, formData: FormData
       restock: next === "cancelled" || next === "rto" ? restock : undefined,
     });
     applyStockEffect(effect);
-    if (next === "shipped") after(() => notifyShipped(orderId));
+    if (next !== "cancelled" || from !== "pending_payment") after(() => emailStatusChange(orderId, next, user.email));
     if (next === "cancelled") after(() => cancelOrderOnShiprocket(orderId, user.email));
   } catch (error) {
     return failure(error, "Couldn't update the status.");
@@ -155,7 +171,7 @@ export async function updateShippingAction(_prev: ActionResult, formData: FormDa
       await updateOrderStatus(orderId, "shipped", user.email, {
         from: from as (typeof ORDER_STATUSES)[number] | undefined,
       });
-      after(() => notifyShipped(orderId));
+      after(() => emailStatusChange(orderId, "shipped", user.email));
     }
   } catch (error) {
     return failure(error, "Couldn't save shipping details.");
@@ -252,7 +268,10 @@ export async function updateContactAction(_prev: ActionResult, formData: FormDat
   // Keep Shiprocket's copy of the address in step.
   if (inShiprocket) after(() => syncOrderToShiprocket(orderId, { actor: user.email, manual: true }));
   refresh();
-  return { ok: true, message: inShiprocket ? "Customer details saved, and updated in Shiprocket." : "Customer details saved." };
+  return {
+    ok: true,
+    message: inShiprocket ? "Customer details saved, and updated in Shiprocket." : "Customer details saved.",
+  };
 }
 
 /** Sends (or re-sends) one order to Shiprocket from the order page. */
@@ -279,6 +298,10 @@ export async function recordRefundAction(_prev: ActionResult, formData: FormData
   const { orderId, ...input } = parsed.data;
   try {
     const { fullyRefunded } = await recordRefund(orderId, input, user.email);
+    after(async () => {
+      const order = await getOrderById(orderId);
+      if (order) await sendStatusEmail(order, "refund", user.email, input.amount);
+    });
     refresh();
     return { ok: true, message: fullyRefunded ? "Refund recorded. The order is fully refunded." : "Refund recorded." };
   } catch (error) {
@@ -304,6 +327,12 @@ export async function bulkOrdersAction(_prev: ActionResult, formData: FormData):
   try {
     const result = await bulkOrderAction(ids, action, user.email, { tag: tag ?? undefined });
     applyStockEffect(result.stock);
+    const bulkStatus = action === "mark_shipped" ? "shipped" : action === "mark_delivered" ? "delivered" : null;
+    if (bulkStatus) {
+      after(async () => {
+        for (const id of result.updated) await emailStatusChange(id, bulkStatus, user.email);
+      });
+    }
     refresh();
     const lines = [`${BULK_ACTIONS[action]}: ${result.done} updated.`];
     if (result.skipped.length) {
@@ -373,7 +402,7 @@ export async function createOrderAction(_prev: ActionResult, formData: FormData)
   try {
     const { order, created, stock } = await createManualOrder(parsed.data, user.email);
     applyStockEffect(stock);
-    if (created && order.email) after(() => sendOrderConfirmationEmail(order));
+    if (created && order.email) after(() => sendOrderConfirmationEmail(order, user.email));
     orderId = order.id;
   } catch (error) {
     if (error instanceof PriceChangedError) {
@@ -400,4 +429,25 @@ export async function markRecoverySentAction(orderId: string): Promise<void> {
     if (!(error instanceof OrderError)) console.error("[admin] recovery log", error);
   }
   refresh();
+}
+
+/** Sends (or re-sends) one customer email from the order page or the app, and says whether it went. */
+export async function sendCustomerEmailAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = z
+    .object({
+      orderId: uuidField,
+      kind: z.enum(CUSTOMER_EMAIL_KINDS as [CustomerEmail, ...CustomerEmail[]], "Choose an email."),
+    })
+    .safeParse(formObject(formData));
+  if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
+  try {
+    const order = await getOrderById(parsed.data.orderId);
+    if (!order) return { ok: false, message: "Order not found." };
+    const result = await sendCustomerEmail(order, parsed.data.kind, { actor: user.email, manual: true });
+    refresh();
+    return result;
+  } catch (error) {
+    return failure(error, "Couldn't send the email.");
+  }
 }

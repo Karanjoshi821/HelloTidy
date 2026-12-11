@@ -517,7 +517,13 @@ export async function bulkOrderAction(
   action: BulkAction,
   actor: string,
   opts: { tag?: string } = {},
-): Promise<{ done: number; skipped: { orderNumber: string; reason: string }[]; stock: StockEffect }> {
+): Promise<{
+  done: number;
+  /** Ids of the orders the action changed. */
+  updated: string[];
+  skipped: { orderNumber: string; reason: string }[];
+  stock: StockEffect;
+}> {
   const db = await getDb();
   const rows = await db
     .select({ id: orders.id, orderNumber: orders.orderNumber, status: orders.status, tags: orders.tags })
@@ -525,6 +531,7 @@ export async function bulkOrderAction(
     .where(inArray(orders.id, ids.slice(0, 100)));
   const skipped: { orderNumber: string; reason: string }[] = [];
   const effects: StockEffect[] = [];
+  const updated: string[] = [];
   let done = 0;
 
   for (const row of rows) {
@@ -568,12 +575,13 @@ export async function bulkOrderAction(
         }
       }
       done++;
+      updated.push(row.id);
     } catch (error) {
       if (!(error instanceof OrderError)) throw error;
       skipped.push({ orderNumber: row.orderNumber, reason: error.message });
     }
   }
-  return { done, skipped, stock: mergeStockEffects(...effects) };
+  return { done, updated, skipped, stock: mergeStockEffects(...effects) };
 }
 
 /** Customers who started paying online and didn't finish (older than 15 minutes, so not still paying). */
