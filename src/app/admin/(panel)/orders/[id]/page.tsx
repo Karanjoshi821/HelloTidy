@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Ban, CheckCircle2, Phone, Printer, Receipt, TriangleAlert, UserRound } from "lucide-react";
+import { Ban, CheckCircle2, FileText, Phone, Printer, Receipt, TriangleAlert, UserRound } from "lucide-react";
 import {
   addCommentAction,
   convertToCodAction,
@@ -115,6 +115,16 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             >
               <Receipt className="size-4" /> Receipt
             </a>
+            {order.status !== "pending_payment" && (
+              <a
+                href={`/admin/orders/${order.id}/invoice`}
+                target="_blank"
+                rel="noopener"
+                className={buttonClasses("outline", "sm")}
+              >
+                <FileText className="size-4" /> Invoice (PDF)
+              </a>
+            )}
           </>
         }
       />

@@ -46,7 +46,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   // PGlite (local dev database) loads WASM files at runtime; keep it out of the bundle.
-  serverExternalPackages: ["@electric-sql/pglite"],
+  // pdfkit (invoices) reads font metrics from files beside its code; bundling moves them.
+  serverExternalPackages: ["@electric-sql/pglite", "pdfkit"],
+  // The invoice PDF reads its fonts and logo from assets/invoice at runtime.
+  outputFileTracingIncludes: {
+    "/admin/orders/*/invoice": ["./assets/invoice/**/*"],
+    "/api/invoice/*": ["./assets/invoice/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

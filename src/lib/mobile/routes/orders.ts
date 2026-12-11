@@ -36,7 +36,9 @@ import {
   STATUS_LABELS,
   STATUS_TRANSITIONS,
 } from "../../orders/labels";
-import { priceLocked } from "../../orders/service";
+import { getOrderById, priceLocked } from "../../orders/service";
+import { invoiceBlocker, invoiceFileName } from "../../invoice/invoice";
+import { signedInvoicePath } from "../../invoice/response";
 import { adminOrderLimits } from "../../pricing";
 import { getStoreSettings } from "../../settings";
 import { VISITOR_FILTERS, getOrderVisit } from "../../visitors/reports";
@@ -149,6 +151,20 @@ export const orderRoutes: Route[] = [
       runAction(updateStatusAction, { orderId: params.id, status: body.status, from: body.from, reason: body.reason, restock: body.restock }),
   },
   { method: "POST", path: "orders/:id/cod", access: "user", handler: ({ params }) => runAction(convertToCodAction, { orderId: params.id }) },
+  {
+    // A 15-minute link to the invoice PDF: the app opens it in the phone's browser to save or share.
+    method: "POST",
+    path: "orders/:id/invoice-link",
+    access: "user",
+    handler: async ({ params }) => {
+      const order = await getOrderById(params.id);
+      if (!order) throw notFound("Order");
+      const blocked = invoiceBlocker(order);
+      if (blocked) throw invalid(blocked);
+      const { path, expiresAt } = signedInvoicePath(order.id);
+      return { url: absoluteUrl(path), downloadUrl: absoluteUrl(`${path}&download=1`), expiresAt, fileName: invoiceFileName(order.orderNumber) };
+    },
+  },
   {
     method: "POST",
     path: "orders/:id/shipping",
