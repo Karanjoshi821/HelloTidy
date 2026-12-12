@@ -101,6 +101,9 @@ const cleaningGuidePaths = [
   "/guides/how-to-clean-switch-board",
   "/guides/how-to-clean-bathroom-tiles",
   "/guides/how-to-remove-stains-from-walls",
+  "/guides/how-to-clean-white-shoes",
+  "/guides/how-to-remove-hard-water-stains",
+  "/guides/what-is-a-magic-eraser",
 ];
 const retiredGuidePath = "/guides/clean-switchboards-tiles-kitchen-grime";
 

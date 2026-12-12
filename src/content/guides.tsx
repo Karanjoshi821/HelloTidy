@@ -220,7 +220,12 @@ export const guides: Guide[] = [
       "Wet the magic eraser with clean water, squeeze out the excess and gently rub the mark with a corner. Wipe the area with a cloth, then rinse the sponge so you can use it again. Test a small hidden spot first on painted walls and other suitable surfaces where you are unsure of the finish.",
     worksOn: ["Spot-tested washable matte walls", "Suitable bathroom tiles", "Rubber shoe soles"],
     avoidOn: ["Glossy or polished finishes", "Screens", "Non-stick coatings", "Skin"],
-    related: ["how-to-remove-crayon-from-walls", "how-to-clean-switch-board", "how-to-clean-bathroom-tiles"],
+    related: [
+      "what-is-a-magic-eraser",
+      "how-to-clean-switch-board",
+      "how-to-clean-bathroom-tiles",
+      "how-to-clean-white-shoes",
+    ],
     body: () => (
       <>
         <h2>What is a magic eraser and how does it work?</h2>
@@ -565,7 +570,7 @@ export const guides: Guide[] = [
       "Sound grout after a spot test",
     ],
     avoidOn: ["Glossy or polished tiles", "Marble and polished stone", "Loose or crumbling grout"],
-    related: ["how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls"],
+    related: ["how-to-remove-hard-water-stains", "how-to-use-magic-eraser-sponge"],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -747,7 +752,7 @@ export const guides: Guide[] = [
       "To remove stains from a painted wall, start with a soft dry cloth and check whether the paint can be washed. On washable paint, try a barely damp cloth first and save a spot-tested magic eraser for small scuffs on a suitable matte finish. Stop if paint transfers or the sheen changes, and deal with the source of moisture if you see damp or mould.",
     worksOn: ["Spot-tested washable matte emulsion", "Small surface scuffs and pencil marks"],
     avoidOn: ["Glossy enamel and chalky distemper", "Peeling paint", "Damp or mould patches"],
-    related: ["how-to-remove-crayon-from-walls", "how-to-use-magic-eraser-sponge", "how-to-clean-switch-board"],
+    related: ["how-to-remove-crayon-from-walls", "how-to-clean-switch-board", "what-is-a-magic-eraser"],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -913,6 +918,578 @@ export const guides: Guide[] = [
       {
         q: "Can I wash off black fungus on a painted wall?",
         a: "Find and fix the moisture source first. Ventilate where possible and ask a professional to check recurring damp, seepage or widespread mould. Skip the magic eraser on damp patches.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-clean-white-shoes",
+    title: "How to Clean White Shoes, From Uppers to Soles",
+    metaTitle: "How to Clean White Shoes and Sneakers",
+    cardTitle: "Clean white shoes and sneakers",
+    cover: {
+      src: "/images/uses/guide-white-shoes.webp",
+      alt: "White canvas sneakers with scuffed rubber soles beside a white sponge and green cloth",
+    },
+    description:
+      "Clean white shoes by material, from scuffed rubber soles to canvas, mesh and leather uppers. Get tips for washing laces and drying in the shade.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Brush off dry dirt, then clean each part of your white shoes according to its material. Use mild soap and a soft brush on suitable canvas or mesh, and a damp magic eraser on scuffs on spot-tested white rubber sole edges. Wash the laces separately and let the shoes air-dry in the shade. Use a leather cleaner for genuine leather and a dry suede brush for suede or nubuck.",
+    worksOn: ["Spot-tested white rubber soles and midsole edges", "Suitable smooth synthetic uppers after a spot test"],
+    avoidOn: ["Suede and nubuck", "Glossy, painted or printed trim", "Delicate mesh and knit"],
+    related: ["what-is-a-magic-eraser", "how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A soft shoe brush and two clean, light-coloured cloths</li>
+          <li>A bowl of cold water and a little mild soap for washable fabric and laces</li>
+          <li>A small piece of the {productLink} for scuffed white rubber</li>
+          <li>Plain white paper to help the shoes hold their shape while drying</li>
+          <li>Leather cleaner or a suede brush and suede eraser if your shoes need them</li>
+        </ul>
+        <p>
+          Check the care label or look up the exact pair before you start. A white school shoe might have a canvas upper
+          with a rubber toe, while a white trainer can have mesh, imitation leather and a painted midsole on the same
+          shoe. Treat each part separately and follow the maker&apos;s directions for the pair. See the{" "}
+          <a href="https://www.nike.com/gb/a/how-to-clean-shoes/">Nike guide to hand-cleaning shoes by material</a>.
+        </p>
+
+        <h2>How to clean white sneakers by hand</h2>
+        <ol>
+          <li>
+            <strong>Take out the laces and brush away dry dirt.</strong> Loosen the laces so you can reach the tongue
+            and the fabric around the eyelets. If you picked up mud in the monsoon, let the surface mud dry before
+            brushing it off. Clear grit from the tread with a separate brush or clean the brush before touching the
+            upper.
+          </li>
+          <li>
+            <strong>Check the material and test a hidden spot.</strong> Try your chosen cleaner or tool on a discreet
+            patch of the same material. Wipe the patch and let it dry so you can see if the colour, texture or shine
+            changes. A successful test on the sole tells you only about that part of the shoe.
+          </li>
+          <li>
+            <strong>Clean the upper with the method below.</strong> Work on small areas and use just enough moisture to
+            clean the surface. Wipe soap away with a clean damp cloth before it dries, then blot excess moisture. Change
+            to a clean part of the cloth whenever it picks up dirt.
+          </li>
+          <li>
+            <strong>Clean the sole edges separately.</strong> Start with a soft damp cloth. For a scuff left on plain
+            white rubber, use a damp, well-squeezed melamine sponge after a spot test. Keep the damp foam below the seam
+            between the upper and the sole.
+          </li>
+          <li>
+            <strong>Dry the shoes and laces in the shade.</strong> Wipe off excess moisture and loosely stuff the shoes
+            with plain white paper. Open up the tongues so air can reach the inside. Put the laces back when everything
+            is dry, including the fabric under the tongue.
+          </li>
+        </ol>
+
+        <h2>How to clean white shoe soles and midsole edges</h2>
+        <p>
+          The midsole edge is the band you see from the side, between the upper and the part that touches the ground.
+          Try a magic eraser on a black or grey scuff on a plain white rubber edge. Dip the foam in clean water, then
+          squeeze until it stops dripping. Use a corner to follow the mark with light pressure. Wipe with a cloth to
+          pick up the dirt and any bits of foam, then check the rubber before doing any more.
+        </p>
+        <p>
+          Treat painted midsoles, shiny trim and printed lettering according to the maker&apos;s care instructions. For
+          dirt wedged in a patterned tread, use a soft brush and wipe the dirt away. If the dry rubber has yellowed
+          through the material or there is a worn patch, leave it alone. More rubbing can wear the edge further. See the{" "}
+          <Link href="/white-shoe-cleaner-sponge">white shoe cleaner sponge</Link> page for more on cleaning rubber.
+        </p>
+
+        <h2>How to clean the upper by material</h2>
+        <h3>Canvas</h3>
+        <p>
+          Use a soft brush with a little mild soap in cold water. Brush gently across the fabric, paying attention to
+          the toe and the seams where dust settles. Wipe with a damp cloth and air-dry in the shade. If you try a magic
+          eraser on a small mark, use very light pressure after testing a hidden spot. The foam can roughen the fibres.
+          If the weave starts to look fuzzy, stop and stick with the cloth.
+        </p>
+        <h3>Synthetic and leather-look uppers</h3>
+        <p>
+          Wipe smooth synthetic panels with a soft cloth, using a little water if the care instructions allow it. If a
+          scuff remains, test a barely damp piece of melamine foam on a hidden patch of the same finish. Use very light
+          pressure and keep clear of printed logos and glossy coatings. Let the patch dry before checking it.
+        </p>
+        <h3>Genuine leather</h3>
+        <p>
+          Use a leather cleaner suitable for the shoe&apos;s finish and test it in a discreet place first. Apply it with
+          a soft cloth as directed. Avoid soaking the leather or letting water collect in the seams. Keep the melamine
+          sponge off the upper, especially if the leather is glossy or has a delicate finish.
+        </p>
+        <h3>Mesh and knit</h3>
+        <p>
+          Use a soft brush with a little mild soap and water if the maker allows it. Work gently with the weave and blot
+          away soap with a damp cloth. Keep abrasive sponges off the threads. On mixed-material trainers, use the soft
+          brush for the fabric and reserve the melamine foam for the suitable rubber edge.
+        </p>
+        <h3>Suede and nubuck</h3>
+        <p>
+          Let the material dry, then lift dust with a brush made for suede or nubuck. Use a suede eraser on a small mark
+          if the maker recommends one. Keep the magic eraser away from these materials and avoid soaking them in water.
+          Check the heel and toe for small suede panels before cleaning the rest of the shoe.
+        </p>
+
+        <h2>Wash the laces and dry the shoes</h2>
+        <p>
+          Hand-wash ordinary washable laces separately in mild soapy water, rinse them and hang them in the shade. Keep
+          the shoes away from harsh direct sun and heaters to help avoid yellowing and heat damage. Change the paper if
+          it becomes damp, and leave the pair out of the shoe cupboard until it is dry. Follow the shoe maker&apos;s
+          instructions before using a washing machine. See the{" "}
+          <a href="https://www.vans.com/en-us/news/how-to-clean-vans-shoes">Vans guide to cleaning and drying shoes</a>.
+        </p>
+
+        <p>
+          If a white lace looks grey only where it crosses the eyelets, work a little soapy water into those spots with
+          your fingers before rinsing. While the laces are out, wipe dust from the tongue with the method suited to its
+          material. Use a clean cloth to blot around the toe and heel, where damp fabric can take longer to dry. On a
+          humid day, pick a shaded spot with airflow. Check inside the toes with your fingers before wearing the pair
+          again. If the shoes have removable insoles, take them out to air separately if the maker allows it. Put them
+          back only when both the shoes and insoles feel dry.
+        </p>
+
+        <h2>Where not to use the sponge and when to stop</h2>
+        <p>
+          Skip the sponge on suede, nubuck, glossy panels and coloured details that might lose their finish. Stop if the
+          sponge picks up colour, the surface dulls or fibres begin to lift. If a dark line remains on the dry shoe,
+          look closely before rubbing again. A cut or scrape in the material will still be there after the surface dirt
+          is gone.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "White shoes kaise saaf kare?",
+        a: "Brush off dust first. Hand-clean washable canvas or mesh with mild soap and a soft brush. Use a well-squeezed magic eraser on spot-tested white rubber edges, then let the shoes dry in the shade.",
+      },
+      {
+        q: "How do I clean the white sole of my shoes?",
+        a: "Brush away grit and wipe with a soft damp cloth. For scuffs on plain white rubber, spot-test a damp magic eraser and rub lightly. Wipe off the residue and keep the foam away from the fabric and painted trim.",
+      },
+      {
+        q: "Can I wash white sneakers in the washing machine?",
+        a: "Only if the shoe maker specifically allows it for your pair. Follow its cycle and drying instructions. Otherwise, hand-clean each material and wash the laces separately.",
+      },
+      {
+        q: "Can I use a magic eraser on white leather shoes?",
+        a: "Use a suitable leather cleaner on genuine leather. A small piece of damp melamine foam can help with a scuff on some smooth synthetic uppers, after a spot test. Skip glossy or printed areas.",
+      },
+      {
+        q: "How do I dry white shoes without yellowing them?",
+        a: "Wipe off soap and blot excess water. Loosely stuff the shoes with plain white paper and let them air-dry in a ventilated spot away from harsh sun and heaters.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-remove-hard-water-stains",
+    title: "How to Remove Hard Water Stains from Tiles, Taps and Glass",
+    metaTitle: "How to Remove Hard Water Stains",
+    cardTitle: "Remove hard water stains",
+    cover: {
+      src: "/images/uses/guide-hard-water-stains.webp",
+      alt: "White water marks on sage bathroom tiles above a basin with a white sponge and green cloth",
+    },
+    description:
+      "Remove hard water stains from tiles, taps, shower glass and buckets. Learn when to use a damp sponge, when to descale and what to avoid.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Wipe the surface with a soft cloth and check what remains once it dries. A damp magic eraser may lift light hard water film from spot-tested matte ceramic tiles and suitable plastic buckets. For a rough, chalky deposit, use a descaler approved for the surface or white vinegar if the maker allows it. Rinse and dry. Keep the sponge off polished chrome and coated glass, and keep acids off marble.",
+    worksOn: [
+      "Light film on spot-tested matte ceramic tiles",
+      "Light marks on suitable matte plastic buckets and mugs",
+    ],
+    avoidOn: ["Polished chrome or glossy tiles", "Coated shower glass", "Marble and polished stone"],
+    related: ["how-to-clean-bathroom-tiles", "what-is-a-magic-eraser", "how-to-use-magic-eraser-sponge"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>Soft microfibre cloths and clean water for wiping, rinsing and drying</li>
+          <li>A small piece of the {productLink} for a light film on a suitable surface</li>
+          <li>A surface-approved descaler or plain white vinegar where the maker allows it</li>
+          <li>A non-abrasive glass cleaner approved for your shower panel</li>
+          <li>A squeegee and any gloves recommended on the cleaner label</li>
+        </ul>
+        <p>
+          Open a window or run the exhaust fan when using a descaler. Follow the label for dilution, contact time,
+          ventilation and rinsing. Never mix bleach with vinegar, acidic descaler or other cleaners. Bleach and acid can
+          release dangerous fumes. If another product is already on the surface, rinse it away thoroughly before
+          changing cleaners. See the{" "}
+          <a href="https://www.cdc.gov/hygiene/about/cleaning-and-disinfecting-with-bleach.html">
+            CDC guidance on using bleach safely
+          </a>
+          .
+        </p>
+
+        <h2>Is it hard water scale or soap scum?</h2>
+        <p>
+          A borewell supply or municipal tap water can leave a pale ring around a bucket or drip marks below a tap.
+          Hardness comes mainly from dissolved calcium and magnesium. When water dries on a surface, minerals can stay
+          behind as spots or a chalky crust called scale. Soap scum forms when soap reacts with minerals in hard water.
+          It can look cloudy and collect around the soap dish or where soapy water splashes. The{" "}
+          <a href="https://www.usgs.gov/water-science-school/science/hardness-water">
+            U.S. Geological Survey explanation of water hardness
+          </a>{" "}
+          covers both kinds of deposit.
+        </p>
+        <p>
+          Look at the surface when it is dry. A faint haze may come away with a damp cloth. A rough white ring that
+          follows the waterline in your bath mug is more likely to be built-up scale. In a shower both films can sit on
+          the same tile. Start by washing away any soapy residue with a mild cleaner suitable for the surface, rinse it
+          off and let the surface dry. Then judge the mark that remains.
+        </p>
+
+        <h2>How to remove hard water stains from tiles</h2>
+        <ol>
+          <li>
+            <strong>Check the tile, grout and nearby fittings.</strong> Read the care instructions or ask the supplier
+            if you cannot identify the finish. A cleaner that suits the tile may still damage the grout sealer or the
+            metal trim. If you are unsure about compatibility, start with a soft cloth and a cleaner the maker approves.
+          </li>
+          <li>
+            <strong>Try a gentle wipe for fresh marks.</strong> Wipe with a soft damp cloth. If a thin film stays on
+            suitable matte ceramic, test a small piece of damp melamine foam on a hidden patch. Squeeze it until it
+            stops dripping, rub lightly and wipe the patch. Let it dry and check the finish before working on the mark.
+          </li>
+          <li>
+            <strong>Use a compatible cleaner for heavier scale.</strong> Stop rubbing once you reach a rough deposit.
+            Choose a descaler approved for the tile and the grout, or use plain white vinegar only if the surface maker
+            allows it. Apply and leave it on for the time specified in the cleaner label or the surface care directions.
+            Keep it off nearby finishes unless it is approved for them too.
+          </li>
+          <li>
+            <strong>Rinse, dry and check.</strong> Wipe off the loosened deposit, rinse thoroughly and dry with a soft
+            cloth or squeegee. Let the area dry completely before deciding whether any scale remains. Stop if you see a
+            change in colour, sheen or texture. Keep people off a wet tiled floor until it is dry.
+          </li>
+        </ol>
+        <p>
+          For cleaning the rest of the shower or the lines between the tiles, follow our{" "}
+          <Link href="/guides/how-to-clean-bathroom-tiles">bathroom tiles and grout guide</Link>.
+        </p>
+
+        <p>
+          If one tile has heavy scale and the others only have a haze, deal with the thick patch on its own. Apply an
+          approved cleaner as directed and work in a small area so you can control where it goes. Pay attention to where
+          the liquid will run when you rinse, especially if the splashback sits above a stone ledge or there is a metal
+          strip at the bottom. If you cannot keep the cleaner off an incompatible finish, use a method approved for all
+          the surfaces it can reach.
+        </p>
+
+        <h2>Choose a method for taps, glass and buckets</h2>
+        <h3>Chrome taps</h3>
+        <p>
+          Start with a soft cloth dampened with water. If the tap maker allows diluted white vinegar, dampen a soft
+          cloth with it, wipe the spot briefly, then rinse well and dry. Follow the directions for your particular
+          finish, especially around the base where liquid can collect. Never use a magic eraser or abrasive pad on
+          polished chrome. See{" "}
+          <a href="https://solutions.moen.com/Article_Library/Faucet_Finish_Care_and_Cleaning">
+            Moen&apos;s faucet finish care guidance
+          </a>
+          .
+        </p>
+        <h3>Glass shower panels</h3>
+        <p>
+          Start with a clean, soft cloth and a non-abrasive cleaner suited to your glass. If the panel has a coating,
+          follow the coating maker&apos;s care directions and keep abrasives off the glass. When the glass type is
+          unknown, check before trying a descaler. Rinse as directed and dry the panel so you can see which marks are
+          left. See{" "}
+          <a href="https://assist.kohler.com/en/shower-doors/Shower-Door-CleanCoat-Glass-Treatment">
+            Kohler&apos;s care advice for coated shower glass
+          </a>
+          .
+        </p>
+        <h3>Plastic bath buckets and mugs</h3>
+        <p>
+          Wash with mild soap, rinse and check the waterline. A damp sponge may help with a thin film on a plain matte
+          plastic bucket or bath mug after a spot test. Keep the foam off printed designs. For a thick ring, use a
+          descaler only if it is suitable for that plastic, then rinse thoroughly and leave the item to dry.
+        </p>
+
+        <p>
+          A waterline ring can be easier to see once the plastic is dry. On a coloured bucket, check for a pale patch
+          where you tested the sponge before using it on the rest of the ring. If the surface changes, switch to the
+          cleaning method the bucket maker recommends. Check the flat bottom separately if water tends to pool there
+          when you put the bucket away.
+        </p>
+
+        <h2>Where to stop and how to prevent new marks</h2>
+        <p>
+          Keep vinegar and acidic descalers off marble and other natural stone. Use a stone-safe cleaner instead. If the
+          area has sealed grout, check which products the sealer maker allows before trying an acid. On any surface,
+          stop if the finish dulls, colour comes off or the material starts to feel rougher. See the{" "}
+          <a href="https://www.cleaninginstitute.org/cleaning-tips/clean-home/ask-aci/ask-aci-cleaning-vinegar">
+            American Cleaning Institute&apos;s advice on cleaning with vinegar
+          </a>
+          .
+        </p>
+        <p>
+          After bathing, squeegee the glass and tiles around the shower and wipe taps dry with a soft cloth. Empty
+          buckets and bath mugs after use and let them drain. Dry the ledge around the basin as well, especially at the
+          base of the tap. Removing the droplets gives the minerals less chance to settle there again.
+        </p>
+        <p>
+          If white spots keep coming back around one tap, wipe it dry and see where the next drop comes from. A tap that
+          drips after use can keep leaving a mark in the same place. Fixing the drip can save you from cleaning the same
+          patch over and over. For glass, make a pass with the squeegee from top to bottom and wipe the lower edge where
+          the last drops gather.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How do I remove white hard water stains from bathroom tiles?",
+        a: "Start with a soft damp cloth. Try a damp magic eraser on a light film on spot-tested matte ceramic. For a chalky crust, choose a descaler approved for both the tile and grout, then rinse thoroughly and dry.",
+      },
+      {
+        q: "Can vinegar remove hard water stains from taps?",
+        a: "Diluted white vinegar can help if the tap maker allows it for your finish. Wipe briefly with a soft cloth, rinse well and dry. Keep abrasive pads and melamine foam off polished chrome.",
+      },
+      {
+        q: "How do I get hard water marks off shower glass?",
+        a: "Use a soft cloth and a cleaner approved for your type of glass. Follow the maker's instructions for coated glass, avoid abrasive sponges and dry the panel after cleaning.",
+      },
+      {
+        q: "Is soap scum the same as limescale?",
+        a: "Limescale is a mineral deposit. Soap scum forms when soap reacts with minerals in hard water. The two can overlap, so rinse away soap residue before dealing with the deposit underneath.",
+      },
+      {
+        q: "Can I use vinegar on hard water stains on marble?",
+        a: "Keep vinegar and other acidic cleaners off marble. They can dull or etch the stone. Use a cleaner approved for your stone and ask the supplier about stubborn marks.",
+      },
+    ],
+  },
+  {
+    slug: "what-is-a-magic-eraser",
+    title: "What Is a Magic Eraser and How Does It Work?",
+    metaTitle: "What Is a Magic Eraser? How Melamine Works",
+    cardTitle: "What is a magic eraser?",
+    cover: {
+      src: "/images/uses/guide-magic-eraser.webp",
+      alt: "White melamine sponge and a cut piece beside a bowl of water and a folded green cloth",
+    },
+    description:
+      "Find out how a melamine sponge lifts scuffs with water, where to use it, which finishes it can scratch and how to handle worn foam.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "A magic eraser is a cleaning sponge made from melamine foam. Its fine, hard strands lift some surface marks through gentle abrasion when you rub with a damp piece. Try it on scuffs on suitable rubber, matte plastic or washable matte paint after a spot test. Keep it off skin, glossy or polished finishes, screens and non-stick cookware.",
+    worksOn: [
+      "Scuffs on spot-tested white rubber",
+      "Marks on suitable matte plastic",
+      "Washable matte paint after a spot test",
+    ],
+    avoidOn: ["Skin and face", "Glossy or polished finishes", "Non-stick cookware", "Screens and spectacles"],
+    related: ["how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls", "how-to-clean-white-shoes"],
+    body: () => (
+      <>
+        <h2>What is a melamine sponge made of?</h2>
+        <p>
+          Melamine foam is made from a resin that forms a web of very fine, hard strands. The tiny pockets in the web
+          connect to each other, which is what open-cell foam means. The strands are stiff on their own, but the whole
+          block feels light and can flex in your hand. The same family of foam is also used for acoustic insulation. For
+          an example of both applications, see the{" "}
+          <a href="https://plastics-rubber.basf.com/northamerica/en/performance_polymers/products/basotect">
+            BASF page on its Basotect melamine resin foam
+          </a>
+          .
+        </p>
+
+        <h2>How does a magic eraser work with water?</h2>
+        <p>
+          As the strands move across a mark, they act a little like very fine sandpaper. That rubbing action is called
+          micro-abrasion. It can loosen material sitting on the surface, such as a grey rubber scuff on a shoe sole.
+          Water wets the foam and helps you wipe or rinse away the loosened dirt. For plain melamine foam such as the
+          Hello Tidy sponge, clean water is enough. The strands do the rubbing even when you can barely feel it.
+        </p>
+        <p>
+          The same rubbing can also wear the surface underneath the mark. This is especially easy to see when a shiny
+          patch turns dull or a coloured finish transfers to the sponge. Start with the gentlest tool that might do the
+          job. For dust on a plastic chair or loose dirt on a shoe, that may be a soft cloth or brush. Save the foam for
+          a small mark that remains on a suitable surface.
+        </p>
+        <p>
+          A scuff is sometimes material that has rubbed off onto another surface. Think of a dark shoe mark just above
+          the skirting. If the paint is washable and matte, a spot test can tell you whether to try the foam. A nick
+          where paint has already chipped away needs a touch-up. Look at the mark in daylight first. If the paint is
+          missing or the plastic is gouged, further rubbing can make the worn area larger.
+        </p>
+
+        <h2>What you need</h2>
+        <ul>
+          <li>A plain melamine foam sponge, such as the {productLink}</li>
+          <li>A bowl of clean water and a soft cloth for wiping the cleaned area</li>
+          <li>Scissors if you want to cut a small piece for a corner or a thin line</li>
+        </ul>
+
+        <h2>How to use a magic sponge on a small mark</h2>
+        <ol>
+          <li>
+            <strong>Check the surface.</strong> Read the care instructions if you have them. Choose a hidden spot on the
+            same material and finish. A test on the back of a chair only helps if the plastic and its finish match the
+            part you plan to clean.
+          </li>
+          <li>
+            <strong>Wet, squeeze and test.</strong> Dip the foam in clean water. Squeeze out the excess without
+            twisting, then rub the test spot lightly. Wipe it and wait for it to dry so you can check the colour,
+            texture and sheen in good light.
+          </li>
+          <li>
+            <strong>Work on the mark and wipe.</strong> If the test patch looks fine, use a damp corner on the mark
+            itself. Pick up dirt and any foam bits with a clean cloth. Check the surface before going over it again.
+            Rinse the piece and squeeze it out before reusing it.
+          </li>
+        </ol>
+
+        <h2>Magic eraser uses around the home</h2>
+        <p>
+          Use this table to choose a starting point for the mark you have. Follow the surface guide first if you are
+          dealing with painted walls, electrical fittings or a mix of materials on one item.
+        </p>
+        <table className="my-4 w-full table-fixed border-collapse text-left text-sm sm:text-base">
+          <thead className="bg-brand-soft">
+            <tr>
+              <th scope="col" className="w-1/3 p-3">
+                Surface
+              </th>
+              <th scope="col" className="p-3">
+                What to try and where to read more
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            <tr>
+              <th scope="row" className="p-3 align-top">
+                Washable matte walls
+              </th>
+              <td className="p-3">
+                Spot-test for crayon or scuffs. See{" "}
+                <Link href="/guides/how-to-remove-stains-from-walls">wall stains</Link>,{" "}
+                <Link href="/guides/how-to-remove-crayon-from-walls">crayon and pen marks</Link> and the{" "}
+                <Link href="/magic-eraser-for-walls">magic eraser for walls</Link> page.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="p-3 align-top">
+                Switch boards
+              </th>
+              <td className="p-3">
+                Read <Link href="/guides/how-to-clean-switch-board">how to clean a switch board safely</Link> before
+                trying a damp sponge. Switch off power first and keep all openings dry.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="p-3 align-top">
+                Matte tiles
+              </th>
+              <td className="p-3">
+                Try a spot-tested patch of light soap film. See{" "}
+                <Link href="/guides/how-to-clean-bathroom-tiles">bathroom tiles and grout</Link>,{" "}
+                <Link href="/guides/how-to-remove-hard-water-stains">hard water stains</Link> and care for{" "}
+                <Link href="/guides/how-to-clean-bathroom-tiles#kitchen-tiles">greasy kitchen tiles</Link>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="p-3 align-top">
+                White rubber shoe edges
+              </th>
+              <td className="p-3">
+                Use a damp corner for scuffs after testing. See{" "}
+                <Link href="/guides/how-to-clean-white-shoes">how to clean white shoes</Link> and the{" "}
+                <Link href="/white-shoe-cleaner-sponge">white shoe cleaner sponge</Link> page.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="p-3 align-top">
+                Matte plastic furniture
+              </th>
+              <td className="p-3">
+                Try a small mark on a spot-tested plastic chair or table. See the{" "}
+                <Link href="/guides/how-to-use-magic-eraser-sponge">guide to using a magic eraser sponge</Link>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Give dirt that covers a large area a regular clean first. For example, wipe dust off the seat and arms of a
+          plastic balcony chair with a soft cloth and a cleaner the maker allows. If a dark scuff remains on a
+          spot-tested matte part of the chair, use the corner of the foam just there. Wipe and check the spot as you go.
+          This helps you keep the sponge away from glossy trim on an otherwise matte item.
+        </p>
+
+        <h2>Where not to use a magic eraser and when to stop</h2>
+        <p>
+          Keep the foam off car paint, glossy paint and polished finishes such as wood, lacquer, high-gloss steel and
+          shiny chrome. Use the recommended cloth or cleaner for phone, TV and laptop screens or spectacles. Wash
+          non-stick pans and ordinary dishes with a suitable dish sponge. If a hidden test patch looks duller, lighter
+          or rougher when dry, choose another tool. Stop if colour transfers to the foam.
+        </p>
+        <p>
+          Never use a melamine sponge on your skin or face. Store full sponges and cut pieces out of reach of children
+          and pets, and follow the pack directions. For a surface that touches food, use the sponge only if the surface
+          and sponge makers allow it, and rinse thoroughly with clean water afterwards. Use the sponge with clean water
+          and keep it away from bleach, strong cleaners and chemical mixtures.
+        </p>
+
+        <h2>Is it the same as Mr. Clean Magic Eraser?</h2>
+        <p>
+          Magic Eraser is a Procter &amp; Gamble brand name under Mr. Clean. People also use the words to refer to
+          melamine cleaning sponges generally. Mr. Clean Magic Erasers and the Hello Tidy sponge both use melamine foam.
+          Hello Tidy is independent of Procter &amp; Gamble. Follow the directions on the pack you buy. See{" "}
+          <a href="https://www.mrclean.com/en-us/shop-products/magic-erasers/magic-eraser-sponge-whole-home-classic">
+            Mr. Clean&apos;s Magic Eraser product page
+          </a>
+          .
+        </p>
+
+        <h2>What happens to the sponge as it wears?</h2>
+        <p>
+          The foam gradually wears into tiny particles as it cleans. Use only what you need and cut a small piece for a
+          small job. Pick up loose bits with a cloth and put worn pieces in the dry waste, following your local
+          collection rules. The{" "}
+          <a href="https://www.acs.org/pressroom/presspacs/2024/june/melamine-sponges-shed-microplastics-when-scrubbed.html">
+            American Chemical Society summary of research on melamine sponge wear
+          </a>{" "}
+          explains how the particles form.
+        </p>
+        <p>
+          Keep the unused part dry in a place where children and pets cannot get to it. If the cut piece is still in
+          good shape after cleaning, rinse off the dirt, squeeze out the water and let it dry before putting it away.
+          When it starts breaking apart as you work, collect the bits with your wiping cloth and discard the worn piece.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "Is a magic eraser just melamine foam?",
+        a: "A plain magic eraser, such as the Hello Tidy sponge, is made of melamine foam. Check the pack for the material and use directions for the sponge you have.",
+      },
+      {
+        q: "Why does a magic eraser work with just water?",
+        a: "The foam's fine strands do the rubbing. Water wets the foam and helps you wipe away the loosened dirt. Squeeze the sponge well and use a light touch.",
+      },
+      {
+        q: "Is a magic eraser toxic?",
+        a: "Melamine cleaning foam is meant for suitable surfaces. Keep it away from skin and mouths, store it out of reach of children and pets, and follow the pack directions.",
+      },
+      {
+        q: "Can a magic eraser scratch?",
+        a: "Yes. The foam can scratch or dull sensitive finishes. Avoid glossy and polished surfaces, screens and non-stick coatings. On a suitable surface, test a hidden spot and check it once dry.",
+      },
+      {
+        q: "Magic eraser vs normal sponge: which should I use?",
+        a: "Choose an ordinary soft sponge for everyday washing or wiping up spills. A melamine sponge is useful for particular marks, such as scuffs on spot-tested white rubber. Use a dish sponge for utensils.",
+      },
+      {
+        q: "Where can I buy a magic eraser in India?",
+        a: "You can order the Hello Tidy melamine cleaning sponge from our online store in India. The product page linked in this guide shows the pack options and availability.",
       },
     ],
   },

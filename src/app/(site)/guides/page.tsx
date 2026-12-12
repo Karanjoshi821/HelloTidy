@@ -7,7 +7,7 @@ import { guides } from "@/content/guides";
 
 const title = "Cleaning Guides: Remove Tough Stains the Easy Way";
 const description =
-  "Practical guides to cleaning switchboards, bathroom tiles and painted walls, with tips on when to reach for a magic eraser sponge.";
+  "Learn how to clean white shoes, bathroom tiles, switchboards and painted walls, remove hard water stains, and use a magic eraser sponge.";
 const path = "/guides";
 
 export const metadata: Metadata = {
