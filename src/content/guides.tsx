@@ -222,6 +222,7 @@ export const guides: Guide[] = [
     avoidOn: ["Glossy or polished finishes", "Screens", "Non-stick coatings", "Skin"],
     related: [
       "what-is-a-magic-eraser",
+      "is-magic-eraser-safe",
       "how-to-clean-switch-board",
       "how-to-clean-bathroom-tiles",
       "how-to-clean-white-shoes",
@@ -407,7 +408,7 @@ export const guides: Guide[] = [
       "Switch off the circuit at the MCB before cleaning a switch board, or use the mains switch if you cannot identify the right breaker. Start with a dry cloth and use a well-squeezed, barely damp sponge only on suitable exterior plastic, away from socket holes and gaps. Wipe the board dry and wait until it is fully dry before switching the power back on.",
     worksOn: ["Intact matte plastic faceplates", "Grey or black finger marks"],
     avoidOn: ["Sockets and openings", "Glossy or printed finishes", "Loose or damaged fittings"],
-    related: ["how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls"],
+    related: ["how-to-use-magic-eraser-sponge", "how-to-clean-greasy-kitchen-tiles", "how-to-remove-stains-from-walls"],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -570,7 +571,7 @@ export const guides: Guide[] = [
       "Sound grout after a spot test",
     ],
     avoidOn: ["Glossy or polished tiles", "Marble and polished stone", "Loose or crumbling grout"],
-    related: ["how-to-remove-hard-water-stains", "how-to-use-magic-eraser-sponge"],
+    related: ["how-to-remove-hard-water-stains", "how-to-clean-greasy-kitchen-tiles", "how-to-use-magic-eraser-sponge"],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -698,6 +699,8 @@ export const guides: Guide[] = [
           the soap, then try a damp piece of the {productLink} with clean water on any small sticky spot that remains on
           a suitable, spot-tested tile. Wipe with a clean damp cloth and dry. A weekly wipe helps keep the backsplash
           from getting sticky. Skip the sponge on non-stick pans, glossy laminate cupboards and polished stone counters.
+          For the stove and chimney splash zone, see{" "}
+          <Link href="/guides/how-to-clean-greasy-kitchen-tiles">how to clean greasy kitchen tiles</Link>.
         </p>
 
         <h2>Where not to use it and when to stop</h2>
@@ -752,7 +755,12 @@ export const guides: Guide[] = [
       "To remove stains from a painted wall, start with a soft dry cloth and check whether the paint can be washed. On washable paint, try a barely damp cloth first and save a spot-tested magic eraser for small scuffs on a suitable matte finish. Stop if paint transfers or the sheen changes, and deal with the source of moisture if you see damp or mould.",
     worksOn: ["Spot-tested washable matte emulsion", "Small surface scuffs and pencil marks"],
     avoidOn: ["Glossy enamel and chalky distemper", "Peeling paint", "Damp or mould patches"],
-    related: ["how-to-remove-crayon-from-walls", "how-to-clean-switch-board", "what-is-a-magic-eraser"],
+    related: [
+      "how-to-remove-crayon-from-walls",
+      "how-to-clean-switch-board",
+      "what-is-a-magic-eraser",
+      "is-magic-eraser-safe",
+    ],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -841,7 +849,7 @@ export const guides: Guide[] = [
         <p>
           An old greasy mark may stay visible if it has soaked into the paint. Stop if the surface starts to fade or
           turn patchy. For a tiled backsplash, follow the{" "}
-          <Link href="/guides/how-to-clean-bathroom-tiles#kitchen-tiles">steps for greasy kitchen tiles</Link>.
+          <Link href="/guides/how-to-clean-greasy-kitchen-tiles">steps for greasy kitchen tiles</Link>.
         </p>
 
         <h2>Crayon, pencil and pen marks</h2>
@@ -939,7 +947,12 @@ export const guides: Guide[] = [
       "Brush off dry dirt, then clean each part of your white shoes according to its material. Use mild soap and a soft brush on suitable canvas or mesh, and a damp magic eraser on scuffs on spot-tested white rubber sole edges. Wash the laces separately and let the shoes air-dry in the shade. Use a leather cleaner for genuine leather and a dry suede brush for suede or nubuck.",
     worksOn: ["Spot-tested white rubber soles and midsole edges", "Suitable smooth synthetic uppers after a spot test"],
     avoidOn: ["Suede and nubuck", "Glossy, painted or printed trim", "Delicate mesh and knit"],
-    related: ["what-is-a-magic-eraser", "how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls"],
+    related: [
+      "what-is-a-magic-eraser",
+      "is-magic-eraser-safe",
+      "how-to-use-magic-eraser-sponge",
+      "how-to-remove-stains-from-walls",
+    ],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -1105,7 +1118,12 @@ export const guides: Guide[] = [
       "Light marks on suitable matte plastic buckets and mugs",
     ],
     avoidOn: ["Polished chrome or glossy tiles", "Coated shower glass", "Marble and polished stone"],
-    related: ["how-to-clean-bathroom-tiles", "what-is-a-magic-eraser", "how-to-use-magic-eraser-sponge"],
+    related: [
+      "how-to-clean-bathroom-tiles",
+      "how-to-clean-greasy-kitchen-tiles",
+      "what-is-a-magic-eraser",
+      "how-to-use-magic-eraser-sponge",
+    ],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -1287,7 +1305,12 @@ export const guides: Guide[] = [
       "Washable matte paint after a spot test",
     ],
     avoidOn: ["Skin and face", "Glossy or polished finishes", "Non-stick cookware", "Screens and spectacles"],
-    related: ["how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls", "how-to-clean-white-shoes"],
+    related: [
+      "is-magic-eraser-safe",
+      "magic-eraser-vs-scrub-sponge",
+      "how-to-clean-greasy-kitchen-tiles",
+      "how-to-use-magic-eraser-sponge",
+    ],
     body: () => (
       <>
         <h2>What is a melamine sponge made of?</h2>
@@ -1392,8 +1415,17 @@ export const guides: Guide[] = [
               <td className="p-3">
                 Try a spot-tested patch of light soap film. See{" "}
                 <Link href="/guides/how-to-clean-bathroom-tiles">bathroom tiles and grout</Link>,{" "}
-                <Link href="/guides/how-to-remove-hard-water-stains">hard water stains</Link> and care for{" "}
-                <Link href="/guides/how-to-clean-bathroom-tiles#kitchen-tiles">greasy kitchen tiles</Link>.
+                <Link href="/guides/how-to-remove-hard-water-stains">hard water stains</Link>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="p-3 align-top">
+                Glazed kitchen tiles
+              </th>
+              <td className="p-3">
+                Wash off the oily film first. See{" "}
+                <Link href="/guides/how-to-clean-greasy-kitchen-tiles">how to clean greasy kitchen tiles</Link> and{" "}
+                <Link href="/guides/magic-eraser-vs-scrub-sponge">which sponge or cloth to choose</Link>.
               </td>
             </tr>
             <tr>
@@ -1412,7 +1444,8 @@ export const guides: Guide[] = [
               </th>
               <td className="p-3">
                 Try a small mark on a spot-tested plastic chair or table. See the{" "}
-                <Link href="/guides/how-to-use-magic-eraser-sponge">guide to using a magic eraser sponge</Link>.
+                <Link href="/guides/how-to-use-magic-eraser-sponge">guide to using a magic eraser sponge</Link> and{" "}
+                <Link href="/guides/is-magic-eraser-safe">which surfaces to avoid</Link>.
               </td>
             </tr>
           </tbody>
@@ -1490,6 +1523,620 @@ export const guides: Guide[] = [
       {
         q: "Where can I buy a magic eraser in India?",
         a: "You can order the Hello Tidy melamine cleaning sponge from our online store in India. The product page linked in this guide shows the pack options and availability.",
+      },
+    ],
+  },
+  {
+    slug: "magic-eraser-vs-scrub-sponge",
+    title: "Magic Eraser vs Scrub Sponge for Everyday Cleaning",
+    metaTitle: "Magic Eraser vs Scrub Sponge",
+    cardTitle: "Magic eraser vs scrub sponge",
+    cover: {
+      src: "/images/uses/guide-scrub-sponge.webp",
+      alt: "White melamine sponge, green kitchen scrub sponge, soft brush, metal scourer and cloth on a kitchen counter",
+    },
+    description:
+      "Compare a magic eraser, kitchen scrub sponge, steel wool, microfibre cloth and soft brush. Choose the right tool for dishes, tiles and scuff marks.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Use a damp magic eraser for small scuffs and marks on suitable hard, washable surfaces. Use a kitchen scrub sponge with dish soap for utensils and greasy pans, choosing the soft side for finishes that can scratch. Reach for microfibre for dust and glass, and a soft brush for grout. Save steel wool for bare metal that the maker says can take it.",
+    worksOn: ["Scuffs on spot-tested white rubber", "Marks on suitable matte plastic", "Small spots on suitable tiles"],
+    avoidOn: ["Dishes and cookware", "Glossy paint and polished finishes", "Screens and spectacles"],
+    related: ["how-to-clean-greasy-kitchen-tiles", "what-is-a-magic-eraser", "is-magic-eraser-safe"],
+    body: () => (
+      <>
+        <p>Hello Tidy sells magic eraser sponges.</p>
+
+        <h2>What you need</h2>
+        <ul>
+          <li>A soft microfibre cloth, clean water and a dry cloth for checking the finish</li>
+          <li>Dish soap and a kitchen sponge suited to your cookware for washing up</li>
+          <li>A small soft nylon brush for grout that is in good condition</li>
+          <li>A piece of the {productLink} for stubborn marks on a suitable surface</li>
+        </ul>
+        <p>
+          Think of the washing up after dinner. There might be oily steel plates in the sink, a streak on the glass
+          window and a black mark on a plastic chair. The quickest way to choose a cleaning sponge or cloth is to look
+          at the finish and see whether you are dealing with loose dirt, a greasy film or a single scuff.
+        </p>
+
+        <h2>Compare five common cleaning tools</h2>
+        <div
+          className="my-5 overflow-x-auto rounded-2xl border border-line"
+          role="region"
+          aria-label="Cleaning tool comparison"
+          tabIndex={0}
+        >
+          <table className="w-full min-w-[34rem] text-left text-sm">
+            <thead className="bg-brand-soft [&_th]:p-3">
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Best for</th>
+                <th scope="col">Avoid on</th>
+                <th scope="col">Needs soap?</th>
+                <th scope="col">Lasts</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line [&_td]:p-3 [&_th]:p-3 [&_tr]:align-top">
+              <tr>
+                <th scope="row">Melamine magic eraser</th>
+                <td>Small marks on suitable washable surfaces</td>
+                <td>Cookware, skin, gloss and polish</td>
+                <td>Clean water is usually enough</td>
+                <td>The foam wears down with use</td>
+              </tr>
+              <tr>
+                <th scope="row">Kitchen scrub sponge</th>
+                <td>Washing up with the side suited to the utensil</td>
+                <td>Keep the green scourer off non-stick and delicate finishes</td>
+                <td>Use dish soap for washing up</td>
+                <td>Replace when worn or hard to rinse clean</td>
+              </tr>
+              <tr>
+                <th scope="row">Steel wool</th>
+                <td>Stubborn deposits on bare metal that allows it</td>
+                <td>Non-stick, polished metal, tile glaze and glass</td>
+                <td>Follow the tool and surface directions</td>
+                <td>Replace when rusty or breaking apart</td>
+              </tr>
+              <tr>
+                <th scope="row">Microfibre cloth</th>
+                <td>Dusting, wiping and cleaning suitable glass</td>
+                <td>Delicate finishes if the cloth has picked up grit</td>
+                <td>Dry for dust, with suitable cleaner if needed for grease</td>
+                <td>Wash and reuse while clean and in good condition</td>
+              </tr>
+              <tr>
+                <th scope="row">Soft brush</th>
+                <td>Sound grout lines, grooves and corners</td>
+                <td>Loose grout and finishes the bristles could mark</td>
+                <td>Use a surface-safe cleaner as needed</td>
+                <td>Reuse until the bristles wear or lose their shape</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A common kitchen scrub sponge has a soft foam side and a rough green scourer. Check its label before using
+          either side on a delicate utensil. A white melamine sponge feels soft in the hand, but its fine structure can
+          abrade a finish. See the{" "}
+          <a href="https://www.cleaninginstitute.org/cleaning-tips/clean-home/ask-aci/ask-aci-melamine-foam">
+            American Cleaning Institute&apos;s guide to melamine foam
+          </a>
+          .
+        </p>
+
+        <h2>How to choose a cleaning sponge or cloth</h2>
+        <ol>
+          <li>
+            <strong>Start with the surface.</strong> For a non-stick tawa, follow its care instructions and use a soft
+            dish sponge marked suitable for the coating. Keep the rough green pad and steel wool for jobs the maker
+            allows. Even a steel utensil may have a polished finish you want to keep.
+          </li>
+          <li>
+            <strong>Lift loose dirt first.</strong> A clean microfibre cloth is useful for dust on shelves and
+            fingerprints on suitable window glass. Fold the cloth so you can switch to a clean face when one side picks
+            up grit. Follow the glass maker&apos;s care instructions, especially if the glass has a coating.
+          </li>
+          <li>
+            <strong>Wash the grease away.</strong> Dish soap and a suitable kitchen sponge are the tools for washing
+            greasy utensils. On wall tiles, start with a soft cloth and a cleaner the tile maker allows. Move to a soft
+            nylon brush for sound grout if residue is sitting in the joints.
+          </li>
+          <li>
+            <strong>Spot-test before tackling a single mark.</strong> Dampen a small piece of melamine foam in clean
+            water and squeeze it well. Lightly rub a hidden patch of the same finish, wipe and let it dry. If the
+            colour, texture and sheen look the same, use a gentle pass on the mark and check again.
+          </li>
+        </ol>
+        <p>
+          A black scuff on a white rubber sole is a good example of a small job for melamine foam. Read{" "}
+          <Link href="/guides/how-to-clean-white-shoes">how to clean white shoes by material</Link> before working near
+          the upper. If you are buying a sponge mainly to wash lunch boxes and kadhais, pick a dish sponge suited to
+          those surfaces.
+        </p>
+
+        <h2>What to reach for around the house</h2>
+        <h3>For stuck food on a kadhai or tawa</h3>
+        <p>
+          Check the cookware instructions for soaking. If they allow it, let warm soapy water soften stuck food before
+          washing with the soft side of a suitable kitchen sponge. For seasoned cookware, follow the maker&apos;s
+          cleaning and drying directions. Pick up steel wool only if the instructions for that exact utensil allow it.
+          The base and the cooking surface can have different finishes, so check both if you are cleaning the whole pan.
+        </p>
+        <h3>For a balcony chair with dust and scuffs</h3>
+        <p>
+          Use a soft cloth to get the dust off the seat and legs. Wipe the chair with a cleaner suited to the material
+          if it still looks grimy. Look at what remains when the chair is dry. A narrow black mark on suitable matte
+          plastic may be a job for a damp corner of melamine foam after a hidden test. If the chair still looks dirty
+          all over, go back to the cloth and clean it in sections.
+        </p>
+        <h3>For a cloudy patch on a bathroom wall</h3>
+        <p>
+          Begin with a cloth and a cleaner made for the tiles. If the tile faces look clear once they dry but the joints
+          still look dirty, work the soft brush along sound grout with a suitable cleaner. If what remains is a chalky
+          rim where splashes dry, check the{" "}
+          <Link href="/guides/how-to-remove-hard-water-stains">hard water stains guide</Link> before choosing another
+          tool or cleaner.
+        </p>
+        <p>
+          The name Magic Eraser is also used by Procter &amp; Gamble for products sold under its Mr. Clean brand. See
+          the{" "}
+          <a href="https://www.mrclean.com/en-us/shop-products/magic-erasers/magic-eraser-sponge-whole-home-classic">
+            official Mr. Clean Magic Eraser page
+          </a>{" "}
+          for the use directions for that sponge.
+        </p>
+
+        <h2>Which tool works on kitchen tiles and grout?</h2>
+        <p>
+          For a wide patch of sticky oil behind the hob, use a soft cloth and a tile-safe cleaner. A soft brush gets
+          into the grout line without forcing you to scrub the entire tile face. If a small mark is still there once the
+          film is gone, a damp white sponge may help on a suitable spot-tested tile. Keep abrasives off glossy
+          decorative tiles. See the steps for{" "}
+          <Link href="/guides/how-to-clean-greasy-kitchen-tiles">cleaning greasy kitchen tiles</Link>.
+        </p>
+
+        <h2>When to stop and switch tools</h2>
+        <p>
+          Stop if the test patch loses its shine, looks lighter, feels rough, or leaves colour on your cloth or sponge.
+          Keep coated glass, glossy cupboards and polished fittings to the cleaner and cloth their makers recommend.
+          Choose a soft brush for a narrow grout line and a cloth for the broad tile face. A stubborn mark can call for
+          a different cleaner or a touch-up. Pressing harder can leave a bigger patch to deal with.
+        </p>
+        <p>
+          After cleaning, rinse reusable tools as directed and let them dry. A melamine sponge wears away a little as
+          you use it. Cut off only what you need for a small mark and collect loose bits with your cloth. Keep your
+          washing-up sponge separate from the tools you use on shoes, floors or bathroom tiles. Rinse grit off the brush
+          before you use it on another surface.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "Is a magic eraser better than a scrub sponge?",
+        a: "For a scuff on a suitable spot-tested hard surface, try a damp magic eraser. For everyday washing up, use a kitchen scrub sponge with dish soap and choose the side that suits the utensil.",
+      },
+      {
+        q: "Can I use a magic eraser on utensils?",
+        a: "Use a suitable dish sponge for utensils and other food-contact cookware. Keep melamine foam away from non-stick pans and follow the cookware maker's care instructions.",
+      },
+      {
+        q: "Is Hello Tidy the same as Mr. Clean Magic Eraser?",
+        a: "Hello Tidy and Mr. Clean are separate brands. Hello Tidy is unaffiliated with Procter & Gamble, which owns Mr. Clean. Both the Hello Tidy sponge and Mr. Clean Magic Eraser use melamine foam. Follow the directions for the sponge you buy.",
+      },
+      {
+        q: "Which sponge is best for kitchen tiles?",
+        a: "Start with a soft cloth or non-scratch sponge and a cleaner approved for the tile. A damp magic eraser can help with a small leftover mark on a suitable spot-tested tile. Keep it off glossy decorative finishes.",
+      },
+      {
+        q: "Can I use a magic eraser with dish soap?",
+        a: "Yes, a drop of dish soap can help with very oily grime if the surface allows it. Clean water is enough for most marks. On kitchen tiles, put the soap on a cloth first, rinse the tile and use the damp magic eraser on a small leftover mark.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-clean-greasy-kitchen-tiles",
+    title: "How to Clean Greasy Kitchen Tiles Behind the Gas Stove",
+    metaTitle: "How to Clean Greasy Kitchen Tiles",
+    cardTitle: "Clean greasy kitchen tiles",
+    cover: {
+      src: "/images/uses/guide-kitchen-tiles.webp",
+      alt: "White sponge and green cloth on a counter beside an unlit gas stove and pale kitchen tiles",
+    },
+    description:
+      "Clean sticky oil stains from kitchen tiles behind the gas stove. Learn how to wash glazed ceramic, brush grout and prevent grease build-up.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Switch off the gas stove and let the hob and tiles cool. Blot loose oil with a dry paper towel, then wipe the tiles with warm water and dish soap or a cleaner approved for your tiles. Rinse off the cleaner. For a leftover mark on suitable glazed ceramic, try a well-squeezed magic eraser after a spot test. Wipe with clean water and dry.",
+    worksOn: [
+      "Oil splashes on washable kitchen tiles",
+      "Sound grout with a soft brush",
+      "Spot-tested matte-glazed ceramic",
+    ],
+    avoidOn: [
+      "Glossy decorative tiles with melamine foam",
+      "Polished stone with ordinary degreaser",
+      "Burners, knobs and sockets",
+    ],
+    related: [
+      "magic-eraser-vs-scrub-sponge",
+      "how-to-clean-bathroom-tiles",
+      "how-to-clean-switch-board",
+      "is-magic-eraser-safe",
+    ],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>Dry paper towels to lift fresh oil or loose grease</li>
+          <li>Two soft cloths, a bowl of warm water and a separate cloth for drying</li>
+          <li>Mild dish soap or a kitchen degreaser labelled for your tile and grout</li>
+          <li>A small soft nylon brush for sound grout lines</li>
+          <li>
+            A small piece of the {productLink} for a mark that remains after washing, if the tile passes a spot test
+          </li>
+        </ul>
+        <p>
+          A tadka can leave little oil dots behind the gas stove. Over time, the tiles under the chimney can feel sticky
+          across a wider area. Start with a cloth and an approved cleaner for the greasy film. Check the tile
+          maker&apos;s instructions first, including any advice on decorative bands, grout and sealers. For an example
+          of manufacturer guidance, see{" "}
+          <a href="https://www.marazziusa.com/style-and-design/articles/tile-and-grout-cleaning-tips">
+            Marazzi&apos;s tile and grout cleaning tips
+          </a>
+          .
+        </p>
+
+        <h2>How to clean kitchen tiles and remove oil stains</h2>
+        <ol>
+          <li>
+            <strong>Switch off the gas and let the area cool.</strong> Turn all stove knobs off and wait for the hob,
+            nearby tiles and chimney surround to cool. Keep cleaners away from any open flame. Move the oil bottle,
+            masala tins, dishes and food away so you can reach the wall without leaning over them. See{" "}
+            <a href="https://producthelp.whirlpool.com/Cooking/Cooktops/Gas_Cooktop/Cleaning_and_Maintenance/Removable_Components/Cleaning_Burners_and_Burner_Ports_-_Gas_Cooktop">
+              Whirlpool&apos;s gas cooktop cleaning precautions
+            </a>{" "}
+            and follow the manual for your appliance.
+          </li>
+          <li>
+            <strong>Blot loose grease first.</strong> Pick up fresh drops with a dry paper towel. Fold it as you go and
+            lift the oil with a clean side so it does not spread onto the next tile. Work from the top of the splash
+            zone down. If the stain feels dry and stuck, leave it for the wet wipe.
+          </li>
+          <li>
+            <strong>Loosen the sticky film.</strong> If your tile maker allows it, add a little dish soap to warm water
+            and wring out a soft cloth. For an older layer, try a kitchen degreaser approved for both the tile and
+            grout. Spot-test first. Let soapy water sit briefly, then wipe before it dries. For a degreaser, use the
+            label&apos;s dilution, contact time and ventilation instructions.
+          </li>
+          <li>
+            <strong>Wipe away the loosened oil and cleaner.</strong> Flip or rinse the cloth when it picks up grease.
+            Work in smaller sections around the hob or under the chimney, where splashes can collect. Use a fresh cloth
+            dampened with clean water to remove the cleaner. Keep drips off the burners, knobs and counter sockets.
+            Apply cleaner to the cloth where the label permits and keep sprays away from electrical fittings.
+          </li>
+          <li>
+            <strong>Check any marks that remain.</strong> On suitable glazed ceramic, dampen a small piece of melamine
+            foam with clean water and squeeze it well. Rub a hidden area lightly, wipe and check once dry. If the tile
+            passes, use the corner on the leftover mark. Skip glossy or decorative tiles if the foam could dull the
+            finish. Stop if you see a difference in sheen, colour or texture.
+          </li>
+          <li>
+            <strong>Brush the grout, rinse and dry.</strong> Run a small soft brush lightly along sound grout with a
+            cleaner approved for it. Keep the bristles off delicate trim. Wipe the joints and tile faces with a clean
+            damp cloth, then dry with a fresh one. Leave loose or crumbling grout alone until it can be repaired.
+          </li>
+        </ol>
+
+        <h2>Cleaning around the stove, chimney and switches</h2>
+        <p>
+          Behind the stove, a well-wrung cloth helps control where the liquid goes. If you cannot reach the bottom row
+          without letting the cleaner run into the hob, leave that patch until you can reach it safely. Keep kitchen
+          tile cleaner off the stove knobs and burner openings. The chimney body and filters have their own cleaning
+          instructions, so check the chimney manual before cleaning either part.
+        </p>
+        <p>
+          Wipe the tiles beside a socket with a barely damp cloth only where you can keep the fitting dry. Leave the
+          tile edge alone if the cloth might touch an opening. For greasy fingerprints on the fitting itself, follow our{" "}
+          <Link href="/guides/how-to-clean-switch-board">guide to cleaning a switch board safely</Link>.
+        </p>
+
+        <h2>How the tile finish changes your approach</h2>
+        <h3>Smooth glazed ceramic</h3>
+        <p>
+          Start with a soft cloth and the tile maker&apos;s recommended cleaner. Give the area a clean-water wipe and
+          let it dry before judging the result. If the whole row still feels sticky, clean it again with a fresh cloth
+          or switch to an approved degreaser. If the row feels clean and you can point to one isolated mark on a
+          suitable matte glaze, that is where a spot-tested sponge corner is worth trying.
+        </p>
+        <h3>Textured tiles and recessed joints</h3>
+        <p>
+          On a textured tile, a flat cloth may miss little pockets of oil. Check whether the maker allows a soft brush
+          on the tile face. Work on a small patch with the approved cleaner, then wipe with a clean damp cloth. Use a
+          smaller brush along the grout line where needed. Give the low spots a second wipe with clean water if you can
+          still see suds.
+        </p>
+        <h3>Glossy borders and printed designs</h3>
+        <p>
+          A single splash zone can include plain tiles, a patterned strip and a shiny metal edge. Use the gentlest
+          suitable cloth and cleaner on each finish. Keep the melamine sponge and rough scourers off the shiny or
+          printed parts. If the tile box or a spare tile is still around, check the label before using a new cleaner
+          across the wall.
+        </p>
+
+        <h2>How to tell if you have removed the grease</h2>
+        <p>
+          Check after the tile has dried. Pass a clean cloth over the area. If it still picks up oily residue, check
+          whether you have been using the same dirty face of the cloth. Replace the wash water if it has collected
+          grease and use a separate cloth for the final rinse. Look along the lower edge of the backsplash where the
+          wiping cloth may have missed a strip of tile.
+        </p>
+
+        <h2>When to stop cleaning or change methods</h2>
+        <p>
+          Skip the sponge on polished stone, glass tiles and glossy decorative or metallic trim. Use a cleaner approved
+          for the exact finish, especially on marble or a surface with a sealer. If a mark keeps smearing as you wipe,
+          try a fresh cloth and a compatible degreaser. If a clean, dry patch looks different after a spot test, stop
+          using that tool or cleaner.
+        </p>
+        <p>
+          A chalky ring near a kitchen tap may be a mineral deposit. If the mark stays after you remove the greasy film,
+          see our <Link href="/guides/how-to-remove-hard-water-stains">hard water stains guide</Link> for
+          surface-specific advice. For soap film around the shower or bucket, see{" "}
+          <Link href="/guides/how-to-clean-bathroom-tiles">how to clean bathroom tiles and grout</Link>.
+        </p>
+
+        <h2>How to keep kitchen tiles from getting sticky</h2>
+        <p>
+          Once the stove and splash zone are cool, wipe fresh tadka or frying splashes before they dry. Give the tiles
+          behind the hob and below the chimney a weekly wipe with a soft cloth and a cleaner the tile maker allows.
+          Finish with a dry cloth and check the grout at the bottom row, where a wet wipe can leave a little residue.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How do I remove oil stains from kitchen tiles?",
+        a: "Once the stove and tiles are cool, blot any fresh oil. Wipe with a soft cloth and warm soapy water or a tile-safe degreaser. Follow the label, wipe with clean water and dry. Softly spot-clean leftover marks only if the tile finish allows it.",
+      },
+      {
+        q: "Kitchen ki chipchipi tiles kaise saaf kare?",
+        a: "Turn off the gas and let the tiles cool. Start with a soft cloth and warm water with a little dish soap if the tile maker allows it. For an older sticky layer, use a degreaser approved for the tiles. Wipe with plain water afterwards and dry.",
+      },
+      {
+        q: "Can I use a magic eraser on glazed kitchen tiles?",
+        a: "Try it only on a suitable, spot-tested glaze for a small leftover mark. Keep the foam off high-gloss or decorative finishes. Stop if a test spot dries with a change in colour or sheen.",
+      },
+      {
+        q: "How do I clean greasy grout behind the gas stove?",
+        a: "Use a small soft nylon brush with a cleaner allowed for the grout and tile. Brush gently along sound joints, wipe with clean water and dry. Leave loose or crumbling grout for repair.",
+      },
+      {
+        q: "How often should I wipe the tiles behind my gas stove?",
+        a: "Wipe new splashes once the stove and tiles have cooled. A weekly wipe with a soft cloth helps keep the sticky layer from building up behind the hob and below the chimney.",
+      },
+    ],
+  },
+  {
+    slug: "is-magic-eraser-safe",
+    title: "Is a Magic Eraser Safe? Where to Use It and What to Avoid",
+    metaTitle: "Is a Magic Eraser Safe? Surfaces to Avoid",
+    cardTitle: "Is a magic eraser safe?",
+    cover: {
+      src: "/images/uses/guide-magic-eraser-safety.webp",
+      alt: "White melamine sponge and a cut piece beside green cleaning gloves on a stone ledge",
+    },
+    description:
+      "Find out where melamine foam can scratch, how to spot-test walls and tiles, and how to use and store a magic eraser safely at home.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Use a magic eraser gently on suitable hard, washable surfaces after a hidden spot test. Melamine foam can scratch or dull a finish, so keep it off glossy paint, polished surfaces, screens, spectacles and non-stick cookware. Never use it on your skin. Keep full sponges and cut pieces away from children and pets.",
+    worksOn: ["Spot-tested matte plastic", "Spot-tested white rubber soles", "Spot-tested suitable matte ceramic"],
+    avoidOn: [
+      "Skin and face",
+      "Glossy paint and car paint",
+      "Polished finishes",
+      "Screens and spectacles",
+      "Non-stick cookware",
+    ],
+    related: ["what-is-a-magic-eraser", "how-to-use-magic-eraser-sponge", "magic-eraser-vs-scrub-sponge"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A small piece of the {productLink} and a bowl of clean water</li>
+          <li>A soft cloth to wipe the test patch and pick up any loose foam</li>
+          <li>A dry cloth to check the finish after wiping</li>
+          <li>Household cleaning gloves if your skin is sensitive during longer cleaning sessions</li>
+        </ul>
+        <p>
+          Check the care instructions for the thing you want to clean. The sponge can feel soft in your hand, but its
+          fine structure rubs against the surface. A glossy cupboard door, for example, can show a dull patch where the
+          rubbing took place. Try a soft cloth first. If you are unsure what the surface is made of, wait until you can
+          check its care instructions.
+        </p>
+
+        <h2>Where can I use a magic eraser?</h2>
+        <table className="my-5 w-full overflow-hidden rounded-2xl border border-line text-left text-sm">
+          <thead className="bg-brand-soft">
+            <tr>
+              <th scope="col" className="w-1/3 p-3">
+                Suitability
+              </th>
+              <th scope="col" className="p-3">
+                Surfaces and what to do
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line [&_td]:p-3 [&_th]:p-3 [&_tr]:align-top">
+            <tr>
+              <th scope="row">Safe after a spot test</th>
+              <td>
+                Suitable matte plastic furniture, white rubber soles and suitable matte ceramic tiles. Use light
+                pressure on small marks.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Use with care</th>
+              <td>
+                Washable matte wall paint, satin-glazed ceramic and intact matte plastic switch plates. Check the
+                maker&apos;s directions and let the test patch dry. Isolate power before cleaning switch boards and keep
+                openings and gaps dry.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Avoid</th>
+              <td>
+                Glossy paint and car paint, non-stick cookware, screens and spectacles, polished wood and lacquer,
+                high-gloss steel and chrome, marble and polished stone, and suede or nubuck. Use the cleaner and cloth
+                or brush specified by the maker.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          One item can have several finishes. On a white sneaker, a spot-tested plain rubber sole may take a wipe even
+          when the suede trim needs a suede brush. Check the{" "}
+          <Link href="/guides/how-to-clean-white-shoes">white shoes guide</Link> for care by material. For kitchen
+          switch boards, read the <Link href="/guides/how-to-clean-switch-board">switch board cleaning guide</Link>{" "}
+          before bringing a damp cloth or sponge near the fitting.
+        </p>
+
+        <h2>How to recognise a finish that can show scratches</h2>
+        <p>
+          Look at the surface from the side in daylight. If it reflects a sharp image or has a clear glossy coat, use
+          the maker&apos;s recommended cloth and cleaner. The same applies to a printed design or metallic trim. On a
+          painted door, the frame and the wall beside it may have different paint. A spot test on the wall gives you no
+          information about the door.
+        </p>
+        <p>
+          Stainless steel is a material name. Check the finish on the appliance or fitting separately. A shiny fridge
+          handle or tap can show fine marks, and a brushed-looking appliance may have a coating with its own care
+          instructions. For the body of the appliance, start with a soft cloth and whatever cleaner the manufacturer
+          recommends for that model.
+        </p>
+        <p>
+          Bathroom tiles present a similar mix. The tile face might be matte while the edge trim is polished or plated.
+          Keep the foam away from the trim, and choose a small piece that fits the patch you plan to clean. If the mark
+          crosses a joint into a finish you need to avoid, clean it with a cloth and a cleaner approved for both
+          finishes.
+        </p>
+
+        <h2>How to spot-test a melamine sponge</h2>
+        <ol>
+          <li>
+            <strong>Pick a hidden spot on the same finish.</strong> A patch behind a door can work for a washable matte
+            wall. A different paint, coating or tile from the one you plan to clean gives you little to go on. Wipe away
+            dust first with a soft cloth.
+          </li>
+          <li>
+            <strong>Wet the foam and squeeze out extra water.</strong> Use clean water and press the sponge until it
+            stops dripping. Hold the corner lightly, give the hidden spot a gentle wipe and remove any residue with your
+            cloth.
+          </li>
+          <li>
+            <strong>Check the surface when it dries.</strong> Look at it from the side in daylight if you can. Stop if
+            the colour transfers, the sheen changes or the surface feels rough. If the test looks fine, try the same
+            light touch on the mark and check as you go.
+          </li>
+          <li>
+            <strong>Stop if the mark stays or the finish changes.</strong> Wipe away any loose foam. For paint that
+            comes away, stop and check the paint maker&apos;s care instructions before doing more. Read our{" "}
+            <Link href="/guides/how-to-remove-stains-from-walls">painted wall stains guide</Link> for other ways to
+            handle scuffs and marks.
+          </li>
+        </ol>
+        <p>
+          If you are cleaning a scuff in a passage where the light is poor, bring a lamp or wait until you can see the
+          dry patch clearly. Check from a couple of angles. A faint dull patch can show up when light falls across it.
+          If you have already dulled an area, leave it alone and ask the maker or your painter about the finish before
+          attempting a repair.
+        </p>
+
+        <h2>What to use on surfaces the sponge cannot clean</h2>
+        <p>
+          Keep the cloth that came with your spectacles for the lenses and follow the care directions from your
+          optician. Use a soft cloth approved by the maker for a phone, laptop or TV screen. For greasy non-stick
+          cookware, wash with a suitable soft dish sponge and follow the cookware instructions. Our{" "}
+          <Link href="/guides/magic-eraser-vs-scrub-sponge">cleaning tool comparison</Link> can help you choose among a
+          cloth, kitchen sponge and brush for other jobs.
+        </p>
+
+        <h2>Skin, children and pets</h2>
+        <p>
+          Keep melamine foam off your skin, face and teeth. The rubbing action can irritate skin. If your hands are
+          sensitive, wear household gloves for longer cleaning sessions. Put sponges away out of reach when you pause,
+          and pick up cut pieces before letting children or pets back into the area. The{" "}
+          <a href="https://www.cleaninginstitute.org/cleaning-tips/clean-home/ask-aci/ask-aci-melamine-foam">
+            American Cleaning Institute&apos;s melamine foam guidance
+          </a>{" "}
+          covers these precautions.
+        </p>
+        <p>
+          Keep the foam out of mouths. If someone chews and swallows a piece, seek medical advice promptly. In India,
+          the <a href="https://aiims.edu/index.php/en/npic_intro">AIIMS National Poisons Information Centre</a> provides
+          guidance. Keep the packet handy so you can say what was swallowed. If a pet swallows foam, contact your vet.
+        </p>
+
+        <h2>Food-contact surfaces and cleaning chemicals</h2>
+        <p>
+          Wash plates, lunch boxes and cookware with a suitable dish sponge. For a washable surface that comes into
+          contact with food, use melamine foam only if the surface maker and the sponge directions allow it. Rinse
+          thoroughly with clean water to remove residue before putting food back. Keep a piece used on shoes or bathroom
+          tiles away from food preparation areas.
+        </p>
+        <p>
+          Clean water is usually enough to use a plain melamine sponge. Keep it away from strong cleaners. If you use a
+          separate surface cleaner, follow its directions and remove the residue before trying the sponge. Never mix
+          bleach with acids such as vinegar or descaler, or with any other cleaner. See the{" "}
+          <a href="https://www.cdc.gov/hygiene/about/cleaning-and-disinfecting-with-bleach.html">
+            CDC guidance on using bleach safely
+          </a>
+          .
+        </p>
+
+        <h2>What happens when the foam wears down?</h2>
+        <p>
+          Melamine foam can shed fine particles as you rub. The{" "}
+          <a href="https://www.acs.org/pressroom/presspacs/2024/june/melamine-sponges-shed-microplastics-when-scrubbed.html">
+            American Chemical Society summarises research on melamine sponge wear
+          </a>
+          . Use a small piece for a small mark. Pick up loose bits with a cloth and put worn pieces in dry waste
+          according to your local collection rules.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "Is a magic eraser safe on painted walls?",
+        a: "Try it only on a suitable washable matte paint after testing a hidden spot and letting it dry. Use light pressure and stop if paint transfers or the sheen changes. Keep it off glossy paint, chalky distemper and peeling paint.",
+      },
+      {
+        q: "Can a magic eraser hurt your skin?",
+        a: "Yes. The fine abrasive foam can irritate skin if you rub it on your body. Never use it on your face, hands or teeth as a cleaning tool.",
+      },
+      {
+        q: "Is it safe around kids?",
+        a: "Keep the sponge and any cut pieces out of reach of children, including while you clean. Pick up loose bits after use. If a child swallows a piece, seek medical advice promptly.",
+      },
+      {
+        q: "Can I use it on my car?",
+        a: "Keep a magic eraser off car paint, including the clear coat. The foam may dull or scratch the finish. For a stain on the car exterior, use the tools and cleaner the car maker recommends.",
+      },
+      {
+        q: "Does a magic eraser scratch stainless steel?",
+        a: "It can leave visible marks or dull patches, especially on high-gloss steel and coated appliances. Use a soft cloth with the maker's recommended cleaner and follow its instructions for the finish.",
+      },
+      {
+        q: "Is melamine foam toxic?",
+        a: "Follow the pack directions for this cleaning material. Keep it off the body and away from mouths, children and pets. If someone swallows a piece, seek medical advice promptly.",
       },
     ],
   },

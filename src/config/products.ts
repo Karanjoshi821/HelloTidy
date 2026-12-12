@@ -122,7 +122,7 @@ export const product = {
       title: "Kitchen",
       text: "Spot cleaning on suitable kitchen tiles and backsplashes.",
       image: "/images/uses/kitchen.webp",
-      guideHref: "/guides/how-to-clean-bathroom-tiles#kitchen-tiles",
+      guideHref: "/guides/how-to-clean-greasy-kitchen-tiles",
     },
     {
       title: "Shoes",
