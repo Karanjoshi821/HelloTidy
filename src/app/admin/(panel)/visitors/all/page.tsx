@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { Eye, Search } from "lucide-react";
+import { CleanGetForm } from "@/components/admin/clean-get-form";
 import { DeviceIcon } from "@/components/admin/live-visitors";
 import {
   adminInput,
@@ -54,6 +56,17 @@ function placeName(key: string): string {
   }
 }
 
+/** A search param that changes nothing: empty, or the default value. */
+function isNoise(key: string, value: string | undefined): boolean {
+  if (value === undefined || value.trim() === "") return true;
+  return (
+    (key === "filter" && value === "all") ||
+    (key === "period" && value === "all") ||
+    (key === "per" && value === "50") ||
+    (key === "page" && value === "1")
+  );
+}
+
 /** The list's choices as URL params, defaults left out. */
 function currentParams(p: VisitorListParams): Record<string, string | undefined> {
   return {
@@ -85,6 +98,10 @@ export default async function VisitorListPage({ searchParams }: PageProps<"/admi
   });
   const summary = await getVisitorListSummary(params);
   const current = currentParams(params);
+  // The filter form sends every field; drop the empty and default ones so the URL stays short.
+  if (Object.entries(sp).some(([key, value]) => isNoise(key, param(value)))) {
+    redirect(listHref(PATH, current, { page: params.page === 1 ? undefined : params.page }));
+  }
   const href = (next: Record<string, string | number | undefined>) => listHref(PATH, current, next);
   const pageHref = (page: number) => href({ page: page === 1 ? undefined : page });
   const narrowed = Boolean(
@@ -195,7 +212,11 @@ export default async function VisitorListPage({ searchParams }: PageProps<"/admi
         />
       </Card>
 
-      <form action={PATH} className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+      <CleanGetForm
+        action={PATH}
+        defaults={{ period: "all", per: "50" }}
+        className="rounded-2xl bg-white p-4 shadow-card sm:p-5"
+      >
         {params.filter !== "all" && <input type="hidden" name="filter" value={params.filter} />}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
           <label className="col-span-2 grid gap-1 text-xs font-semibold">
@@ -245,7 +266,7 @@ export default async function VisitorListPage({ searchParams }: PageProps<"/admi
             </button>
           </span>
         </div>
-      </form>
+      </CleanGetForm>
 
       {total > 0 && (
         <Pagination
