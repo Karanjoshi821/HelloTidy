@@ -3,10 +3,16 @@ import Link from "next/link";
 import { TrackForm } from "@/components/track-form";
 import { Container } from "@/components/ui/layout";
 
+const title = "Track Your Order";
+const description = "Check the status of your Hello Tidy order with your order number and phone number.";
+const path = "/track";
+
 export const metadata: Metadata = {
-  title: "Track Your Order",
-  description: "Check the status of your Hello Tidy order with your order number and phone number.",
-  alternates: { canonical: "/track" },
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: "website", url: path, title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function TrackPage() {

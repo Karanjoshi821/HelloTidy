@@ -74,7 +74,10 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
       <article>
         <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-4xl">{guide.title}</h1>
         <p className="mt-3 text-sm text-muted">
-          Updated {formatDate(guide.updated)} · {guide.readMinutes} min read
+          <Link href="/about" className="font-semibold text-brand hover:underline">
+            By the Hello Tidy team
+          </Link>{" "}
+          · Updated <time dateTime={guide.updated}>{formatDate(guide.updated)}</time> · {guide.readMinutes} min read
         </p>
         <Image
           src={guide.cover.src}

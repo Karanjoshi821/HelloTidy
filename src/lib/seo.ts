@@ -4,30 +4,46 @@ import type { Faq } from "@/config/faq";
 import type { Review } from "@/config/reviews";
 import type { Pack, Storefront } from "./catalog/types";
 
+const organizationId = absoluteUrl("/#organization");
 const rupees = (paise: number) => (paise / 100).toFixed(2);
 
 /** schema.org builders. Only facts that are true and visible on the page go in here. */
 
 export function organizationJsonLd() {
-  const sameAs = Object.values(siteConfig.social).filter(Boolean);
+  const { address, contact, social } = siteConfig;
+  const sameAs = Object.values(social).filter((url) => !isPlaceholder(url) && /^https?:\/\//i.test(url));
+  const postalAddress = Object.fromEntries(
+    Object.entries({
+      streetAddress: [address.line1, address.line2].filter((line) => !isPlaceholder(line)).join(", "),
+      addressLocality: address.city,
+      addressRegion: address.state,
+      postalCode: address.pincode,
+      addressCountry: address.country,
+    }).filter(([, value]) => !isPlaceholder(value)),
+  );
+  const support = {
+    ...(isPlaceholder(contact.email) ? {} : { email: contact.email }),
+    ...(isPlaceholder(contact.phone) ? {} : { telephone: `+${contact.phone}` }),
+  };
   const org: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": absoluteUrl("/#organization"),
+    "@id": organizationId,
     name: siteConfig.name,
     url: siteConfig.url,
-    logo: absoluteUrl("/icon.png"),
+    logo: absoluteUrl("/brand/hello-tidy-logo.png"),
+    ...support,
   };
   if (!isPlaceholder(siteConfig.legalName)) org.legalName = siteConfig.legalName;
   if (sameAs.length) org.sameAs = sameAs;
-  if (!isPlaceholder(siteConfig.contact.email) || !isPlaceholder(siteConfig.contact.phone)) {
+  if (Object.keys(postalAddress).length) org.address = { "@type": "PostalAddress", ...postalAddress };
+  if (Object.keys(support).length) {
     org.contactPoint = {
       "@type": "ContactPoint",
       contactType: "customer support",
       areaServed: "IN",
       availableLanguage: ["en", "hi"],
-      ...(isPlaceholder(siteConfig.contact.email) ? {} : { email: siteConfig.contact.email }),
-      ...(isPlaceholder(siteConfig.contact.phone) ? {} : { telephone: `+${siteConfig.contact.phone}` }),
+      ...support,
     };
   }
   return org;
@@ -41,7 +57,7 @@ export function websiteJsonLd() {
     name: siteConfig.name,
     url: siteConfig.url,
     inLanguage: "en-IN",
-    publisher: { "@id": absoluteUrl("/#organization") },
+    publisher: { "@id": organizationId },
   };
 }
 
@@ -55,7 +71,7 @@ function offerFor(pack: Pack) {
     availability: pack.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
     url: absoluteUrl(`/products/${product.slug}?pack=${pack.id}`),
-    seller: { "@id": absoluteUrl("/#organization") },
+    seller: { "@id": organizationId },
     shippingDetails: {
       "@type": "OfferShippingDetails",
       shippingRate: { "@type": "MonetaryAmount", value: "0", currency: commerce.currency },
@@ -86,7 +102,7 @@ export function productJsonLd(storefront: Storefront, reviews: Review[]) {
     name: product.name,
     description: product.description,
     category: product.category,
-    brand: { "@type": "Brand", name: siteConfig.name },
+    brand: { "@type": "Organization", "@id": organizationId, name: siteConfig.name },
     material: "Melamine foam",
     image: product.images.length
       ? product.images.map((img) => absoluteUrl(img.src))
@@ -171,7 +187,7 @@ export function articleJsonLd(input: {
     image: [absoluteUrl(input.image)],
     datePublished: input.datePublished,
     dateModified: input.dateModified,
-    author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
-    publisher: { "@id": absoluteUrl("/#organization") },
+    author: { "@type": "Organization", "@id": organizationId, name: siteConfig.name, url: siteConfig.url },
+    publisher: { "@id": organizationId },
   };
 }

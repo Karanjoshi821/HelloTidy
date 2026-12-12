@@ -1,6 +1,39 @@
-import { describe, expect, it } from "vitest";
-import { siteConfig } from "@/config/site";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as getIndexNowKey } from "@/app/indexnow-key.txt/route";
+import { GET as getLlmsTxt } from "@/app/llms.txt/route";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { product, spongeSize } from "@/config/products";
+import { absoluteUrl, siteConfig } from "@/config/site";
+import { guides } from "@/content/guides";
+import { policies } from "@/content/policies";
+import type { Storefront } from "@/lib/catalog/types";
+import { getStorefront } from "@/lib/catalog/storefront";
+import { isRazorpayEnabled } from "@/lib/payments/razorpay";
+import { articleJsonLd, breadcrumbJsonLd, organizationJsonLd, productJsonLd } from "@/lib/seo";
+
+vi.mock("@/lib/catalog/storefront", () => ({ getStorefront: vi.fn() }));
+vi.mock("@/lib/payments/razorpay", () => ({ isRazorpayEnabled: vi.fn() }));
+
+const storefront: Storefront = {
+  packs: [
+    {
+      id: "test-pack",
+      sku: "TEST",
+      name: "Test pack",
+      count: 10,
+      price: 34900,
+      mrp: 49900,
+      badge: null,
+      blurb: "",
+      available: false,
+    },
+  ],
+  defaultPackId: null,
+  codEnabled: true,
+  codFee: 3900,
+  codMaxOrderValue: 100000,
+};
 
 describe("breadcrumbJsonLd", () => {
   it("names every item and includes its absolute URL and one-based position", () => {
@@ -31,4 +64,150 @@ describe("breadcrumbJsonLd", () => {
   it("rejects a blank breadcrumb name", () => {
     expect(() => breadcrumbJsonLd([{ name: " ", path: "/guides" }])).toThrow("Missing breadcrumb name for /guides");
   });
+});
+
+describe("robots", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("opens production crawling, including checkout, with private paths closed for every crawler", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    const output = robots();
+    expect(output.sitemap).toBe(absoluteUrl("/sitemap.xml"));
+    expect(output.rules).toEqual(
+      [
+        "*",
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "GPTBot",
+        "PerplexityBot",
+        "Perplexity-User",
+        "ClaudeBot",
+        "Claude-SearchBot",
+        "Claude-User",
+        "Google-Extended",
+        "Bingbot",
+        "Applebot-Extended",
+      ].map((userAgent) => ({ userAgent, allow: "/", disallow: ["/admin", "/api/", "/order/"] })),
+    );
+  });
+
+  it("keeps previews closed", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+  });
+});
+
+describe("sitemap", () => {
+  it("uses the appropriate content dates and omits unknown dates", () => {
+    const dates = new Map(sitemap().map(({ url, lastModified }) => [url, lastModified]));
+    for (const path of ["/", "/faq", "/about", "/guides", `/products/${product.slug}`]) {
+      expect(dates.get(absoluteUrl(path))).toBe(siteConfig.contentUpdated);
+    }
+    for (const guide of guides) {
+      expect(dates.get(absoluteUrl(`/guides/${guide.slug}`))).toBe(guide.updated);
+    }
+    for (const policy of policies) {
+      expect(dates.get(absoluteUrl(`/policies/${policy.slug}`))).toBe(siteConfig.policiesUpdated);
+    }
+    for (const path of ["/contact", "/track"]) {
+      expect(dates.has(absoluteUrl(path))).toBe(true);
+      expect(dates.get(absoluteUrl(path))).toBeUndefined();
+    }
+  });
+});
+
+describe("llms.txt", () => {
+  beforeEach(() => {
+    vi.mocked(getStorefront).mockResolvedValue(storefront);
+    vi.mocked(isRazorpayEnabled).mockReturnValue(false);
+  });
+
+  it("serves dated product facts, live packs, care instructions, policy facts, and guide links as cacheable text", async () => {
+    const response = await getLlmsTxt();
+    const body = await response.text();
+    expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+    for (const expected of [
+      `Last updated: ${siteConfig.contentUpdated}`,
+      "Material: Melamine foam",
+      spongeSize,
+      "Colour: White",
+      `[Test pack](${absoluteUrl(`/products/${product.slug}?pack=test-pack`)}): 10 sponges for ₹349 (MRP ₹499, ₹34.90 per piece) (out of stock)`,
+      `within ${siteConfig.shipping.claimWindowDays} days of delivery`,
+      "to serviceable pincodes across India",
+      "Cash on Delivery available up to ₹1,000 with a ₹39 COD charge.",
+      absoluteUrl("/about"),
+      absoluteUrl("/guides"),
+      ...product.howToUse.map(({ title, text }, i) => `${i + 1}. ${title}: ${text}`),
+      ...product.avoid,
+      ...guides.map((guide) => `[${guide.title}](${absoluteUrl(`/guides/${guide.slug}`)}): ${guide.description}`),
+    ]) {
+      expect(body).toContain(expected);
+    }
+    expect(body).not.toMatch(/online payments|pay online/i);
+  });
+
+  it("respects the two payment switches independently, including in the FAQ", async () => {
+    vi.mocked(getStorefront).mockResolvedValue({ ...storefront, codEnabled: false });
+    const paused = await (await getLlmsTxt()).text();
+    expect(paused).toContain("Cash on Delivery is paused");
+    expect(paused).not.toMatch(/online payments|pay online|Cash on Delivery available up to/i);
+
+    vi.mocked(isRazorpayEnabled).mockReturnValue(true);
+    const online = await (await getLlmsTxt()).text();
+    expect(online).toContain("Online payments: UPI, cards and netbanking.");
+    expect(online).toContain("Cash on Delivery is paused");
+  });
+});
+
+it("serves the configured IndexNow verification key as plain text", async () => {
+  const response = getIndexNowKey();
+  expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+  expect(await response.text()).toMatch(/^[0-9a-f]{32}$/);
+  expect(await getIndexNowKey().text()).toBe(siteConfig.indexNowKey);
+});
+
+it("uses one Organization identity for product and article structured data", () => {
+  const id = absoluteUrl("/#organization");
+  expect(organizationJsonLd()).toMatchObject({
+    "@type": "Organization",
+    "@id": id,
+    name: siteConfig.name,
+    url: siteConfig.url,
+    logo: absoluteUrl("/brand/hello-tidy-logo.png"),
+    email: siteConfig.contact.email,
+    telephone: `+${siteConfig.contact.phone}`,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: siteConfig.address.city,
+      postalCode: siteConfig.address.pincode,
+    },
+  });
+  expect(productJsonLd(storefront, [])).toMatchObject({
+    brand: { "@id": id },
+    offers: { offers: [{ seller: { "@id": id } }] },
+  });
+  for (const guide of guides) {
+    const path = `/guides/${guide.slug}`;
+    expect(
+      articleJsonLd({
+        title: guide.title,
+        description: guide.description,
+        path,
+        datePublished: guide.published,
+        dateModified: guide.updated,
+        image: guide.cover.src,
+      }),
+    ).toMatchObject({
+      "@type": "Article",
+      headline: guide.title,
+      description: guide.description,
+      image: [absoluteUrl(guide.cover.src)],
+      datePublished: guide.published,
+      dateModified: guide.updated,
+      author: { "@type": "Organization", "@id": id, name: siteConfig.name },
+      publisher: { "@id": id },
+      mainEntityOfPage: absoluteUrl(path),
+    });
+  }
 });

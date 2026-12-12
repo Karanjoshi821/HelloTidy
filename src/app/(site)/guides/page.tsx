@@ -5,11 +5,17 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/layout";
 import { guides } from "@/content/guides";
 
+const title = "Cleaning Guides: Remove Tough Stains the Easy Way";
+const description =
+  "Practical guides to removing crayon from walls, cleaning switchboards, bathroom tiles and kitchen grime with a magic eraser sponge.";
+const path = "/guides";
+
 export const metadata: Metadata = {
-  title: "Cleaning Guides: Remove Tough Stains the Easy Way",
-  description:
-    "Practical guides to removing crayon from walls, cleaning switchboards, bathroom tiles and kitchen grime with a magic eraser sponge.",
-  alternates: { canonical: "/guides" },
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: "website", url: path, title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function GuidesPage() {

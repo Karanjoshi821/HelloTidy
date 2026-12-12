@@ -46,7 +46,8 @@ export function pageName(path: string | null | undefined): string {
 
 export function sourceLabel(source: string | null | undefined, medium?: string | null): string {
   const src = source || "direct";
-  return medium ? `${src} / ${medium}` : src;
+  const channel = medium === "ai" ? "AI assistants" : medium;
+  return channel ? `${src} / ${channel}` : src;
 }
 
 export const EVENT_LABELS: Record<string, string> = {

@@ -74,6 +74,9 @@ export const siteConfig = {
 
   /** Date the policy pages were last reviewed. Update when you change them. */
   policiesUpdated: "2026-11-11",
+  /** Date the storefront content was last updated. */
+  contentUpdated: "2026-12-12",
+  indexNowKey: "1ae1c5015d04e220eceb574915d62996",
 } as const;
 
 export type SiteConfig = typeof siteConfig;

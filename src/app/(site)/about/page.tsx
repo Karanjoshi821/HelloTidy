@@ -7,10 +7,16 @@ import { siteConfig } from "@/config/site";
 import { LinkButton } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
 
+const title = "About Us";
+const description = `${siteConfig.name} makes cleaning simpler: magic cleaning sponges that remove tough stains with just water.`;
+const path = "/about";
+
 export const metadata: Metadata = {
-  title: "About Us",
-  description: `${siteConfig.name} makes cleaning simpler: magic cleaning sponges that remove tough stains with just water.`,
-  alternates: { canonical: "/about" },
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: "website", url: path, title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 const values = [

@@ -79,6 +79,12 @@ export function UseCases() {
           <div className="p-4 sm:p-5">
             <h3 className="font-bold sm:text-lg">{useCase.title}</h3>
             <p className="mt-1 text-sm text-muted sm:text-base">{useCase.text}</p>
+            <Link
+              href={useCase.guideHref}
+              className="mt-2 inline-block text-sm font-semibold text-brand underline underline-offset-2"
+            >
+              Read the guide<span className="sr-only"> for {useCase.title.toLowerCase()}</span>
+            </Link>
           </div>
         </li>
       ))}

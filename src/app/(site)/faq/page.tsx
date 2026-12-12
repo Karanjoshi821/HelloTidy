@@ -8,11 +8,17 @@ import { getStorefront } from "@/lib/catalog/storefront";
 import { isRazorpayEnabled } from "@/lib/payments/razorpay";
 import { faqJsonLd } from "@/lib/seo";
 
+const title = "FAQ: Magic Eraser Sponge, Delivery & Payments";
+const description =
+  "Answers about how magic cleaning sponges work, where to use them, delivery times, payment, cancellations and refunds.";
+const path = "/faq";
+
 export const metadata: Metadata = {
-  title: "FAQ: Magic Eraser Sponge, Delivery & Payments",
-  description:
-    "Answers about how magic cleaning sponges work, where to use them, delivery times, payment, cancellations and refunds.",
-  alternates: { canonical: "/faq" },
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: "website", url: path, title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default async function FaqPage() {

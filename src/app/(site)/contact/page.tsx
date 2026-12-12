@@ -6,10 +6,16 @@ import { WhatsAppIcon } from "@/components/site/whatsapp-button";
 import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
 
+const title = "Contact Us";
+const description = `Questions about your order or our magic cleaning sponges? Reach ${siteConfig.name} on WhatsApp, phone or email.`;
+const path = "/contact";
+
 export const metadata: Metadata = {
-  title: "Contact Us",
-  description: `Questions about your order or our magic cleaning sponges? Reach ${siteConfig.name} on WhatsApp, phone or email.`,
-  alternates: { canonical: "/contact" },
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: "website", url: path, title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function ContactPage() {

@@ -53,7 +53,9 @@ export const orderFaqs = (cod: OrderFaqSettings): Faq[] => [
   {
     q: "Is Cash on Delivery available?",
     a: !cod.codEnabled
-      ? "Not right now. We've paused Cash on Delivery for the moment, so please pay online with UPI, card or netbanking. Every order still ships free."
+      ? `Not right now. We've paused Cash on Delivery for the moment.${
+          cod.onlinePayments ? " You can pay online with UPI, card or netbanking." : ""
+        } Every order still ships free.`
       : `Yes. COD is available across India on orders up to ${formatPaise(cod.codMaxOrderValue)}, ${
           cod.codFee > 0 ? `with a ${formatPaise(cod.codFee)} COD charge.` : "with no extra charge."
         }${

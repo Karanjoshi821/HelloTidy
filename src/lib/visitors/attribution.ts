@@ -10,7 +10,7 @@ export type Arrival = {
   referrer: string | null;
   /** "instagram", "google", "direct", or utm_source. */
   source: string;
-  /** "social", "organic", "cpc", "referral", "email", or utm_medium. */
+  /** "ai", "social", "organic", "cpc", "referral", "email", or utm_medium. */
   medium: string | null;
   campaign: string | null;
 };
@@ -44,6 +44,24 @@ export function cleanPath(raw: string): string {
   return (url.pathname.slice(0, 200) || "/") + (query ? `?${query}` : "");
 }
 
+const AI_HOST =
+  /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google\.com|bard\.google\.com|claude\.ai|copilot\.microsoft\.com|meta\.ai|grok\.com|x\.ai|deepseek\.com)$/;
+const AI_UTM_ALIASES = new Set([
+  "chatgpt",
+  "openai",
+  "perplexity",
+  "gemini",
+  "bard",
+  "claude",
+  "copilot",
+  "grok",
+  "deepseek",
+]);
+
+function isAiSource(host: string, path: string): boolean {
+  return AI_HOST.test(host) || (host === "bing.com" && /^\/chat(?:\/|$)/i.test(path));
+}
+
 const SEARCH: [RegExp, string][] = [
   [/(^|\.)google\./, "google"],
   [/(^|\.)bing\.com$/, "bing"],
@@ -51,8 +69,6 @@ const SEARCH: [RegExp, string][] = [
   [/(^|\.)yahoo\./, "yahoo"],
   [/(^|\.)yandex\./, "yandex"],
   [/(^|\.)ecosia\.org$/, "ecosia"],
-  [/(^|\.)(chatgpt\.com|chat\.openai\.com)$/, "chatgpt"],
-  [/(^|\.)perplexity\.ai$/, "perplexity"],
 ];
 
 const SOCIAL: [RegExp, string][] = [
@@ -84,7 +100,7 @@ const APPS: Record<string, [source: string, medium: string]> = {
   "com.twitter.android": ["x", "social"],
 };
 
-type Referrer = { url: string; host: string; app: string | null };
+type Referrer = { url: string; host: string; path: string; app: string | null };
 
 function parseReferrer(raw: string | null | undefined, ownHost: string | null | undefined): Referrer | null {
   if (!raw) return null;
@@ -96,14 +112,14 @@ function parseReferrer(raw: string | null | undefined, ownHost: string | null | 
   }
   if (url.protocol === "android-app:") {
     const app = url.hostname.toLowerCase();
-    return app ? { url: `android-app://${app}`, host: app, app } : null;
+    return app ? { url: `android-app://${app}`, host: app, path: "", app } : null;
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   const bare = (h: string) => h.toLowerCase().replace(/^www\./, "");
   const host = bare(url.hostname);
   // Our own pages are not an arrival.
   if (ownHost && host === bare(ownHost.split(":")[0] ?? "")) return null;
-  return { url: `${url.origin}${url.pathname}`.slice(0, 300), host, app: null };
+  return { url: `${url.origin}${url.pathname}`.slice(0, 300), host, path: url.pathname, app: null };
 }
 
 export function arrivalOf(input: {
@@ -124,7 +140,13 @@ export function arrivalOf(input: {
   const referrer = ref?.url ?? null;
 
   const utmSource = tag("utm_source");
-  if (utmSource) return { referrer, source: utmSource, medium: tag("utm_medium"), campaign: tag("utm_campaign") };
+  if (utmSource) {
+    const slash = utmSource.indexOf("/");
+    const host = (slash === -1 ? utmSource : utmSource.slice(0, slash)).replace(/^www\./, "");
+    const path = slash === -1 ? "" : utmSource.slice(slash);
+    const ai = AI_UTM_ALIASES.has(utmSource) || isAiSource(host, path);
+    return { referrer, source: utmSource, medium: ai ? "ai" : tag("utm_medium"), campaign: tag("utm_campaign") };
+  }
 
   // Ad clicks carry a click id even on untagged links.
   if (params.has("gclid") || params.has("gbraid") || params.has("wbraid")) {
@@ -140,6 +162,9 @@ export function arrivalOf(input: {
     if (ref.app) {
       const [source, medium] = APPS[ref.app] ?? [ref.app, "app"];
       return { referrer, source, medium, campaign: null };
+    }
+    if (isAiSource(ref.host, ref.path)) {
+      return { referrer, source: ref.host, medium: "ai", campaign: null };
     }
     for (const [pattern, source] of SEARCH) {
       if (pattern.test(ref.host)) return { referrer, source, medium: "organic", campaign: null };

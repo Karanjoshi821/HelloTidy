@@ -7,7 +7,7 @@ import { orders, visitorEvents, visitorSessions, visitors } from "@/lib/db/schem
 import { escapeXml, productFeed } from "@/lib/feeds";
 import { placeOrder } from "@/lib/orders/service";
 import { arrivalOf, cleanPath, isPrivatePath } from "@/lib/visitors/attribution";
-import { describeEvent, formatDuration, pageName } from "@/lib/visitors/format";
+import { describeEvent, formatDuration, pageName, sourceLabel } from "@/lib/visitors/format";
 import { placeFromHeaders } from "@/lib/visitors/location";
 import { visitSchema } from "@/lib/visitors/schema";
 import { describeAgent } from "@/lib/visitors/user-agent";
@@ -82,6 +82,55 @@ describe("arrivalOf", () => {
     });
     expect(arrivalOf({ path: "/", userAgent: "Mozilla [FBAN/FBIOS;FBAV/400]" })).toMatchObject({ source: "facebook" });
   });
+  it.each([
+    "chatgpt.com",
+    "chat.openai.com",
+    "openai.com",
+    "perplexity.ai",
+    "gemini.google.com",
+    "bard.google.com",
+    "claude.ai",
+    "copilot.microsoft.com",
+    "meta.ai",
+    "grok.com",
+    "x.ai",
+    "chat.deepseek.com",
+  ])("classifies %s as AI and preserves the source", (source) => {
+    expect(arrivalOf({ path: "/", referrer: `https://${source}/` })).toMatchObject({ source, medium: "ai" });
+    expect(arrivalOf({ path: `/?utm_source=${source}` })).toMatchObject({ source, medium: "ai" });
+  });
+
+  it("classifies Bing Chat separately from regular Bing search", () => {
+    expect(arrivalOf({ path: "/", referrer: "https://www.bing.com/chat?prompt=example" })).toMatchObject({
+      referrer: "https://www.bing.com/chat",
+      source: "bing.com",
+      medium: "ai",
+    });
+    for (const path of ["/search", "/chatty"]) {
+      expect(arrivalOf({ path: "/", referrer: `https://www.bing.com${path}` })).toMatchObject({
+        source: "bing",
+        medium: "organic",
+      });
+    }
+    expect(arrivalOf({ path: "/?utm_source=bing.com%2Fchat" })).toMatchObject({
+      source: "bing.com/chat",
+      medium: "ai",
+    });
+  });
+
+  it("recognizes an AI UTM alias and retains its campaign", () => {
+    expect(arrivalOf({ path: "/?utm_source=DeepSeek&utm_medium=referral&utm_campaign=guide" })).toMatchObject({
+      source: "deepseek",
+      medium: "ai",
+      campaign: "guide",
+    });
+    expect(arrivalOf({ path: "/", referrer: "https://chatgpt.com.example.org/" })).toMatchObject({
+      source: "chatgpt.com.example.org",
+      medium: "referral",
+    });
+    expect(sourceLabel("chatgpt.com", "ai")).toBe("chatgpt.com / AI assistants");
+  });
+
   it("treats our own site and no referrer as direct", () => {
     expect(arrivalOf({ path: "/", referrer: "https://hellotidy.in/faq", ownHost: "hellotidy.in" }).source).toBe(
       "direct",

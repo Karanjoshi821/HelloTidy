@@ -19,10 +19,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/policies/[slug]">): Promise<Metadata> {
   const policy = getPolicy((await params).slug);
   if (!policy) return {};
+  const { title, description, slug } = policy;
+  const path = `/policies/${slug}`;
   return {
-    title: policy.title,
-    description: policy.description,
-    alternates: { canonical: `/policies/${policy.slug}` },
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type: "website", url: path, title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
