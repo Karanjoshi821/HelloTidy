@@ -222,6 +222,7 @@ export const guides: Guide[] = [
     avoidOn: ["Glossy or polished finishes", "Screens", "Non-stick coatings", "Skin"],
     related: [
       "what-is-a-magic-eraser",
+      "how-long-does-a-magic-eraser-last",
       "is-magic-eraser-safe",
       "how-to-clean-switch-board",
       "how-to-clean-bathroom-tiles",
@@ -1307,8 +1308,9 @@ export const guides: Guide[] = [
     avoidOn: ["Skin and face", "Glossy or polished finishes", "Non-stick cookware", "Screens and spectacles"],
     related: [
       "is-magic-eraser-safe",
+      "how-long-does-a-magic-eraser-last",
+      "how-to-clean-fridge",
       "magic-eraser-vs-scrub-sponge",
-      "how-to-clean-greasy-kitchen-tiles",
       "how-to-use-magic-eraser-sponge",
     ],
     body: () => (
@@ -1430,6 +1432,16 @@ export const guides: Guide[] = [
             </tr>
             <tr>
               <th scope="row" className="p-3 align-top">
+                Matte white plastic fridge handles
+              </th>
+              <td className="p-3">
+                Spot-test for grey hand marks if the maker allows it. See{" "}
+                <Link href="/guides/how-to-clean-fridge">how to clean a fridge</Link> for the interior and other door
+                finishes.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="p-3 align-top">
                 White rubber shoe edges
               </th>
               <td className="p-3">
@@ -1445,7 +1457,8 @@ export const guides: Guide[] = [
               <td className="p-3">
                 Try a small mark on a spot-tested plastic chair or table. See the{" "}
                 <Link href="/guides/how-to-use-magic-eraser-sponge">guide to using a magic eraser sponge</Link> and{" "}
-                <Link href="/guides/is-magic-eraser-safe">which surfaces to avoid</Link>.
+                <Link href="/guides/is-magic-eraser-safe">which surfaces to avoid</Link>. Save the rest of the block by{" "}
+                <Link href="/guides/how-long-does-a-magic-eraser-last">cutting and reusing a small piece</Link>.
               </td>
             </tr>
           </tbody>
@@ -1766,8 +1779,8 @@ export const guides: Guide[] = [
     related: [
       "magic-eraser-vs-scrub-sponge",
       "how-to-clean-stainless-steel-sink",
+      "how-to-clean-fridge",
       "how-to-clean-bathroom-tiles",
-      "how-to-clean-switch-board",
     ],
     body: () => (
       <>
@@ -1948,6 +1961,7 @@ export const guides: Guide[] = [
     ],
     related: [
       "what-is-a-magic-eraser",
+      "how-to-clean-fridge",
       "how-to-clean-stainless-steel-sink",
       "magic-eraser-on-car",
       "magic-eraser-on-glass",
@@ -2166,6 +2180,7 @@ export const guides: Guide[] = [
     related: [
       "how-to-remove-hard-water-stains",
       "how-to-clean-greasy-kitchen-tiles",
+      "how-to-clean-fridge",
       "magic-eraser-vs-scrub-sponge",
       "is-magic-eraser-safe",
     ],
@@ -2561,6 +2576,294 @@ export const guides: Guide[] = [
       {
         q: "Can I use a magic eraser on spectacles or a phone screen?",
         a: "No. Keep it away from spectacle lenses and phone, laptop and TV screens. Follow the maker's instructions and use the recommended soft cloth.",
+      },
+    ],
+  },
+  {
+    slug: "how-long-does-a-magic-eraser-last",
+    title: "How Long Does a Magic Eraser Last?",
+    metaTitle: "How Long Does a Magic Eraser Last?",
+    cardTitle: "Make a magic eraser last longer",
+    cover: {
+      src: "/images/uses/guide-magic-eraser-lifespan.webp",
+      alt: "White melamine sponge and a smaller worn piece beside a green cloth on a kitchen counter",
+    },
+    description:
+      "A magic eraser wears down like a pencil eraser. Learn how to reuse it, why it crumbles and when to replace a worn piece.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "A magic eraser lasts until the foam crumbles, leaves bits behind or gets too small to grip. It wears down like a pencil eraser, so how long it lasts depends on the surface, how hard you rub and how much you clean. Reuse a piece that still holds together by rinsing it, squeezing it gently and letting it air-dry between jobs.",
+    worksOn: [
+      "Small scuffs on spot-tested matte plastic",
+      "Marks on spot-tested white rubber",
+      "Small marks on washable matte paint after a test",
+    ],
+    avoidOn: ["Glossy or polished finishes", "Screens and non-stick coatings", "Skin and face"],
+    related: [
+      "how-to-use-magic-eraser-sponge",
+      "what-is-a-magic-eraser",
+      "is-magic-eraser-safe",
+      "magic-eraser-vs-scrub-sponge",
+    ],
+    body: () => (
+      <>
+        <h2>Why does a magic eraser shrink or crumble?</h2>
+        <p>
+          A melamine sponge can start with square edges and end up with rounded corners or a groove where you held it
+          against a mark. The fine strands of foam wear away as they rub the surface, much like a pencil eraser on
+          paper. Some wear is expected even with a light touch. The{" "}
+          <a href="https://www.acs.org/pressroom/presspacs/2024/june/melamine-sponges-shed-microplastics-when-scrubbed.html">
+            American Chemical Society explains how melamine foam breaks down during use
+          </a>
+          .
+        </p>
+        <ul>
+          <li>
+            <strong>Surface texture.</strong> Rough grout and textured walls tend to wear the foam faster than a smooth,
+            suitable surface. The raised parts catch on the foam. Use a soft nylon brush for routine cleaning of sound
+            grout if the grout maker allows it.
+          </li>
+          <li>
+            <strong>Pressure.</strong> A firm grip can squash the foam, and hard rubbing can wear it faster. Pressing
+            harder can also dull a finish. If a mark stays after gentle passes, check whether the surface needs a
+            different cleaner.
+          </li>
+          <li>
+            <strong>Size of the job.</strong> A shoe scuff on a plastic chair leg needs only a corner. Rubbing a whole
+            wall or working along every grout line uses more foam. Start with a cloth for broad areas and save the
+            sponge for the marks left behind.
+          </li>
+          <li>
+            <strong>How you put it away.</strong> Rinse out grit and let the piece dry before storing it. A dry piece
+            can be checked for cracks or loose crumbs before you wet it again. Drying leaves any worn corners as they
+            are.
+          </li>
+        </ul>
+
+        <h2>What you need</h2>
+        <ul>
+          <li>A clean piece of the {productLink} that is big enough to grip</li>
+          <li>Clean scissors if you are cutting a small piece from a fresh block</li>
+          <li>Clean water and a soft cloth for wiping the surface</li>
+          <li>A clean saucer or rack where the piece can air-dry out of reach of children and pets</li>
+        </ul>
+
+        <h2>How to make a magic eraser last longer</h2>
+        <ol>
+          <li>
+            <strong>Cut only what you need.</strong> For a pencil mark on washable matte paint or a scuff on a white
+            rubber shoe edge, cut off a piece with an edge you can hold comfortably. Leave the rest of the block dry for
+            another job. Use separate pieces for shoes and household surfaces.
+          </li>
+          <li>
+            <strong>Wet and squeeze.</strong> Dip the piece in clean water and press it gently between your fingers or
+            palms until it stops dripping. Twisting or wringing can tear the foam. Use water alone with the sponge.
+          </li>
+          <li>
+            <strong>Test, then use a corner.</strong> Wipe away dust or grit with a soft cloth. Test the damp foam on a
+            hidden patch of the same finish and check the patch once it dries. If it looks and feels unchanged, use
+            light pressure on the mark. Turn the piece to a fresh corner when the working edge rounds off.
+          </li>
+          <li>
+            <strong>Wipe the mark and rinse the piece.</strong> Pick up loose bits from the surface with a damp cloth.
+            Rinse the sponge with clean water to lift out the dirt and gently squeeze out the excess. If grit stays
+            caught in the foam, use a clean piece next time to avoid dragging it across the surface.
+          </li>
+          <li>
+            <strong>Air-dry and store.</strong> Leave the piece where air can reach it, away from sink splashes and wet
+            dishcloths. Once dry, store it in a clean, dry spot out of reach of children and pets. Wet it again before
+            your next spot-cleaning job.
+          </li>
+        </ol>
+
+        <h2>When to stop and when to replace the sponge</h2>
+        <p>
+          Stop if the test patch looks dull, changes colour or feels rough once dry, or if paint comes off on the
+          sponge. Keep melamine foam away from skin, car paint, glossy and polished finishes, screens, spectacles and
+          non-stick cookware. Check our <Link href="/guides/is-magic-eraser-safe">magic eraser safety guide</Link> if
+          you are unsure about a finish.
+        </p>
+        <p>
+          Replace the piece if it crumbles as you hold it, keeps leaving bits behind or is too small to grip safely.
+          Wipe up visible crumbs with a cloth and put them and the worn piece in dry waste, following your local
+          collection rules.
+        </p>
+        <p>
+          For everyday wiping, keep a soft cloth for dust and a washable sponge for routine cleaning. Save melamine for
+          small, suitable marks. If you need a fresh block, check the current packs and prices for the {productLink}.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How many times can you use a magic eraser?",
+        a: "There is no fixed number. A small mark on smooth matte plastic uses less foam than a larger patch of rough grout. Use the piece again while it holds together and you can grip it comfortably.",
+      },
+      {
+        q: "Can you reuse a magic eraser after it dries?",
+        a: "Yes. Wet it with clean water and gently squeeze out the excess before using it again. Replace it if it falls apart when you squeeze it.",
+      },
+      {
+        q: "Why does my magic eraser crumble so quickly?",
+        a: "Rough surfaces, hard rubbing and wringing can wear or tear the foam. Try a gentler touch on a suitable spot-tested surface and squeeze the sponge without twisting it.",
+      },
+      {
+        q: "Can I cut a magic eraser in half?",
+        a: "Yes. Cut a dry block with clean scissors. Make the piece large enough to grip, and keep the unused half dry until you need it.",
+      },
+      {
+        q: "Do I throw a used magic eraser in dry waste?",
+        a: "Put worn foam and the visible crumbs you collect in dry waste, following your local collection rules.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-clean-fridge",
+    title: "How to Clean a Fridge Inside and Out",
+    metaTitle: "How to Clean a Fridge and Get Rid of Smells",
+    cardTitle: "Clean a fridge inside and out",
+    cover: {
+      src: "/images/uses/guide-fridge.webp",
+      alt: "Open white fridge with empty shelves and a white sponge and green cloth on the kitchen counter",
+    },
+    description:
+      "Learn how to clean a fridge inside and out, wash glass shelves and door seals safely, and get rid of lingering fridge smells.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Switch off and unplug the fridge, empty it and keep perishable food cold in another fridge or an insulated cooler with ice packs. Clean the inside with a soft cloth and warm water with mild dish soap, wipe again with clean water and dry. Use a soft cloth for the door, and save damp melamine foam for isolated scuffs on suitable matte white plastic outside after a hidden spot test.",
+    worksOn: ["Mild dish soap for shelves and seals", "Spot-tested matte white exterior plastic for melamine foam"],
+    avoidOn: [
+      "Melamine foam inside the fridge",
+      "Stainless steel, glossy, glass or printed doors with melamine foam",
+      "Sharp tools on freezer ice",
+    ],
+    related: ["is-magic-eraser-safe", "how-to-clean-stainless-steel-sink", "how-to-clean-greasy-kitchen-tiles"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>An insulated cooler with ice packs, or space in another fridge and freezer</li>
+          <li>Warm water, mild dish soap and a soft sponge or microfibre cloth</li>
+          <li>Clean water, a cloth for rinsing and a clean towel for drying</li>
+          <li>Baking soda if you want a mild cleaning solution or need to deal with a lingering smell</li>
+          <li>An optional small piece of the {productLink} for a suitable exterior handle or panel</li>
+        </ul>
+
+        <h2>How to clean the inside of a fridge</h2>
+        <ol>
+          <li>
+            <strong>Switch off, unplug and empty the fridge.</strong> With dry hands, switch it off and pull the plug
+            from the wall socket. Keep milk, curd, cut fruit and leftovers in another fridge or a closed cooler with
+            enough ice packs to keep them at 4°C or below. Move frozen food to a working freezer if you can. See{" "}
+            <a href="https://www.foodsafety.gov/blog/keep-food-cool-summer-avoid-foodborne-illness">
+              FoodSafety.gov&apos;s guide to keeping food cold in a cooler
+            </a>
+            .
+          </li>
+          <li>
+            <strong>Let frost melt if your fridge needs manual defrosting.</strong> Follow the manual and lay down
+            towels or place a tray where meltwater collects. Never chip away ice with a knife, screwdriver or other
+            sharp tool. It can damage the cooling system. See{" "}
+            <a href="https://products.geappliances.com/appliance/gea-support-search-content?contentId=19685">
+              GE Appliances&apos; manual defrost guidance
+            </a>
+            .
+          </li>
+          <li>
+            <strong>Wash removable shelves and drawers.</strong> Support glass shelves with both hands and set them on a
+            towel. Let cold glass reach room temperature before washing it with warm water to avoid cracking from a
+            sudden temperature change. Hand-wash the parts with mild dish soap, then rinse and dry. See{" "}
+            <a href="https://www.lg.com/us/support/help-library/refrigerator-care-maintenance-tips-CT10000021-1341840848445">
+              LG&apos;s refrigerator cleaning guide
+            </a>
+            .
+          </li>
+          <li>
+            <strong>Wipe the liner, shelf runners and door pockets.</strong> Start at the top with a soft cloth and warm
+            water with a little mild dish soap, if your manual allows it. For dried dal or chutney, hold the damp cloth
+            on the spill to soften it before wiping. If your manual suggests baking soda for the liner, dissolve about
+            one tablespoon in a litre of warm water. Wipe away any solution with a clean damp cloth and dry. Avoid
+            spraying water into lights, controls or air vents. See{" "}
+            <a href="https://products.geappliances.com/appliance/gea-support-search-content?contentId=16886">
+              GE Appliances&apos; advice on cleaning the fridge interior
+            </a>
+            .
+          </li>
+          <li>
+            <strong>Clean the door seal gently.</strong> Use a soft cloth with mild soapy water along the folds of the
+            rubber seal, also called a gasket. Lift out crumbs without pulling or stretching the rubber. Wipe with clean
+            water and dry the folds. If the seal is torn or the door still leaves a gap, check the manual or ask for
+            service.
+          </li>
+          <li>
+            <strong>Put the dry parts back and switch on.</strong> Check that shelves and drawers slide back into place
+            and that nothing stops the door shutting. Plug the fridge back in and wait until it is cold enough before
+            returning chilled food. Wipe sticky jars and dabbas before they go back in.
+          </li>
+        </ol>
+
+        <h2>How to get rid of a fridge smell</h2>
+        <p>
+          Find the source first. Check for spilled milk beneath the vegetable drawer, a leaky container in a door pocket
+          or old leftovers behind the milk packets. Clean and dry the area, and put strong-smelling foods in tightly
+          closed containers. An open box of baking soda on a shelf can help with lingering smells. If your fridge has an
+          air filter, check the manual for when to replace it. See{" "}
+          <a href="https://www.geappliances.com/ge/service-and-support/faq-refrigerators.htm">
+            GE Appliances&apos; fridge odour advice
+          </a>
+          .
+        </p>
+
+        <h2>How to clean the fridge door and handles</h2>
+        <p>
+          Start with a soft cloth and the cleaner your fridge maker recommends. If a grey hand mark stays on matte white
+          plastic, check that the maker allows mild abrasion. Test a small hidden area with a well-squeezed piece of
+          damp melamine foam. Once the test patch dries, check it in daylight. If the finish looks the same, rub only
+          the mark very lightly, then wipe with a damp cloth and dry.
+        </p>
+        <p>
+          Stop if plastic becomes dull, changes colour or feels rough. Keep melamine foam off stainless steel, glossy,
+          glass or printed fridge doors and displays. Our{" "}
+          <Link href="/guides/how-to-clean-stainless-steel-sink">steel sink care guide</Link> explains how steel
+          finishes differ. Follow the fridge manual for the door finish and for any vents or coils it says you can
+          clean. Leave covers and panels in place unless the manual gives removal instructions.
+        </p>
+        <p>
+          Use a soft cloth for the fridge interior, especially food-contact surfaces such as drawers, shelves and ice
+          trays. For other kitchen surfaces that touch food, see our{" "}
+          <Link href="/guides/is-magic-eraser-safe">magic eraser safety guide</Link> for when foam is suitable and how
+          to rinse away residue.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "Should I switch off my fridge before cleaning it?",
+        a: "Yes. Switch it off and unplug it before a full clean. Keep perishables cold in another fridge or a closed cooler with ice packs while you work.",
+      },
+      {
+        q: "What can I use to clean the inside of my fridge?",
+        a: "Use a soft cloth with warm water and mild dish soap, or a dissolved baking soda solution if your manual recommends it. Wipe again with clean water and dry.",
+      },
+      {
+        q: "How do I remove a bad smell from my fridge?",
+        a: "Remove old food and clean spills, including under the drawers and in the door pockets. Dry the area. An open box of baking soda can help with lingering smells.",
+      },
+      {
+        q: "Can I wash fridge glass shelves with warm water?",
+        a: "Yes, once they reach room temperature. Putting cold glass straight into warm or hot water can crack it. Wash gently by hand, rinse and dry before refitting.",
+      },
+      {
+        q: "Can I use a magic eraser on my fridge door?",
+        a: "Try it only on an isolated mark on matte white plastic if the maker allows mild abrasion and a hidden test goes well. Keep it off stainless steel, glass, glossy and printed doors.",
+      },
+      {
+        q: "How do I clean the rubber seal on a fridge door?",
+        a: "Wipe the folds gently with a soft cloth and warm water with a little mild dish soap. Wipe again with clean water and dry the folds without stretching the seal.",
       },
     ],
   },

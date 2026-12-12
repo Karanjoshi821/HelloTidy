@@ -110,6 +110,8 @@ const cleaningGuidePaths = [
   "/guides/how-to-clean-stainless-steel-sink",
   "/guides/magic-eraser-on-car",
   "/guides/magic-eraser-on-glass",
+  "/guides/how-long-does-a-magic-eraser-last",
+  "/guides/how-to-clean-fridge",
 ];
 const retiredGuidePath = "/guides/clean-switchboards-tiles-kitchen-grime";
 

@@ -72,6 +72,8 @@ const PAGES: { path: string; status?: number; name: string }[] = [
   { name: "guide-steel-sink", path: "/guides/how-to-clean-stainless-steel-sink" },
   { name: "guide-magic-eraser-car", path: "/guides/magic-eraser-on-car" },
   { name: "guide-magic-eraser-glass", path: "/guides/magic-eraser-on-glass" },
+  { name: "guide-magic-eraser-lifespan", path: "/guides/how-long-does-a-magic-eraser-last" },
+  { name: "guide-fridge", path: "/guides/how-to-clean-fridge" },
   { name: "policy-privacy", path: "/policies/privacy" },
   { name: "policy-terms", path: "/policies/terms" },
   { name: "policy-refund", path: "/policies/refund" },
