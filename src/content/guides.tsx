@@ -11,7 +11,7 @@ import { product } from "@/config/products";
 export type Guide = {
   slug: string;
   title: string;
-  /** <title> tag, ≤ 60 characters so Google doesn't truncate it. */
+  /** Page title before the site suffix. Keep the full title within 60 characters. */
   metaTitle: string;
   /** Short title for cards and OG images. */
   cardTitle: string;
@@ -21,6 +21,10 @@ export type Guide = {
   published: string;
   updated: string;
   readMinutes: number;
+  answer?: string;
+  worksOn?: string[];
+  avoidOn?: string[];
+  related?: string[];
   body: () => ReactNode;
   faqs?: Faq[];
 };
@@ -36,17 +40,16 @@ export const guides: Guide[] = [
     cover: { src: "/images/uses/walls.webp", alt: "Crayon marks being wiped off a wall with a magic sponge" },
     description:
       "Remove crayon, pencil and pen marks from painted walls with a damp magic eraser. Learn how to spot-test the paint and when to stop rubbing.",
-    published: "2026-10-25",
+    published: "2026-12-12",
     updated: "2026-12-12",
-    readMinutes: 6,
+    readMinutes: 7,
+    answer:
+      "For crayon, pencil or pen marks on washable painted walls, try a damp magic eraser and a light touch. Test a hidden spot first, then use the corner of the sponge on the mark and wipe with a soft cloth. Stop if paint colour comes off on the sponge or the finish changes.",
+    worksOn: ["Washable matte emulsion after a spot test", "Crayon, pencil and light pen marks"],
+    avoidOn: ["Glossy enamel", "Chalky distemper", "Delicate wallpaper"],
+    related: ["how-to-remove-stains-from-walls", "how-to-use-magic-eraser-sponge"],
     body: () => (
       <>
-        <p>
-          For crayon, pencil or pen marks on washable painted walls, try a damp magic eraser and a light touch. Test a
-          hidden spot first, then use the corner of the sponge on the mark and wipe with a soft cloth. Stop if paint
-          colour comes off on the sponge or the finish changes.
-        </p>
-
         <h2>What you need</h2>
         <ul>
           <li>A melamine foam sponge, such as the {productLink}</li>
@@ -59,6 +62,19 @@ export const guides: Guide[] = [
           is your first time using one, read our guide to{" "}
           <Link href="/guides/how-to-use-magic-eraser-sponge">using a magic eraser sponge</Link> for the wet, rub and
           wipe steps.
+        </p>
+
+        <h2>How to remove marks from painted walls</h2>
+        <ol>
+          <li>Test a hidden spot with the damp sponge. Wipe it dry and check the paint colour and sheen.</li>
+          <li>If the finish looks the same, use a clean corner to rub a small part of the mark with light pressure.</li>
+          <li>
+            Wipe away the loosened mark. Let the wall dry and check it before deciding whether to go over it again.
+          </li>
+        </ol>
+        <p>
+          For scuffs, food splashes and other marks, see our{" "}
+          <Link href="/guides/how-to-remove-stains-from-walls">guide to cleaning stains on painted walls</Link>.
         </p>
 
         <h2>Crayon marks</h2>
@@ -197,17 +213,16 @@ export const guides: Guide[] = [
     cover: { src: "/images/steps/wet.webp", alt: "A white melamine sponge being dipped in a bowl of water" },
     description:
       "Wet a magic eraser sponge, squeeze it out and rub gently. Learn how melamine foam works, where to use it and how to rinse and reuse it.",
-    published: "2026-10-25",
+    published: "2026-12-12",
     updated: "2026-12-12",
-    readMinutes: 5,
+    readMinutes: 6,
+    answer:
+      "Wet the magic eraser with clean water, squeeze out the excess and gently rub the mark with a corner. Wipe the area with a cloth, then rinse the sponge so you can use it again. Test a small hidden spot first on painted walls and other suitable surfaces where you are unsure of the finish.",
+    worksOn: ["Spot-tested washable matte walls", "Suitable bathroom tiles", "Rubber shoe soles"],
+    avoidOn: ["Glossy or polished finishes", "Screens", "Non-stick coatings", "Skin"],
+    related: ["how-to-remove-crayon-from-walls", "how-to-clean-switch-board", "how-to-clean-bathroom-tiles"],
     body: () => (
       <>
-        <p>
-          Wet the magic eraser with clean water, squeeze out the excess and gently rub the mark with a corner. Wipe the
-          area with a cloth, then rinse the sponge so you can use it again. Test a small hidden spot first on painted
-          walls and other suitable surfaces where you are unsure of the finish.
-        </p>
-
         <h2>What is a magic eraser and how does it work?</h2>
         <p>
           A magic eraser, also called a magic sponge, is made of melamine foam. The soft-looking foam is made of very
@@ -219,6 +234,13 @@ export const guides: Guide[] = [
           explains why you need to check the surface first. A washable wall and a glossy cabinet can react differently,
           even if the marks look alike. Check the finish before choosing where to use the sponge.
         </p>
+
+        <h2>What you need</h2>
+        <ul>
+          <li>A melamine foam sponge, such as the {productLink}</li>
+          <li>Clean water and a soft cloth</li>
+          <li>Scissors if you want a smaller piece for a narrow mark</li>
+        </ul>
 
         <h2>How to use a magic sponge step by step</h2>
         <ol>
@@ -282,12 +304,14 @@ export const guides: Guide[] = [
           </li>
           <li>
             <strong>Plastic switchboard plates.</strong> Read the{" "}
-            <Link href="/guides/clean-switchboards-tiles-kitchen-grime">switchboard and tile cleaning guide</Link>{" "}
-            before you start. It explains how to switch off the power and keep moisture away from socket openings.
+            <Link href="/guides/how-to-clean-switch-board">switch board cleaning guide</Link> before you start. Switch
+            off the power and keep moisture away from socket openings.
           </li>
           <li>
             <strong>Bathroom and kitchen tiles.</strong> Try it on soap scum on bathroom tiles or grime on kitchen tiles
-            and the backsplash. A small cut piece is handy along grout lines.
+            and the backsplash where the finish allows it. See our{" "}
+            <Link href="/guides/how-to-clean-bathroom-tiles">bathroom tile and grout cleaning guide</Link> for when to
+            use a soft cloth or a regular cleaner instead.
           </li>
           <li>
             <strong>Rubber shoe soles and household plastic.</strong> Try it on scuffs on rubber soles or marks on
@@ -340,7 +364,7 @@ export const guides: Guide[] = [
       },
       {
         q: "Can you use soap with a magic eraser?",
-        a: "Clean water is enough for most everyday marks. For very oily grime on suitable surfaces such as kitchen tiles, you can add a drop of dish soap.",
+        a: "Use the Hello Tidy sponge with clean water. For greasy kitchen tiles, start with a drop of dish soap on a separate soft cloth, then rinse away the soap before trying the sponge on any remaining spot.",
       },
       {
         q: "Does a magic eraser scratch surfaces?",
@@ -361,60 +385,536 @@ export const guides: Guide[] = [
     ],
   },
   {
-    slug: "clean-switchboards-tiles-kitchen-grime",
-    title: "How to Clean Switchboards, Bathroom Tiles and Kitchen Grime with a Magic Sponge",
-    metaTitle: "Clean Switchboards, Tiles & Kitchen Grime the Easy Way",
-    cardTitle: "Clean switchboards, tiles & kitchen grime",
-    cover: { src: "/images/uses/switchboard.webp", alt: "Switchboard being cleaned with a magic sponge" },
+    slug: "how-to-clean-switch-board",
+    title: "How to Clean a Switch Board Safely at Home",
+    metaTitle: "How to Clean a Switch Board Safely at Home",
+    cardTitle: "Clean a switch board safely",
+    cover: {
+      src: "/images/uses/guide-switch-board.webp",
+      alt: "White modular switch board on a sage wall with a white sponge on the shelf below",
+    },
     description:
-      "Safe, simple ways to clean black finger marks off switchboards, soap scum off bathroom tiles and oily grime off kitchen tiles using a melamine sponge.",
-    published: "2026-10-25",
-    updated: "2026-10-25",
-    readMinutes: 4,
+      "Learn how to clean a switch board safely, lift black finger marks from plastic and tell surface dirt from yellowing that may stay.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Switch off the circuit at the MCB before cleaning a switch board, or use the mains switch if you cannot identify the right breaker. Start with a dry cloth and use a well-squeezed, barely damp sponge only on suitable exterior plastic, away from socket holes and gaps. Wipe the board dry and wait until it is fully dry before switching the power back on.",
+    worksOn: ["Intact matte plastic faceplates", "Grey or black finger marks"],
+    avoidOn: ["Sockets and openings", "Glossy or printed finishes", "Loose or damaged fittings"],
+    related: ["how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls"],
     body: () => (
       <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A soft, dry microfibre cloth for dust</li>
+          <li>A second clean, dry cloth to wipe the plastic afterwards</li>
+          <li>Clean water in a small bowl kept away from the board</li>
+          <li>A small piece of melamine foam, such as the {productLink}, for marks on suitable plastic</li>
+        </ul>
         <p>
-          Switchboards, bathroom tiles and the kitchen backsplash collect the most stubborn everyday grime. A melamine
-          sponge handles all three with water and a little patience. Here&apos;s how to do each one safely.
+          Check the switch maker&apos;s care instructions before using moisture or a sponge. Some fittings call for a
+          dry cloth only. If that is what yours needs, stick with the cloth. For day-to-day dust, a dry wipe is often
+          enough and is a good place to start with any intact plate.
         </p>
 
-        <h2>Switchboards and switches</h2>
-        <p>
-          <strong>Safety first:</strong> switch off the power at the main switch or MCB before cleaning electrical
-          fittings.
-        </p>
+        <h2>How to clean a switch board at home</h2>
         <ol>
           <li>
-            Squeeze the sponge until it is only <strong>slightly damp</strong>. It must never drip into a socket.
+            <strong>Switch off the power.</strong> With dry hands, turn off the miniature circuit breaker (MCB) at the
+            distribution board for the circuit you are cleaning. If the board is on more than one circuit or you are
+            unsure which breaker supplies it, switch off the mains. If you cannot safely isolate the board or you are
+            unsure it is off, stop and ask an electrician.
           </li>
-          <li>Rub the plastic plate and switches gently to lift the grey finger marks.</li>
-          <li>Wipe with a dry cloth and let it dry completely before switching the power back on.</li>
+          <li>
+            <strong>Check the plate and dust it first.</strong> Look for cracks, gaps around a loose plate or signs of
+            heat. If the fitting looks sound, wipe across the flat exterior with a dry cloth. Leave socket holes and the
+            narrow gaps around switches alone.
+          </li>
+          <li>
+            <strong>Squeeze out the sponge and spot-test.</strong> Away from the board, dip the foam in clean water and
+            press it until no water drips. Pick a discreet bit of plastic away from openings. Rub lightly, wipe dry and
+            check whether the colour or sheen has changed. Skip the sponge if the plate looks different after the test.
+          </li>
+          <li>
+            <strong>Work on the marks you can reach safely.</strong> Use a small corner on the exposed plastic. Wipe and
+            check the mark after each gentle pass. If the mark sits in a seam or next to a socket hole, leave it. Keep
+            water and bits of foam out of all openings.
+          </li>
+          <li>
+            <strong>Dry the board before restoring power.</strong> Wipe the exterior with the second dry cloth. Wait
+            until it is fully dry before switching the circuit or mains back on. If you think moisture got inside, leave
+            the power off and ask an electrician to check it.
+          </li>
         </ol>
-        <p>Never push the sponge into socket holes or behind the plate.</p>
-
-        <h2>Bathroom tiles, taps and buckets</h2>
-        <ol>
-          <li>Wet the sponge and rub the hazy soap scum on tiles, plastic buckets and mugs.</li>
-          <li>For grout lines, use a small cut piece of sponge along the line.</li>
-          <li>Rinse with water and wipe dry to prevent new water spots.</li>
-        </ol>
-        <p>On chrome or highly polished taps, test first. Very shiny finishes can lose a little gloss.</p>
-
-        <h2>Kitchen tiles and backsplash</h2>
-        <ol>
-          <li>Wipe away loose oil with a paper towel first.</li>
-          <li>Wet the sponge and rub the sticky grime. For heavy oil, add one drop of dish soap to the sponge.</li>
-          <li>Wipe clean with a damp cloth, then dry.</li>
-        </ol>
-        <p>Skip non-stick pans, glossy laminate cabinets and polished stone counters, which can dull or scratch.</p>
-
-        <h2>Keep it clean longer</h2>
         <p>
-          A quick weekly wipe of switchboards and the backsplash stops grime from building up. Keep a small cut piece of
-          the {productLink} near the sink for two-minute touch-ups.
+          See the{" "}
+          <a href="https://leviton.com/support/resources/product-support/decora-smart-support/decora-smart-wi-fi/how-should-i-clean-my-decora-smart-product">
+            switch and wallplate cleaning advice from Leviton
+          </a>{" "}
+          for an example of manufacturer guidance. Follow the instructions for the fitting in your own home.
+        </p>
+
+        <h2>Cleaning a board with switches and sockets</h2>
+        <p>
+          Move the bowl away from the wall and keep the floor and your hands dry. If a plug needs to come out, do that
+          with dry hands after switching off the circuit and before you get the cloth or sponge damp. Keep the plugs and
+          leads clear of the cleaning area.
+        </p>
+        <p>
+          On a crowded board, there may be very little flat plastic between the switches and sockets. A dry cloth is the
+          better choice there. If you cannot reach a mark without touching the edge of a socket or a switch gap, leave
+          it alone.
+        </p>
+
+        <h2>Black finger marks and grime around switches</h2>
+        <p>
+          The patch you touch every day is a good place to start. Grey or black finger marks often collect on the rocker
+          face and the bit of plate beside it. First see what comes off with a dry cloth. If the plastic passes the spot
+          test, hold the damp sponge by a clean edge and rub the flat part of the mark gently.
+        </p>
+        <p>
+          On a wide modular switch board, do a small area at a time. Wipe away loosened dirt before moving on, so you
+          can see the original finish next to the cleaned spot. Rinse the sponge away from the board if it picks up
+          grime, then squeeze it well again. If a mark looks burnt or sits beside a melted edge, stop and have the
+          fitting checked.
+        </p>
+        <p>
+          If the wall beside the board has hand marks too, see our{" "}
+          <Link href="/guides/how-to-remove-stains-from-walls">guide to cleaning painted walls</Link>. Keep moisture
+          away from the board while you work on the paint.
+        </p>
+
+        <h2>Can you clean a yellow switch board?</h2>
+        <p>
+          A patch of kitchen grime can make white plastic look yellow. A gentle wipe may lift that surface dirt. On
+          older fittings, the plastic itself can change colour as it ages. If the discolouration stays after the surface
+          is clean, repeated rubbing may dull the plastic without making it white again.
+        </p>
+        <p>
+          Look at the dry plate in daylight before deciding whether to do more. If the colour bothers you, ask an
+          electrician about a compatible replacement. If the yellow or brown patch is concentrated around one switch or
+          socket and you suspect heat damage, have it inspected before using it again.
+        </p>
+
+        <h2>Should you remove a modular switch cover plate?</h2>
+        <p>
+          Cleaning in place is enough for most visible marks. Only remove a decorative cover if the maker says it can
+          come off separately, you know how to remove and refit it, and the power is off. Leave screws that hold the
+          switch assembly, the modules and the wiring to an electrician. If you are unsure which part is the cover or
+          what comes off with it, clean the accessible exterior in place.
+        </p>
+
+        <h2>Where not to use it and when to stop</h2>
+        <ul>
+          <li>Never push a sponge or cloth into a socket hole, switch gap or the space behind a plate.</li>
+          <li>Skip dripping cloths, sprays directly on the board, harsh chemicals and abrasive pads.</li>
+          <li>Keep the magic eraser off glossy, printed or coated plates. Use the maker&apos;s recommended cloth.</li>
+          <li>Stop if the plastic dulls, colour comes off, the plate moves or you see a crack or scorch mark.</li>
+        </ul>
+        <p>
+          Make a quick dry wipe part of your weekly dusting, after switching off the circuit. Save the sponge for
+          occasional marks and read <Link href="/guides/how-to-use-magic-eraser-sponge">how to use a magic eraser</Link>{" "}
+          for tips on squeezing it out and keeping pressure light.
         </p>
       </>
     ),
+    faqs: [
+      {
+        q: "Do I need to turn off the power to clean a switch board?",
+        a: "Yes. Switch off the MCB for the circuit before you start, or switch off the mains if you cannot identify the circuit. If you cannot safely isolate it, ask an electrician.",
+      },
+      {
+        q: "How do I remove black finger marks from a switch board?",
+        a: "Switch off the power and try a dry cloth first. On suitable plastic, spot-test a barely damp melamine sponge and rub the mark lightly. Stay clear of holes and gaps. Wipe dry and wait until the board is fully dry before restoring power.",
+      },
+      {
+        q: "How do I make a yellow switch board white again?",
+        a: "Cleaning may lift yellow surface grime. Older plastic can change colour as it ages, and cleaning may leave that discolouration in place. Ask an electrician about a compatible replacement if needed.",
+      },
+      {
+        q: "Can I spray cleaner on switches and sockets?",
+        a: "Keep sprays away from electrical fittings. Use a soft dry cloth on the exterior with the power off and follow the fitting maker's care instructions.",
+      },
+      {
+        q: "Can I take off a modular switch plate to clean it?",
+        a: "Only remove a separate decorative cover if the maker allows it, you know how to remove and refit it, and the power is off. Otherwise, clean the plate in place and leave the assembly to an electrician.",
+      },
+    ],
+  },
+
+  {
+    slug: "how-to-clean-bathroom-tiles",
+    title: "How to Clean Bathroom Tiles and Grout",
+    metaTitle: "How to Clean Bathroom Tiles and Grout",
+    cardTitle: "Clean bathroom tiles and grout",
+    cover: {
+      src: "/images/uses/guide-bathroom-tiles.webp",
+      alt: "Light ceramic bathroom tiles beside a basin with a white sponge on the counter",
+    },
+    description:
+      "Learn how to clean bathroom tiles and grout, lift soap scum and light hard water marks, and choose a suitable cleaner for stubborn limescale.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 7,
+    answer:
+      "For weekly bathroom tile cleaning, use a soft cloth or mop and a cleaner suitable for your tiles, then rinse and dry. A damp magic eraser can help with a small patch of soap scum or light hard water film on a suitable spot-tested finish. For thick limescale, choose a descaler approved for the tile and grout, and keep acidic cleaners off marble and other natural stone.",
+    worksOn: [
+      "Spot-tested matte ceramic or vitrified tiles",
+      "Small patches of soap scum",
+      "Sound grout after a spot test",
+    ],
+    avoidOn: ["Glossy or polished tiles", "Marble and polished stone", "Loose or crumbling grout"],
+    related: ["how-to-use-magic-eraser-sponge", "how-to-remove-stains-from-walls"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A soft cloth for wall tiles and a mop for the floor</li>
+          <li>A second cloth, floor wiper or squeegee for drying</li>
+          <li>Clean water, a bucket and a cleaner that suits your tile and grout</li>
+          <li>A soft nylon brush for sound grout</li>
+          <li>Gloves, plus a cut piece of the {productLink} if a stubborn spot passes the test</li>
+        </ul>
+        <p>
+          Open a window or run the exhaust fan before using a cleaner. Read the label for dilution, ventilation and
+          glove instructions. Never mix bleach with vinegar, acidic descalers, toilet cleaner or any other cleaner.
+          Mixing bleach with acid can release dangerous fumes. See the{" "}
+          <a href="https://www.cdc.gov/hygiene/about/cleaning-and-disinfecting-with-bleach.html">
+            CDC guidance on using bleach safely
+          </a>
+          .
+        </p>
+
+        <h2>How to clean bathroom tiles every week</h2>
+        <ol>
+          <li>
+            <strong>Clear the area and check the finish.</strong> Move bottles, buckets and the bath mat. Look for
+            cracked tiles or loose grout before you start. If you have spare tiles or the box, check what the maker
+            recommends. Spot-test any cleaner in a discreet place and let it dry before checking the finish.
+          </li>
+          <li>
+            <strong>Remove loose dirt.</strong> Pick up hair and wipe away dust so you are working on the film left
+            behind. Use separate cloths for the walls and the floor so grit from the floor stays off the wall tiles.
+          </li>
+          <li>
+            <strong>Wash the walls from top to bottom.</strong> Use a soft cloth with a tile-safe cleaner. Work in small
+            sections and follow the label. Give the tiles around the shower and near the bucket a closer look, since
+            soap and water tend to collect there. Wipe the cleaner away with clean water.
+          </li>
+          <li>
+            <strong>Spot-clean the stubborn marks.</strong> A small piece of damp melamine foam can help on a suitable
+            matte tile if your hidden test dried without a change in colour or sheen. Squeeze it well and use light
+            pressure on the mark. Wipe and check before going over it again.
+          </li>
+          <li>
+            <strong>Mop, rinse and dry the floor.</strong> Work towards the door so you have a dry route out. Rinse with
+            clean water to remove any slippery residue, then use a floor wiper or dry mop. Keep children and others off
+            the floor until it is dry. Put the mat back once the floor is dry.
+          </li>
+        </ol>
+        <p>
+          After a bath, a quick pass with a squeegee or dry cloth can help keep the splash zone from drying with fresh
+          water spots. Check the ledge where shampoo bottles sit as well. Drying those small areas is useful in a
+          bathroom where hard water leaves marks as it dries.
+        </p>
+
+        <h2>How to remove soap scum on tiles</h2>
+        <p>
+          Soap scum can leave a cloudy film at splash height or around a soap dish. Start with a soft cloth and a
+          cleaner made for the surface. For a thin patch left on a suitable tile, squeeze out a small piece of melamine
+          foam and rub softly after a spot test. Wipe away the loosened film and check the dry tile in good light. For a
+          film across several tiles, use the regular cleaner and cloth for the wider area.
+        </p>
+        <p>
+          A damp sponge may also lift a haze on a spot-tested matte plastic bucket or mug. Rinse it with clean water and
+          wipe dry afterwards. Use a soft cloth and a finish-safe cleaner on chrome or very shiny taps. Melamine foam
+          can take the shine off polished fittings.
+        </p>
+
+        <h2>Grout cleaning between tiles</h2>
+        <p>
+          For everyday grout cleaning, use a soft nylon brush and a cleaner labelled for your grout. Work along the line
+          with light pressure. If a small mark remains and the grout and tile finish allow it, try a cut piece of damp
+          sponge along that line. Spot-test both the grout and the tile edge and stay off glossy trim. Rough grout can
+          wear down the foam. Wipe away any bits and rinse with clean water.
+        </p>
+        <p>
+          Leave loose or crumbling grout alone until it can be repaired. If dark patches return after cleaning, check
+          whether the bathroom stays damp or water is getting through a joint. For damp patches on painted areas, see
+          our <Link href="/guides/how-to-remove-stains-from-walls">guide to wall stains and damp</Link>.
+        </p>
+
+        <h2>How to remove hard water stains on tiles</h2>
+        <p>
+          White marks that show up as tiles dry may be mineral deposits from hard water. A damp magic eraser may lift
+          light film from a spot-tested matte tile. If a chalky ring or thick, rough deposit remains, stop rubbing. Use
+          a descaler or vinegar-based cleaner only if it is approved for your tile, grout and nearby fittings. Follow
+          the label and rinse well. Use a stone-safe product on marble or other natural stone and{" "}
+          <a href="https://www.cleaninginstitute.org/cleaning-tips/clean-home/ask-aci/ask-aci-cleaning-vinegar">
+            keep vinegar and other acids off natural stone
+          </a>
+          .
+        </p>
+
+        <h2>How to tell soap film from a hard water deposit</h2>
+        <p>
+          Look at the pattern once the tile is dry. Soap film tends to show where soapy water splashes or where a bar of
+          soap rests. Hard water can leave pale drip outlines, spots near a tap or a ring where water collects. The two
+          can overlap, so try a soft cloth and a suitable routine cleaner first. Let the area dry before deciding what
+          is left.
+        </p>
+        <p>
+          A chalky patch next to the wall and floor joint can be difficult to judge. Check that the tile, grout and
+          sealant are sound before trying anything stronger. If the surface is pitted, chipped or stained below the
+          finish, more rubbing may make the damage easier to see. A tile professional can help identify it.
+        </p>
+
+        <h2>Which tile finishes can you clean with a magic eraser?</h2>
+        <ul>
+          <li>
+            <strong>Glossy ceramic.</strong> Use a soft cloth and the recommended cleaner. Fine abrasives can dull the
+            shine, so save the sponge for a more suitable finish.
+          </li>
+          <li>
+            <strong>Matte ceramic.</strong> A soft cloth is enough for routine cleaning. For a stubborn spot, check the
+            care instructions, test the damp sponge and compare the dry patch with the tiles around it.
+          </li>
+          <li>
+            <strong>Vitrified tiles.</strong> Check whether yours are matte, glossy or polished. Skip the sponge on
+            glossy or polished tiles. Spot-test on suitable matte tiles and stick with light pressure.
+          </li>
+        </ul>
+
+        <h2 id="kitchen-tiles">A quick note on greasy kitchen tiles</h2>
+        <p>
+          For the backsplash behind the gas stove, let the surface cool and lift loose oil with a paper towel. For a
+          heavier greasy layer, start with a drop of dish soap on a soft cloth if the tile maker allows it. Wipe away
+          the soap, then try a damp piece of the {productLink} with clean water on any small sticky spot that remains on
+          a suitable, spot-tested tile. Wipe with a clean damp cloth and dry. A weekly wipe helps keep the backsplash
+          from getting sticky. Skip the sponge on non-stick pans, glossy laminate cupboards and polished stone counters.
+        </p>
+
+        <h2>Where not to use it and when to stop</h2>
+        <p>
+          Keep the sponge off polished stone, glossy tile and taps. Stop if the surface turns dull or colour transfers
+          to the cloth or foam. Use a regular cleaner for full walls and floors and a compatible descaler for thick
+          mineral deposits. See{" "}
+          <Link href="/guides/how-to-use-magic-eraser-sponge">how to wet and squeeze a magic eraser</Link> before trying
+          it on a small spot.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "What is the best way to clean bathroom tiles every week?",
+        a: "Wipe wall tiles with a soft cloth and a suitable cleaner, starting at the top. Mop the floor, rinse well with clean water and dry it before walking on it.",
+      },
+      {
+        q: "Bathroom tiles ke daag kaise saaf karein?",
+        a: "Start with a soft cloth and a cleaner suitable for the tile. For a small soap scum mark on matte tile, try a barely damp melamine sponge after a hidden spot test.",
+      },
+      {
+        q: "How do I clean grout between bathroom tiles?",
+        a: "Use a soft nylon brush and a cleaner suitable for the grout. You can try a small cut piece of damp sponge on a stubborn spot if both the grout and surrounding tile pass a hidden spot test.",
+      },
+      {
+        q: "How do I remove white hard water stains from bathroom tiles?",
+        a: "Light film may lift with a damp sponge on a spot-tested matte tile. Thick limescale needs a compatible descaler. Keep vinegar and other acidic cleaners off marble and natural stone.",
+      },
+      {
+        q: "Can I use a magic eraser on glossy or vitrified bathroom tiles?",
+        a: "Use a soft cloth on glossy or polished tiles because the sponge can dull them. On suitable matte vitrified tiles, follow the maker's instructions and spot-test before trying it on a small mark.",
+      },
+    ],
+  },
+
+  {
+    slug: "how-to-remove-stains-from-walls",
+    title: "How to Remove Stains from Painted Walls",
+    metaTitle: "How to Remove Stains from Painted Walls",
+    cardTitle: "Remove stains from painted walls",
+    cover: {
+      src: "/images/uses/guide-wall-stains.webp",
+      alt: "Light scuff marks on a painted wall beside a sage sofa, with a white sponge on a side table",
+    },
+    description:
+      "Learn how to clean painted walls and tackle scuffs, hand marks, grease, ink and sticker residue. Know when to stop cleaning or repaint.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 7,
+    answer:
+      "To remove stains from a painted wall, start with a soft dry cloth and check whether the paint can be washed. On washable paint, try a barely damp cloth first and save a spot-tested magic eraser for small scuffs on a suitable matte finish. Stop if paint transfers or the sheen changes, and deal with the source of moisture if you see damp or mould.",
+    worksOn: ["Spot-tested washable matte emulsion", "Small surface scuffs and pencil marks"],
+    avoidOn: ["Glossy enamel and chalky distemper", "Peeling paint", "Damp or mould patches"],
+    related: ["how-to-remove-crayon-from-walls", "how-to-use-magic-eraser-sponge", "how-to-clean-switch-board"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>Two soft microfibre cloths, one for cleaning and one for drying</li>
+          <li>A bowl of clean water and, if the paint maker allows it, a mild cleaner</li>
+          <li>A small piece of the {productLink} for marks on suitable matte paint</li>
+          <li>A towel or dust sheet to catch drips during a larger wall cleaning job</li>
+        </ul>
+
+        <h2>Check the paint before you clean</h2>
+        <ul>
+          <li>
+            <strong>Washable emulsion.</strong> Check the label or ask your painter if you can. A soft, barely damp
+            cloth is a good start where the maker allows it. For small marks on washable matte emulsion, test a damp
+            magic eraser in an out-of-sight patch first. Matte paint can still show a dull or shiny patch.
+          </li>
+          <li>
+            <strong>Distemper.</strong> Some varieties are washable, but older or chalky distemper can come off when
+            wiped. Start with gentle dry dusting. If the cloth picks up paint or powder, stop and leave the sponge
+            aside. Use moisture only if you know the paint is washable and the cloth test goes well.
+          </li>
+          <li>
+            <strong>Enamel.</strong> Where the maker allows it, wipe enamel with a soft cloth and an approved cleaner.
+            Keep melamine foam off glossy enamel. Fine abrasion can change how the surface catches the light even when
+            the mark fades.
+          </li>
+        </ul>
+        <p>
+          If you cannot identify the paint, keep to dry dusting until you know how it should be cleaned. For more on
+          routine care, see the{" "}
+          <a href="https://www.asianpaints.com/content/ap/en/home/blogs/how-to-maintain-painted-walls.html">
+            Asian Paints guide to maintaining painted walls
+          </a>
+          .
+        </p>
+
+        <h2>How to clean walls step by step</h2>
+        <ol>
+          <li>
+            <strong>Dust from top to bottom.</strong> Move furniture away and spread a towel near the skirting if you
+            are cleaning a large area. Use a dry cloth first so loose dust stays out of the wet wipe. On a wall near
+            switches, keep moisture away from electrical fittings.
+          </li>
+          <li>
+            <strong>Test your cleaning method.</strong> Pick a hidden spot on the same wall, such as behind a door. Try
+            the same cloth or sponge and pressure you plan to use on the stain. Let it dry and check it in daylight.
+            Stop if the finish changes or the cloth picks up the wall colour.
+          </li>
+          <li>
+            <strong>Start with the gentlest option.</strong> Use a barely damp cloth on washable paint. If you need a
+            cleaner and the maker allows it, follow the instructions, then remove any residue with a separate cloth
+            dampened with clean water. Avoid soaking the wall.
+          </li>
+          <li>
+            <strong>Work on small marks individually.</strong> If the spot test passed on a suitable matte wall, try a
+            damp sponge corner with light pressure on a stubborn scuff. Read{" "}
+            <Link href="/guides/how-to-use-magic-eraser-sponge">how to use a magic eraser sponge</Link> if you are
+            unsure how damp to make it. Wipe away any loose residue.
+          </li>
+          <li>
+            <strong>Let the paint dry and check it.</strong> Look at the mark from a few angles in daylight. If a gentle
+            pass makes little difference, stop. More rubbing can make the patch more visible.
+          </li>
+        </ol>
+
+        <h2>Shoe scuffs, furniture marks and fingerprints</h2>
+        <p>
+          Grey scuffs often show up near the skirting or behind a chair or sofa. Move the furniture so you can see the
+          full mark. Try a soft cloth first. If a scuff remains on suitable washable matte paint, use the spot-tested
+          sponge on just the mark and check it after each gentle pass. A scratch or dent may still show after the
+          surface mark comes away.
+        </p>
+        <p>
+          For hand marks near doors or switches, work on a small patch with an almost dry cloth and wipe away any
+          moisture. Keep clear of gaps around the switch plate. If the plate itself needs a wipe, read our{" "}
+          <Link href="/guides/how-to-clean-switch-board">guide to cleaning a switch board safely</Link> first.
+        </p>
+
+        <h2>Food and oil splashes on painted kitchen walls</h2>
+        <p>
+          Blot a fresh splash with a clean cloth before it spreads. For a dried food mark or oily patch near the dining
+          table or stove, check whether your washable paint allows a mild cleaner. Put it on a cloth, wipe gently and
+          remove any residue with a second barely damp cloth. Dry the area and see what remains.
+        </p>
+        <p>
+          An old greasy mark may stay visible if it has soaked into the paint. Stop if the surface starts to fade or
+          turn patchy. For a tiled backsplash, follow the{" "}
+          <Link href="/guides/how-to-clean-bathroom-tiles#kitchen-tiles">steps for greasy kitchen tiles</Link>.
+        </p>
+
+        <h2>Crayon, pencil and pen marks</h2>
+        <p>
+          Crayon leaves wax, and a pencil can leave a line or a groove. If your washable matte paint passes the hidden
+          test, try the damp corner of the sponge on a small part of the mark. Ballpoint ink may fade, and permanent
+          marker can leave a shadow. See our{" "}
+          <Link href="/guides/how-to-remove-crayon-from-walls">guide to crayon, pencil and pen marks</Link> for steps
+          for each type.
+        </p>
+
+        <h2>Tape and sticker residue</h2>
+        <p>
+          Lift a loose edge gently and peel the tape back slowly. If paint lifts with it, stop. For a little sticky
+          residue on washable paint, test a barely damp cloth and use a paint-safe cleaner only if the maker recommends
+          it. Avoid metal blades and strong solvents. If the adhesive holds tight, check with your painter before trying
+          to scrape it off.
+        </p>
+
+        <h2>Damp patches and fungus on walls</h2>
+        <p>
+          Look for patches that come back after rain, show up below a bathroom or grow around a window. You may be
+          dealing with seepage, a leak or condensation. Skip the sponge. Ventilate the room where you can and get a
+          professional to check recurring damp, suspected seepage or widespread mould. Fix the moisture source before
+          repainting. See the{" "}
+          <a href="https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home">
+            EPA guide to mould and moisture at home
+          </a>
+          .
+        </p>
+
+        <h2>Cleaning several marks on the same wall</h2>
+        <p>
+          Check which marks need attention before you start on the whole room. Clean loose dust off the wall first and
+          tackle only the patches that still show. Fold the cloth so you can turn to a clean part when it picks up
+          grime. If a stain smears as you wipe it, pause, switch to a clean cloth and check that you are using a method
+          suitable for that type of mark.
+        </p>
+        <p>
+          Use daylight to compare the dry patch with the area around it. Near a window, look from the side as well,
+          where changes in sheen are easier to see. If the cleaned spot now stands out because the surrounding wall is
+          dusty, try a gentle dry wipe of the nearby area first. On a washable finish, follow the paint maker&apos;s
+          instructions if a wider wipe is needed. Check a second wall separately even when it looks like the same
+          colour.
+        </p>
+
+        <h2>Where not to use it and when to repaint</h2>
+        <p>
+          Keep the sponge off glossy paint, chalky distemper, peeling paint and damp areas. Stop if the paint colour
+          comes off or if the spot looks shinier or duller after drying. If a small dry patch still shows, check whether
+          you have matching paint for a touch-up. On an older wall, the new paint may show. For widespread stains or a
+          patch that will not blend in, repainting from corner to corner may give a more even finish. Let repaired damp
+          areas dry fully before painting.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How do I clean wall stains without removing paint?",
+        a: "Check that the paint is washable. Spot-test a barely damp soft cloth on the same wall and let the patch dry. Wipe gently and stop if the cloth picks up paint or the colour or sheen changes.",
+      },
+      {
+        q: "How do I remove shoe scuffs from a painted wall?",
+        a: "Start with a soft cloth. If a mark remains on washable matte paint that passes a spot test, rub lightly with the damp corner of a melamine sponge. Wipe the spot and let it dry.",
+      },
+      {
+        q: "Can I clean a distemper wall with water?",
+        a: "Some paints are sold as washable distemper. Check the maker's instructions and start with dry dusting. If the paint feels chalky or colour transfers, stop and avoid wet cleaning.",
+      },
+      {
+        q: "How do I get oil stains off a kitchen wall?",
+        a: "Blot fresh grease. On washable paint, use a soft cloth and a mild cleaner approved by the paint maker, then wipe away the residue. A stain that has soaked into the paint may need a touch-up.",
+      },
+      {
+        q: "Can I wash off black fungus on a painted wall?",
+        a: "Find and fix the moisture source first. Ventilate where possible and ask a professional to check recurring damp, seepage or widespread mould. Skip the magic eraser on damp patches.",
+      },
+    ],
   },
 ];
 

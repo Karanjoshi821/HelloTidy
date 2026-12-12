@@ -61,6 +61,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/guides/clean-switchboards-tiles-kitchen-grime",
+        destination: "/guides/how-to-clean-switch-board",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

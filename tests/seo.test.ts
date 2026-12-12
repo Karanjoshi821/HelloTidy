@@ -97,6 +97,13 @@ describe("robots", () => {
   });
 });
 
+const cleaningGuidePaths = [
+  "/guides/how-to-clean-switch-board",
+  "/guides/how-to-clean-bathroom-tiles",
+  "/guides/how-to-remove-stains-from-walls",
+];
+const retiredGuidePath = "/guides/clean-switchboards-tiles-kitchen-grime";
+
 describe("sitemap", () => {
   it("uses the appropriate content dates and omits unknown dates", () => {
     const dates = new Map(sitemap().map(({ url, lastModified }) => [url, lastModified]));
@@ -106,6 +113,10 @@ describe("sitemap", () => {
     for (const guide of guides) {
       expect(dates.get(absoluteUrl(`/guides/${guide.slug}`))).toBe(guide.updated);
     }
+    for (const path of cleaningGuidePaths) {
+      expect(dates.get(absoluteUrl(path))).toBe("2026-12-12");
+    }
+    expect(dates.has(absoluteUrl(retiredGuidePath))).toBe(false);
     for (const policy of policies) {
       expect(dates.get(absoluteUrl(`/policies/${policy.slug}`))).toBe(siteConfig.policiesUpdated);
     }
@@ -138,12 +149,14 @@ describe("llms.txt", () => {
       "Cash on Delivery available up to ₹1,000 with a ₹39 COD charge.",
       absoluteUrl("/about"),
       absoluteUrl("/guides"),
+      ...cleaningGuidePaths.map(absoluteUrl),
       ...product.howToUse.map(({ title, text }, i) => `${i + 1}. ${title}: ${text}`),
       ...product.avoid,
       ...guides.map((guide) => `[${guide.title}](${absoluteUrl(`/guides/${guide.slug}`)}): ${guide.description}`),
     ]) {
       expect(body).toContain(expected);
     }
+    expect(body).not.toContain(absoluteUrl(retiredGuidePath));
     expect(body).not.toMatch(/online payments|pay online/i);
   });
 

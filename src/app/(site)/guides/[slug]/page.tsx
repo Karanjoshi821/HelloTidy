@@ -45,7 +45,15 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
   const guide = getGuide((await params).slug);
   if (!guide) notFound();
   const path = `/guides/${guide.slug}`;
-  const others = guides.filter((g) => g.slug !== guide.slug);
+  const related =
+    guide.related
+      ?.filter((slug) => slug !== guide.slug)
+      .map(getGuide)
+      .filter((g) => g !== undefined) ?? guides.filter((g) => g.slug !== guide.slug);
+  const surfaceLists = [
+    { title: "Works on", surfaces: guide.worksOn },
+    { title: "Avoid on", surfaces: guide.avoidOn },
+  ];
   const faqs = guide.faqs ?? [];
   const storefront = await getStorefront();
   const from = lowestPrice(storefront);
@@ -89,6 +97,32 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
           sizes="(min-width: 768px) 768px, 100vw"
           className="mt-8 aspect-[16/9] w-full rounded-3xl object-cover"
         />
+        {guide.answer && (
+          <section className="mt-6 rounded-3xl bg-brand-soft p-5 sm:p-6" aria-labelledby="short-answer">
+            <h2 id="short-answer" className="font-bold text-ink">
+              Short answer
+            </h2>
+            <p className="mt-2 text-[17px] leading-relaxed">{guide.answer}</p>
+          </section>
+        )}
+        {surfaceLists.some(({ surfaces }) => surfaces?.length) && (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {surfaceLists.map(({ title, surfaces }) =>
+              surfaces?.length ? (
+                <div key={title}>
+                  <h2 className="text-sm font-bold text-ink">{title}</h2>
+                  <ul role="list" className="mt-2 flex flex-wrap gap-2 text-sm">
+                    {surfaces.map((surface) => (
+                      <li key={surface} className="rounded-full border border-line px-3 py-1">
+                        {surface}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null,
+            )}
+          </div>
+        )}
         <div className="prose-brand mt-8 text-[17px]">
           {guide.body()}
           {faqs.length > 0 && (
@@ -126,11 +160,11 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         </div>
       </aside>
 
-      {others.length > 0 && (
+      {related.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-4 text-lg font-bold">More guides</h2>
+          <h2 className="mb-4 text-lg font-bold">Related guides</h2>
           <ul className="space-y-3">
-            {others.map((g) => (
+            {related.map((g) => (
               <li key={g.slug}>
                 <Link href={`/guides/${g.slug}`} className="font-semibold text-brand hover:underline">
                   {g.cardTitle}
