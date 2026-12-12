@@ -217,3 +217,4 @@ AI answers cite third parties more than brand sites.
 - Next: Wave B (white shoes guide, hard water stains, what is a magic eraser, comparison, greasy kitchen tiles, is it safe), then Phase 4 schema once the real photos arrive.
 - Wave B shipped (34f8840, a31921f): white shoes, hard water stains, what is a magic eraser, magic eraser vs scrub sponge, greasy kitchen tiles, is a magic eraser safe. The new URLs were sent to IndexNow.
 - Site total: 11 guides and 2 use landings. Next: Wave C long tail (stainless steel, car, glass, how long it lasts, alternatives), then Wave D Hindi pages after 4–6 weeks of GSC data.
+- Wave C shipped (f0d5b09 and the following commit): stainless steel sink, magic eraser on car, magic eraser on glass, how long a magic eraser lasts, how to clean a fridge ("alternatives" was swapped for fridge: 720/mo vs 10/mo). Site total: 16 guides and 2 use landings.
