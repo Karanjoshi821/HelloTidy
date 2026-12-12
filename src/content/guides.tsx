@@ -571,7 +571,7 @@ export const guides: Guide[] = [
       "Sound grout after a spot test",
     ],
     avoidOn: ["Glossy or polished tiles", "Marble and polished stone", "Loose or crumbling grout"],
-    related: ["how-to-remove-hard-water-stains", "how-to-clean-greasy-kitchen-tiles", "how-to-use-magic-eraser-sponge"],
+    related: ["how-to-remove-hard-water-stains", "magic-eraser-on-glass", "how-to-clean-greasy-kitchen-tiles"],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -1120,8 +1120,8 @@ export const guides: Guide[] = [
     avoidOn: ["Polished chrome or glossy tiles", "Coated shower glass", "Marble and polished stone"],
     related: [
       "how-to-clean-bathroom-tiles",
-      "how-to-clean-greasy-kitchen-tiles",
-      "what-is-a-magic-eraser",
+      "magic-eraser-on-glass",
+      "how-to-clean-stainless-steel-sink",
       "how-to-use-magic-eraser-sponge",
     ],
     body: () => (
@@ -1544,7 +1544,7 @@ export const guides: Guide[] = [
       "Use a damp magic eraser for small scuffs and marks on suitable hard, washable surfaces. Use a kitchen scrub sponge with dish soap for utensils and greasy pans, choosing the soft side for finishes that can scratch. Reach for microfibre for dust and glass, and a soft brush for grout. Save steel wool for bare metal that the maker says can take it.",
     worksOn: ["Scuffs on spot-tested white rubber", "Marks on suitable matte plastic", "Small spots on suitable tiles"],
     avoidOn: ["Dishes and cookware", "Glossy paint and polished finishes", "Screens and spectacles"],
-    related: ["how-to-clean-greasy-kitchen-tiles", "what-is-a-magic-eraser", "is-magic-eraser-safe"],
+    related: ["how-to-clean-greasy-kitchen-tiles", "how-to-clean-stainless-steel-sink", "is-magic-eraser-safe"],
     body: () => (
       <>
         <p>Hello Tidy sells magic eraser sponges.</p>
@@ -1765,9 +1765,9 @@ export const guides: Guide[] = [
     ],
     related: [
       "magic-eraser-vs-scrub-sponge",
+      "how-to-clean-stainless-steel-sink",
       "how-to-clean-bathroom-tiles",
       "how-to-clean-switch-board",
-      "is-magic-eraser-safe",
     ],
     body: () => (
       <>
@@ -1946,7 +1946,12 @@ export const guides: Guide[] = [
       "Screens and spectacles",
       "Non-stick cookware",
     ],
-    related: ["what-is-a-magic-eraser", "how-to-use-magic-eraser-sponge", "magic-eraser-vs-scrub-sponge"],
+    related: [
+      "what-is-a-magic-eraser",
+      "how-to-clean-stainless-steel-sink",
+      "magic-eraser-on-car",
+      "magic-eraser-on-glass",
+    ],
     body: () => (
       <>
         <h2>What you need</h2>
@@ -2137,6 +2142,425 @@ export const guides: Guide[] = [
       {
         q: "Is melamine foam toxic?",
         a: "Follow the pack directions for this cleaning material. Keep it off the body and away from mouths, children and pets. If someone swallows a piece, seek medical advice promptly.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-clean-stainless-steel-sink",
+    title: "How to Clean a Stainless Steel Sink and Remove Stains",
+    metaTitle: "How to Clean a Steel Sink and Remove Stains",
+    cardTitle: "Clean a stainless steel sink",
+    cover: {
+      src: "/images/uses/guide-steel-sink.webp",
+      alt: "Brushed steel kitchen sink with a white sponge and green cloth on the counter beside a dish rack",
+    },
+    description:
+      "Learn how to clean a steel sink, remove white hard water spots and rust stains, and use a magic eraser carefully on suitable brushed steel.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Wash a steel sink with mild dish soap and a soft sponge, then rinse and dry it with a cloth. A damp magic eraser may lift light water spots and grey marks on a suitable brushed or satin sink after a hidden spot test. Rub gently with the grain, and keep the foam off polished, mirror-finish and coated steel.",
+    worksOn: ["Spot-tested brushed or satin steel", "Light water spots and grey surface marks"],
+    avoidOn: ["Polished, mirror-finish or high-gloss steel", "Coated steel and appliance fronts"],
+    related: [
+      "how-to-remove-hard-water-stains",
+      "how-to-clean-greasy-kitchen-tiles",
+      "magic-eraser-vs-scrub-sponge",
+      "is-magic-eraser-safe",
+    ],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>Mild dish soap, clean water and a soft sponge</li>
+          <li>A clean microfibre cloth for drying the sink and its rim</li>
+          <li>A little diluted white vinegar if the sink maker allows it for limescale</li>
+          <li>A small piece of the {productLink} for an isolated mark on suitable brushed steel</li>
+        </ul>
+
+        <h2>How to clean a steel sink after washing up</h2>
+        <ol>
+          <li>
+            <strong>Clear the sink and rinse away loose dirt.</strong> Lift out the strainer and any rack that sits in
+            the basin. Pick out food scraps and rinse away grit, tea leaves and oil before wiping the steel. Check under
+            the rack feet, where water and food can collect.
+          </li>
+          <li>
+            <strong>Wash with dish soap and a soft sponge.</strong> Use the soft side of a clean sponge with a little
+            mild dish soap and water. Wipe the walls, basin and rim, paying attention to the area around the drain. On
+            brushed steel, follow the direction of the fine lines you see on the surface.
+          </li>
+          <li>
+            <strong>Rinse off the soap and wipe dry.</strong> Use clean water and wipe the sink dry with a soft cloth.
+            Dry the rim and around the tap base too. If your water leaves a white ring around every dried splash, this
+            last wipe is especially handy. Wash the rack separately and dry its feet before putting it back.
+          </li>
+          <li>
+            <strong>Check what is left once the sink is dry.</strong> Chalky rings and drip outlines often point to hard
+            water. Grey streaks may be surface marks from utensils or a dish rack. Orange-brown dots need a closer look
+            before you choose a cleaner.
+          </li>
+        </ol>
+        <p>
+          Check the care sheet for your sink, especially if it has a textured or coated finish. See{" "}
+          <a href="https://www.blanco.com/int/sinks/advisor/cleaning-and-care-of-stainless-steel-sinks/">
+            BLANCO&apos;s guidance on routine stainless steel care and limescale
+          </a>
+          .
+        </p>
+
+        <h2>How to remove white spots on a steel sink</h2>
+        <p>
+          Borewell or tap water can leave pale mineral deposits as splashes dry. Try the soap wash first to clear any
+          grease or detergent film. If a chalky patch remains and the sink maker allows vinegar, dab it with a soft
+          cloth dampened with diluted white vinegar. Give it brief contact, then rinse thoroughly and dry. Keep it from
+          pooling around the drain and from running onto a marble counter or an adjoining fitting.
+        </p>
+        <p>
+          For thicker build-up, use a descaler specifically approved for your sink finish and follow its label. See our{" "}
+          <Link href="/guides/how-to-remove-hard-water-stains">guide to hard water stains</Link> to tell light film from
+          limescale and choose a method for the tap and nearby tiles.
+        </p>
+
+        <h2>Can you use a magic eraser on stainless steel?</h2>
+        <p>
+          Brushed or satin steel has a softer sheen and usually shows fine lines running in one direction. Polished
+          steel gives a much clearer reflection. Skip melamine foam on mirror or high-gloss steel and on coated
+          finishes, even if they look matte. Use a soft cloth if you cannot tell what finish you have or the maker rules
+          out abrasives.
+        </p>
+        <ol>
+          <li>
+            <strong>Test a hidden patch of the same finish.</strong> Wet a small piece of foam with clean water only and
+            squeeze out the excess. Rub very lightly along the grain, then rinse and dry the test patch. Check it from
+            the side in daylight for lines, dullness or a change in sheen.
+          </li>
+          <li>
+            <strong>Work on the mark only.</strong> If the test patch matches the surrounding steel, try the damp corner
+            on a light water spot or grey mark. Rub with the grain and check as you go. Rinse away any bits of foam with
+            clean water and wipe dry. Stop if the mark stays or the finish starts to change.
+          </li>
+        </ol>
+
+        <h2>What are the rust-coloured spots on my sink?</h2>
+        <p>
+          Brown discolouration from surface corrosion on stainless steel is called{" "}
+          <a href="https://www.assda.asn.au/component/content/article?id=85%3Atea-staining">tea staining</a>. Orange
+          spots can also come from traces of iron left by a wet iron tawa or steel wool. Remove the source, wash the
+          surface and try a stainless steel cleaner rated for your sink finish if the stain remains. Follow the
+          directions, rinse and dry. For recurring brown marks or pits, ask the sink maker for advice. See the{" "}
+          <a href="https://www.elkayfiles.com/care-cleaning-install-warranty-sheets/74180688.pdf#page=3">
+            Elkay satin steel care sheet
+          </a>{" "}
+          for examples of surface rust and pitting.
+        </p>
+
+        <h2>Where to skip the sponge and when to stop</h2>
+        <p>
+          Keep steel wool away from sinks whose makers prohibit it. Skip chlorine bleach on the steel: prolonged contact
+          can pit the surface. Never mix bleach with vinegar, acidic descalers or other cleaners. See the{" "}
+          <a href="https://www.cdc.gov/hygiene/about/cleaning-and-disinfecting-with-bleach.html">
+            CDC bleach safety guidance
+          </a>
+          .
+        </p>
+        <p>
+          A steel utensils rack or gas stove top may have a different finish from the basin. Consult the maker and start
+          with a soft cloth. Let the stove cool before wiping it and keep moisture out of burners and controls. Use the
+          recommended cleaner and cloth on steel fridge and chimney fronts, which may have coatings. For splashes on the
+          wall, see <Link href="/guides/how-to-clean-greasy-kitchen-tiles">how to clean greasy kitchen tiles</Link>. For
+          everyday washing up, see our{" "}
+          <Link href="/guides/magic-eraser-vs-scrub-sponge">guide to magic erasers and scrub sponges</Link>.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How do I clean a steel sink without scratching it?",
+        a: "Use mild dish soap and a clean, soft sponge. Rinse loose grit away first, wipe with the grain on brushed steel, then rinse and dry the basin.",
+      },
+      {
+        q: "Why does my steel sink turn white after drying?",
+        a: "Hard water can leave white mineral spots as it dries. Wash away any soap film, then try a brief wipe with diluted white vinegar if your sink maker allows it. Rinse and dry.",
+      },
+      {
+        q: "Will a magic eraser scratch brushed stainless steel?",
+        a: "It can change the sheen. Check the sink maker's advice, test a hidden spot with damp foam and rub lightly with the grain. Skip it on polished or coated steel.",
+      },
+      {
+        q: "How do I remove rust spots from a stainless steel sink?",
+        a: "Remove any wet iron vessel or wire scrubber from the sink. Wash and dry the spot, then try a cleaner approved for your sink's finish if the stain remains.",
+      },
+      {
+        q: "Can I use bleach to clean my kitchen sink?",
+        a: "Avoid chlorine bleach on stainless steel. If left on the surface, it can cause pitting. Never mix it with vinegar, acidic cleaners or other cleaning products.",
+      },
+    ],
+  },
+  {
+    slug: "magic-eraser-on-car",
+    title: "Can You Use a Magic Eraser on a Car?",
+    metaTitle: "Magic Eraser on a Car: Where to Avoid It",
+    cardTitle: "Can you use a magic eraser on a car?",
+    cover: {
+      src: "/images/uses/guide-magic-eraser-car.webp",
+      alt: "White melamine sponge and green cloth on a matte plastic sill by an open car door",
+    },
+    description:
+      "Keep a magic eraser off car paint, headlights and screens. Learn how to spot-test matte interior plastic and what to use on other finishes.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Never use a magic eraser on car paint or clear coat. Keep it off glass coatings, headlights, glossy piano-black trim and touch screens, and use a maker-approved cleaner on leather seats. A damp sponge may help with a light shoe scuff on plain matte hard plastic at a door sill or kick panel, if the maker allows it and a hidden spot test goes well.",
+    worksOn: [
+      "Light shoe scuffs on spot-tested plain matte hard plastic",
+      "Maker-approved plain white rubber after a spot test",
+    ],
+    avoidOn: ["Paint, clear coat and glass coatings", "Headlights and glossy trim", "Touch screens and leather seats"],
+    related: ["is-magic-eraser-safe", "magic-eraser-on-glass", "how-to-clean-white-shoes"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A soft vacuum brush or a clean microfibre cloth to pick up loose grit</li>
+          <li>Clean water, two soft cloths and an interior cleaner approved for the plastic</li>
+          <li>A small piece of the {productLink} if the mark remains and the trim can take it</li>
+        </ul>
+        <p>
+          Park in the shade and open the door so you can see the whole sill. Start by checking your owner&apos;s manual.
+          A single sill can have plain plastic beside painted metal, a glossy insert or a printed badge. If the maker
+          calls for a non-abrasive cleaner, or you are unsure what the trim is made of, stick with the cloth and
+          recommended cleaner.
+        </p>
+
+        <h2>How to clean shoe scuffs on matte car interior plastic</h2>
+        <ol>
+          <li>
+            <strong>Lift loose dust and grit.</strong> After a dusty drive or a rainy school run, sand and dried mud can
+            collect where shoes brush the door opening. Lift the loose bits with a soft vacuum attachment or cloth
+            before rubbing the panel.
+          </li>
+          <li>
+            <strong>Try a cloth first.</strong> Dampen a microfibre cloth with the cleaner recommended for the trim and
+            wipe the mark. Put the cleaner on the cloth as directed and keep it away from nearby switches and speaker
+            openings. Dry the patch so you can see what is left.
+          </li>
+          <li>
+            <strong>Test a hidden spot on the same panel.</strong> Wet the foam with clean water only and squeeze it
+            well. Gently rub a discreet bit of the same plastic away from seams and trim inserts. Wipe away any residue
+            and let the patch dry. Check it from the side and stop if the colour, sheen or texture changes.
+          </li>
+          <li>
+            <strong>Clean only the scuff.</strong> If the test looks even after drying, use the damp corner on the mark
+            with light pressure. Wipe with a clean, damp cloth to pick up foam crumbs, then dry. If the mark stays or
+            colour transfers to the sponge, stop.
+          </li>
+        </ol>
+        <p>
+          A shoe can leave a streak on top of the plastic or cut a groove into it. If you can see a cut or a raised edge
+          after wiping, leave it alone. Rubbing the surrounding plastic may change the texture and make the scuff stand
+          out more. A worn door sill or kick panel may need a trim repair.
+        </p>
+
+        <h2>What to use on car paint instead</h2>
+        <p>
+          Melamine foam is a fine abrasive. On paint or clear coat it can leave a dull patch or fine scratches, even if
+          the mark itself fades. Rinse road grit away first, wash the cool paint with mild car shampoo and a clean
+          microfibre wash mitt, then rinse and dry with a separate soft cloth. See the{" "}
+          <a href="https://www.tesla.com/ownersmanual/model3/en_us/GUID-65384C1F-86F2-44E8-A8BC-8A12E7E00A40.html">
+            Tesla owner&apos;s manual guidance on exterior cleaning
+          </a>{" "}
+          as an example and follow the instructions for your car.
+        </p>
+        <p>
+          If a mark from parking or tree sap stays after a wash, let a detailer look at it. They can check whether it is
+          material stuck on top of the paint, a shallow defect or a deeper scratch. They may use detailing clay for
+          bonded residue or a suitable polish for a shallow defect, depending on the finish. See{" "}
+          <a href="https://www.meguiars.com/faq">Meguiar&apos;s guidance on clay and paint care</a>.
+        </p>
+
+        <h2>Where to keep a magic eraser off your car</h2>
+        <ul>
+          <li>
+            <strong>Headlights and coated glass.</strong> Use the maker&apos;s method for the headlight lenses and the
+            recommended automotive glass cleaner on windows. Keep abrasives away from tint film and water-repellent
+            coatings.
+          </li>
+          <li>
+            <strong>Piano-black trim and touch screens.</strong> Use a clean, soft cloth and check the manual for which
+            cleaners are allowed. Follow the dedicated screen instructions, including cleaning mode if your car provides
+            one.
+          </li>
+          <li>
+            <strong>Leather, soft-touch coatings and door seals.</strong> Choose the cleaner approved for that material.
+            Wipe rubber weather seals as the manual directs and leave the sponge for suitable hard plastic or plain
+            white rubber where the maker permits it.
+          </li>
+        </ul>
+        <p>
+          For tyres,{" "}
+          <a href="https://www.michelinman.com/auto/assistance/michelin-faqs">Michelin suggests mild soap and water</a>.
+          If you have whitewalls, check what your tyre maker allows before treating a scuff. For more about finishes
+          that can scratch or dull, see{" "}
+          <Link href="/guides/is-magic-eraser-safe">where a magic eraser is safe to use</Link>.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "Can I use a magic eraser on car paint?",
+        a: "No. It can scratch or dull the clear coat. Use car shampoo and a clean microfibre cloth or mitt. Ask a detailer about a mark that remains after washing.",
+      },
+      {
+        q: "Can I use a magic eraser on my car interior?",
+        a: "Try a cloth first. If the maker allows it, spot-test a damp magic eraser on plain matte hard plastic and use it lightly on a small scuff. Keep it off coated trim, glossy trim and screens.",
+      },
+      {
+        q: "Can I clean headlights with a magic eraser?",
+        a: "No. Keep the abrasive foam off the lenses and their finish. For road dirt, follow the owner's manual. If the lens stays cloudy after washing, ask about suitable restoration.",
+      },
+      {
+        q: "Can I use a magic eraser on tyres or whitewalls?",
+        a: "Start with mild soap and water. If the tyre maker allows it, spot-test the damp foam on plain white rubber and use a light touch on the scuff only. Keep it off raised lettering and the tread.",
+      },
+      {
+        q: "Can I use a magic eraser on leather car seats?",
+        a: "No. Use a leather cleaner approved for your seats and follow the car maker's instructions. For a persistent mark on coated or perforated leather, ask a detailer.",
+      },
+    ],
+  },
+  {
+    slug: "magic-eraser-on-glass",
+    title: "Can You Use a Magic Eraser on Glass?",
+    metaTitle: "Magic Eraser on Glass: What Is Safe to Clean?",
+    cardTitle: "Can you use a magic eraser on glass?",
+    cover: {
+      src: "/images/uses/guide-magic-eraser-glass.webp",
+      alt: "White melamine sponge, green microfibre cloth and squeegee beside a glass shower panel",
+    },
+    description:
+      "Learn when you can use a magic eraser on plain glass, what to do about shower water spots and how to protect mirrors, window film and coatings.",
+    published: "2026-12-12",
+    updated: "2026-12-12",
+    readMinutes: 6,
+    answer:
+      "Start with a suitable glass cleaner and a clean microfibre cloth. On ordinary uncoated glass, a damp magic eraser may lift a stubborn spot without leaving visible scratches, but check the maker's advice and test a hidden area first. Keep the foam off coated shower glass, tint film, mirror edges, spectacles and screens.",
+    worksOn: ["Spot-tested ordinary uncoated glass", "Small patches of stubborn surface residue"],
+    avoidOn: ["Coated shower glass and tinted film", "Silvered mirror edges", "Spectacles and screens"],
+    related: [
+      "how-to-remove-hard-water-stains",
+      "how-to-clean-bathroom-tiles",
+      "is-magic-eraser-safe",
+      "magic-eraser-on-car",
+    ],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A non-abrasive glass cleaner suitable for the surface</li>
+          <li>Two clean microfibre cloths, one for cleaning and one for drying</li>
+          <li>Clean water and a clean rubber-bladed squeegee for shower glass or a large pane</li>
+          <li>A small piece of the {productLink} for a stubborn spot on suitable uncoated glass</li>
+        </ul>
+        <p>
+          Check the bill, care sheet or installer if you do not know what kind of glass you have. Clear shower glass can
+          have a water-repellent treatment. A window can also have a film that is hard to see. When in doubt, use the
+          gentle method approved by the glass maker and leave the foam aside. The{" "}
+          <a href="https://www.glass.org/sites/default/files/2023-12/FB01-00_2023_Proper_Procedures_Cleaning_Architectural_Glass_Products.pdf#page=5">
+            National Glass Association recommends non-abrasive cleaners for routine glass care
+          </a>
+          .
+        </p>
+
+        <h2>How to clean ordinary uncoated glass</h2>
+        <ol>
+          <li>
+            <strong>Lift loose dirt before you rub.</strong> Dust from a balcony or an open window can leave grit on the
+            pane and frame. Rinse where practical or lift it with a clean, damp cloth before working on a mark. Switch
+            to a fresh cloth if it picks up grit.
+          </li>
+          <li>
+            <strong>Wash the pane with glass cleaner and microfibre.</strong> Follow the cleaner label and work in small
+            sections. Check the glass once it dries. Fingerprints and surface smears often come away with this first
+            wipe.
+          </li>
+          <li>
+            <strong>Spot-test the sponge if a small mark remains.</strong> Confirm the pane is uncoated and check the
+            maker&apos;s care instructions. If the care instructions rule out abrasives, stop at the cloth. Otherwise,
+            wet a small piece of foam with clean water, squeeze it and rub a discreet spot on the same pane very
+            lightly. Wipe it clean, dry it and check for lines or haze from the side.
+          </li>
+          <li>
+            <strong>Wipe the mark, rinse and dry.</strong> If the hidden patch looks clear, use the damp corner lightly
+            on the mark. Rinse with clean water where practical, or wipe away the residue with a clean, damp cloth. On a
+            large pane, use a clean squeegee and finish the edges with a dry microfibre cloth.
+          </li>
+        </ol>
+
+        <h2>Magic eraser on shower glass and hard water spots</h2>
+        <p>
+          A cloudy film where soap splashes may come off with a shower-glass cleaner approved for your door. White spots
+          that trace the shape of dried drops may be hard water deposits. If the spots turn chalky or feel rough, choose
+          a descaler the glass maker approves and follow the directions. Our{" "}
+          <Link href="/guides/how-to-remove-hard-water-stains">guide to removing hard water stains</Link> explains how
+          to choose a cleaner for the glass and nearby fittings. Keep acidic cleaners off adjoining marble.
+        </p>
+        <p>
+          For water-repellent shower glass, follow the coating maker&apos;s instructions.{" "}
+          <a href="https://assist.kohler.com/en/shower-doors/Shower-Door-CleanCoat-Glass-Treatment">
+            Kohler&apos;s CleanCoat care advice
+          </a>{" "}
+          says to avoid abrasives. Use a clean squeegee after showering to take water off the panel, and dry the bottom
+          edge where droplets collect.
+        </p>
+
+        <h2>Bathroom mirrors, tinted film, spectacles and screens</h2>
+        <p>
+          For toothpaste splashes on a mirror, put a little maker-approved cleaner on a soft cloth and wipe the face.
+          Keep the silvered edges and backing dry and keep the sponge away from them. Darkening along the edge can be
+          damage to the mirror backing. If it stays after a gentle wipe, stop there. See the{" "}
+          <a href="https://www.glass.org/sites/default/files/2021-08/FB22-09_2019_Proper_Procedures_for_Fabrication_of_Flat_Glass_Mirrors_0521.pdf#page=1">
+            National Glass Association guidance on mirror edges
+          </a>
+          .
+        </p>
+        <p>
+          For windows with tint film, use a soft cloth and the film maker&apos;s approved cleaner. Keep melamine foam
+          off spectacle lenses, including anti-glare lenses, and off phone, TV and laptop screens. Use a lens cloth or
+          follow the device maker&apos;s screen care instructions.
+        </p>
+
+        <h2>When to stop rubbing</h2>
+        <p>
+          If the glass looks hazy, wipe it once with a fresh cloth dampened with clean water and dry it. That can clear
+          residue from the cleaner or foam. Check the dry pane in daylight. If you still see new haze, fine lines or a
+          change in how water beads on the surface, stop. Ask the installer what is suitable for that pane before trying
+          another cleaner.
+        </p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "Can you use a magic eraser on glass without scratching it?",
+        a: "It may lift a small mark from ordinary uncoated glass without leaving visible scratches. Clean off grit first, check the maker's instructions and test a hidden patch with a damp piece and very light pressure.",
+      },
+      {
+        q: "Can I use a magic eraser on shower glass?",
+        a: "Keep it off coated shower glass. For known uncoated glass, start with a glass-safe cleaner and use damp foam only on a small spot if care instructions allow it and a hidden test goes well.",
+      },
+      {
+        q: "Can I clean a bathroom mirror with a magic eraser?",
+        a: "Use a soft microfibre cloth and a cleaner approved for the mirror. Put it on the cloth and wipe the face gently. Keep the foam and excess liquid away from the silvered edges.",
+      },
+      {
+        q: "Will a magic eraser remove hard water spots on glass?",
+        a: "It may lift light film from suitable spot-tested uncoated glass. For chalky build-up, use a descaler approved for your glass and any coating, then rinse as directed and squeegee dry.",
+      },
+      {
+        q: "Can I use a magic eraser on spectacles or a phone screen?",
+        a: "No. Keep it away from spectacle lenses and phone, laptop and TV screens. Follow the maker's instructions and use the recommended soft cloth.",
       },
     ],
   },

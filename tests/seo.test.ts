@@ -107,6 +107,9 @@ const cleaningGuidePaths = [
   "/guides/magic-eraser-vs-scrub-sponge",
   "/guides/how-to-clean-greasy-kitchen-tiles",
   "/guides/is-magic-eraser-safe",
+  "/guides/how-to-clean-stainless-steel-sink",
+  "/guides/magic-eraser-on-car",
+  "/guides/magic-eraser-on-glass",
 ];
 const retiredGuidePath = "/guides/clean-switchboards-tiles-kitchen-grime";
 
