@@ -23,7 +23,7 @@ export async function getStoreSettings() {
 }
 
 export async function updateCheckoutSettings(
-  input: { codFee: number; codMaxOrderValue: number },
+  input: { codFee: number; codMaxOrderValue: number; codEnabled?: boolean },
   actor: string,
 ): Promise<{ changed: boolean }> {
   const { codFee, codMaxOrderValue } = SETTINGS_LIMITS;
@@ -40,6 +40,9 @@ export async function updateCheckoutSettings(
     const [before] = await tx.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1).for("update");
     if (!before) throw new Error("Store settings are missing.");
     const changes: string[] = [];
+    if (input.codEnabled !== undefined && before.codEnabled !== input.codEnabled) {
+      changes.push(input.codEnabled ? "Cash on Delivery switched on" : "Cash on Delivery switched off");
+    }
     if (before.codFee !== input.codFee) {
       changes.push(`COD charge ${formatPaise(before.codFee)} → ${formatPaise(input.codFee)}`);
     }

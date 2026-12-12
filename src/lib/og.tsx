@@ -48,7 +48,7 @@ export function renderOg({ eyebrow, title, subtitle }: { eyebrow: string; title:
           <span style={{ fontSize: 28, fontWeight: 500, color: "#587063", marginTop: 20 }}>{subtitle}</span>
         </div>
         <div style={{ display: "flex", gap: 12 }}>
-          {["Free delivery", "Cash on Delivery", "Just add water"].map((t) => (
+          {["Free delivery", "Just add water"].map((t) => (
             <span
               key={t}
               style={{

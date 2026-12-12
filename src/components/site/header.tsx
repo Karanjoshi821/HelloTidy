@@ -23,10 +23,10 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
   );
 }
 
-function highlightsFor(onlinePayments: boolean): { icon: LucideIcon; text: string }[] {
+function highlightsFor(onlinePayments: boolean, codEnabled: boolean): { icon: LucideIcon; text: string }[] {
   return [
     { icon: Truck, text: "Free delivery across India" },
-    { icon: HandCoins, text: "Cash on Delivery available" },
+    ...(codEnabled ? [{ icon: HandCoins, text: "Cash on Delivery available" }] : []),
     { icon: PackageCheck, text: `Dispatched within ${siteConfig.shipping.dispatch}` },
     { icon: RefreshCcw, text: `${siteConfig.shipping.claimWindowDays}-day replacement on damaged items` },
     ...(onlinePayments ? [{ icon: ShieldCheck, text: "Secure UPI, card & netbanking payments" }] : []),
@@ -39,8 +39,8 @@ function highlightsFor(onlinePayments: boolean): { icon: LucideIcon; text: strin
  * (two identical halves) so it loops seamlessly on screens up to ~2,700px wide.
  * Pauses on hover; stands still for visitors who prefer reduced motion.
  */
-export function AnnouncementBar({ onlinePayments }: { onlinePayments: boolean }) {
-  const highlights = highlightsFor(onlinePayments);
+export function AnnouncementBar({ onlinePayments, codEnabled }: { onlinePayments: boolean; codEnabled: boolean }) {
+  const highlights = highlightsFor(onlinePayments, codEnabled);
   const half = [...highlights, ...highlights];
   return (
     <div className="marquee-bar relative overflow-hidden forest-glow text-[13px] font-medium text-white">

@@ -1,7 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { setMessageStatusAction } from "@/app/admin/actions";
-import { createDiscountAction, deleteDiscountAction, toggleDiscountAction, updateDiscountAction } from "@/app/admin/discount-actions";
+import {
+  createDiscountAction,
+  deleteDiscountAction,
+  toggleDiscountAction,
+  updateDiscountAction,
+} from "@/app/admin/discount-actions";
 import { adjustStockAction, createPackAction, deletePackAction, updatePackAction } from "@/app/admin/product-actions";
 import {
   createStaffAction,
@@ -25,7 +30,14 @@ import { runAction } from "../actions";
 import { notFound } from "../http";
 import type { Route } from "../router";
 
-const page = (q: URLSearchParams) => z.coerce.number().int().min(1).max(10_000).catch(1).parse(q.get("page") ?? 1);
+const page = (q: URLSearchParams) =>
+  z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(10_000)
+    .catch(1)
+    .parse(q.get("page") ?? 1);
 const str = (q: URLSearchParams, key: string) => q.get(key)?.slice(0, 120) || undefined;
 
 /** Pack fields exactly as the web form posts them (prices in rupees). */
@@ -77,7 +89,12 @@ export const storeRoutes: Route[] = [
       return pack;
     },
   },
-  { method: "POST", path: "products", access: "owner", handler: ({ body }) => runAction(createPackAction, { ...packFields(body), stock: body.stock ?? 0 }) },
+  {
+    method: "POST",
+    path: "products",
+    access: "owner",
+    handler: ({ body }) => runAction(createPackAction, { ...packFields(body), stock: body.stock ?? 0 }),
+  },
   {
     method: "PATCH",
     path: "products/:id",
@@ -89,13 +106,24 @@ export const storeRoutes: Route[] = [
         ...(body.stock !== undefined ? { stock: body.stock, stockExpected: body.stockExpected } : {}),
       }),
   },
-  { method: "DELETE", path: "products/:id", access: "owner", handler: ({ params }) => runAction(deletePackAction, { id: params.id }) },
+  {
+    method: "DELETE",
+    path: "products/:id",
+    access: "owner",
+    handler: ({ params }) => runAction(deletePackAction, { id: params.id }),
+  },
   {
     method: "POST",
     path: "products/:id/stock",
     access: "user",
     handler: ({ params, body }) =>
-      runAction(adjustStockAction, { id: params.id, direction: body.direction, quantity: body.quantity, reason: body.reason, note: body.note ?? "" }),
+      runAction(adjustStockAction, {
+        id: params.id,
+        direction: body.direction,
+        quantity: body.quantity,
+        reason: body.reason,
+        note: body.note ?? "",
+      }),
   },
   // ─── Customers ─────────────────────────────────────────────────────────────
   {
@@ -103,7 +131,13 @@ export const storeRoutes: Route[] = [
     path: "customers",
     access: "user",
     handler: ({ query }) =>
-      listCustomers({ q: str(query, "q"), filter: str(query, "filter"), tag: str(query, "tag"), sort: str(query, "sort"), page: page(query) }),
+      listCustomers({
+        q: str(query, "q"),
+        filter: str(query, "filter"),
+        tag: str(query, "tag"),
+        sort: str(query, "sort"),
+        page: page(query),
+      }),
   },
   {
     method: "GET",
@@ -130,7 +164,12 @@ export const storeRoutes: Route[] = [
       }),
   },
   // ─── Discounts (owner) ─────────────────────────────────────────────────────
-  { method: "GET", path: "discounts", access: "owner", handler: async () => ({ discounts: await listDiscountsAdmin() }) },
+  {
+    method: "GET",
+    path: "discounts",
+    access: "owner",
+    handler: async () => ({ discounts: await listDiscountsAdmin() }),
+  },
   {
     method: "GET",
     path: "discounts/:id",
@@ -141,22 +180,41 @@ export const storeRoutes: Route[] = [
       return discount;
     },
   },
-  { method: "POST", path: "discounts", access: "owner", handler: ({ body }) => runAction(createDiscountAction, discountFields(body)) },
-  { method: "PATCH", path: "discounts/:id", access: "owner", handler: ({ params, body }) => runAction(updateDiscountAction, { id: params.id, ...discountFields(body) }) },
+  {
+    method: "POST",
+    path: "discounts",
+    access: "owner",
+    handler: ({ body }) => runAction(createDiscountAction, discountFields(body)),
+  },
+  {
+    method: "PATCH",
+    path: "discounts/:id",
+    access: "owner",
+    handler: ({ params, body }) => runAction(updateDiscountAction, { id: params.id, ...discountFields(body) }),
+  },
   {
     method: "POST",
     path: "discounts/:id/toggle",
     access: "owner",
-    handler: ({ params, body }) => runAction(toggleDiscountAction, { id: params.id, active: body.active ? "true" : "false" }),
+    handler: ({ params, body }) =>
+      runAction(toggleDiscountAction, { id: params.id, active: body.active ? "true" : "false" }),
   },
-  { method: "DELETE", path: "discounts/:id", access: "owner", handler: ({ params }) => runAction(deleteDiscountAction, { id: params.id }) },
+  {
+    method: "DELETE",
+    path: "discounts/:id",
+    access: "owner",
+    handler: ({ params }) => runAction(deleteDiscountAction, { id: params.id }),
+  },
   // ─── Contact messages ──────────────────────────────────────────────────────
   {
     method: "GET",
     path: "messages",
     access: "user",
     handler: async ({ query }) => {
-      const status = z.enum(["new", "handled", "all"]).catch("new").parse(query.get("status") ?? "new");
+      const status = z
+        .enum(["new", "handled", "all"])
+        .catch("new")
+        .parse(query.get("status") ?? "new");
       return { messages: await listContactMessages(status) };
     },
   },
@@ -212,14 +270,25 @@ export const storeRoutes: Route[] = [
     },
   },
   // ─── Search ────────────────────────────────────────────────────────────────
-  { method: "GET", path: "search", access: "user", handler: ({ query }) => adminSearch(query.get("q")?.slice(0, 80) ?? "") },
+  {
+    method: "GET",
+    path: "search",
+    access: "user",
+    handler: ({ query }) => adminSearch(query.get("q")?.slice(0, 80) ?? ""),
+  },
   // ─── Settings, staff, activity (owner) ─────────────────────────────────────
   { method: "GET", path: "settings", access: "owner", handler: async () => ({ settings: await getStoreSettings() }) },
   {
     method: "PATCH",
     path: "settings",
     access: "owner",
-    handler: ({ body }) => runAction(updateCheckoutSettingsAction, { codFee: body.codFee, codMaxOrderValue: body.codMaxOrderValue }),
+    handler: ({ body }) =>
+      runAction(updateCheckoutSettingsAction, {
+        codFee: body.codFee,
+        codMaxOrderValue: body.codMaxOrderValue,
+        // Only an app that shows the COD switch sends codEnabled; otherwise COD stays as it is.
+        ...(typeof body.codEnabled === "boolean" ? { codSwitch: "1", codEnabled: body.codEnabled } : {}),
+      }),
   },
   { method: "GET", path: "staff", access: "owner", handler: async () => ({ staff: await listStaff() }) },
   {
@@ -232,18 +301,30 @@ export const storeRoutes: Route[] = [
       return member;
     },
   },
-  { method: "POST", path: "staff", access: "owner", handler: ({ body }) => runAction(createStaffAction, { name: body.name, email: body.email, role: body.role }) },
+  {
+    method: "POST",
+    path: "staff",
+    access: "owner",
+    handler: ({ body }) => runAction(createStaffAction, { name: body.name, email: body.email, role: body.role }),
+  },
   {
     method: "PATCH",
     path: "staff/:id",
     access: "owner",
-    handler: ({ params, body }) => runAction(updateStaffAction, { id: params.id, name: body.name, role: body.role, active: body.active }),
+    handler: ({ params, body }) =>
+      runAction(updateStaffAction, { id: params.id, name: body.name, role: body.role, active: body.active }),
   },
-  { method: "POST", path: "staff/:id/reset", access: "owner", handler: ({ params }) => runAction(resetStaffPasswordAction, { id: params.id }) },
+  {
+    method: "POST",
+    path: "staff/:id/reset",
+    access: "owner",
+    handler: ({ params }) => runAction(resetStaffPasswordAction, { id: params.id }),
+  },
   {
     method: "GET",
     path: "activity",
     access: "owner",
-    handler: ({ query }) => listAudit({ page: page(query), entityType: str(query, "entityType"), entityId: str(query, "entityId") }),
+    handler: ({ query }) =>
+      listAudit({ page: page(query), entityType: str(query, "entityType"), entityId: str(query, "entityId") }),
   },
 ];

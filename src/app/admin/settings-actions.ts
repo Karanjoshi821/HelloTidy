@@ -28,11 +28,14 @@ export async function updateCheckoutSettingsAction(_prev: ActionResult, formData
     .object({
       codFee: rupeesField("COD charge", { min: 0, max: 500 }),
       codMaxOrderValue: rupeesField("COD limit", { min: 100, max: 1_00_000 }),
+      codEnabled: checkboxField,
     })
-    .safeParse(formObject(formData));
+    .safeParse({ ...formObject(formData), codEnabled: formData.get("codEnabled") });
+  // Only forms that show the COD switch send "codSwitch"; others (an older app) leave COD as it is.
+  const codEnabled = formData.has("codSwitch") ? parsed.data?.codEnabled : undefined;
   if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
   try {
-    const { changed } = await updateCheckoutSettings(parsed.data, user.email);
+    const { changed } = await updateCheckoutSettings({ ...parsed.data, codEnabled }, user.email);
     if (!changed) return { ok: true, message: "Nothing changed." };
   } catch (error) {
     return failure(error, "Couldn't save the settings.");

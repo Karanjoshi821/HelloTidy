@@ -10,7 +10,7 @@ import type { Pack, Storefront } from "./types";
  * Public pages use the cached copy in ./storefront.ts.
  */
 
-export type CheckoutSettings = { codFee: number; codMaxOrderValue: number };
+export type CheckoutSettings = { codFee: number; codMaxOrderValue: number; codEnabled: boolean };
 
 export function isPackAvailable(row: Pick<PackRow, "status" | "trackInventory" | "stock">): boolean {
   return row.status === "active" && (!row.trackInventory || row.stock > 0);
@@ -33,7 +33,7 @@ export function toPublicPack(row: PackRow): Pack {
 export async function readCheckoutSettings(db: Executor): Promise<CheckoutSettings> {
   const [row] = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
   if (!row) throw new Error("Store settings are missing. Run the database migrations (npm run db:migrate).");
-  return { codFee: row.codFee, codMaxOrderValue: row.codMaxOrderValue };
+  return { codFee: row.codFee, codMaxOrderValue: row.codMaxOrderValue, codEnabled: row.codEnabled };
 }
 
 /** Builds the public catalogue: visible packs of the product, in display order. */

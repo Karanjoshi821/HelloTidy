@@ -28,6 +28,7 @@ import { siteConfig } from "@/config/site";
 import { ForestDecor, forestBand } from "@/components/ui/forest-band";
 import { cn } from "@/lib/utils";
 import { trackVideoPlay } from "@/lib/analytics/track";
+import { useStorefront } from "./storefront-context";
 
 function formatDuration(seconds: number): string {
   const s = Math.round(seconds);
@@ -70,7 +71,8 @@ function genuineRating() {
 
 function TrustRow() {
   const rating = genuineRating();
-  const items = rating ? TRUST : [COD, ...TRUST];
+  const { codEnabled } = useStorefront();
+  const items = rating || !codEnabled ? TRUST : [COD, ...TRUST];
   const cell = "flex items-center gap-2.5 text-left sm:gap-3 lg:px-5 xl:px-7";
   const divider = "lg:border-l lg:border-white/20";
 
@@ -402,6 +404,7 @@ function Swoosh({ className }: { className?: string }) {
  * the store: the rating appears only once genuine reviews exist.
  */
 export function VideoReviewsSection({ shopHref, reviewsHref }: { shopHref: string; reviewsHref?: string }) {
+  const { codEnabled } = useStorefront();
   const [playing, setPlaying] = useState<VideoReview | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const { ref: listRef, state: scroll, go } = useCarousel(displayedVideoReviews.length);
@@ -496,7 +499,9 @@ export function VideoReviewsSection({ shopHref, reviewsHref }: { shopHref: strin
           <Sparkles className="size-9 shrink-0 text-lime" aria-hidden="true" />
           <div className="flex-1">
             <p className="text-xl font-extrabold sm:text-2xl">Ready to see the difference at home?</p>
-            <p className="mt-1 text-white/75">Free delivery across India, and Cash on Delivery if you prefer.</p>
+            <p className="mt-1 text-white/75">
+              Free delivery across India{codEnabled ? ", and Cash on Delivery if you prefer" : ""}.
+            </p>
           </div>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
             <Link

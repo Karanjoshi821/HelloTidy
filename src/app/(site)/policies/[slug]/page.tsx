@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/policies/[slug]">
 export default async function PolicyPage({ params }: PageProps<"/policies/[slug]">) {
   const policy = getPolicy((await params).slug);
   if (!policy) notFound();
-  const { codFee, codMaxOrderValue } = await getStorefront();
+  const { codFee, codMaxOrderValue, codEnabled } = await getStorefront();
 
   return (
     <Container className="max-w-3xl py-12 sm:py-16">
@@ -47,7 +47,7 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[slug]
       </nav>
       <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{policy.title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated {formatDate(siteConfig.policiesUpdated)}</p>
-      <div className="prose-brand mt-8">{policy.body({ codFee, codMaxOrderValue })}</div>
+      <div className="prose-brand mt-8">{policy.body({ codFee, codMaxOrderValue, codEnabled })}</div>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },

@@ -179,9 +179,11 @@ export function CartDrawer({ onlinePayments }: { onlinePayments: boolean }) {
                 </Link>
               )}
               <p className="mt-3 text-center text-xs text-muted">
-                {onlinePayments
-                  ? "UPI, cards, netbanking or Cash on Delivery"
-                  : "Cash on Delivery: pay when it arrives"}
+                {!storefront.codEnabled
+                  ? "Secure payment by UPI, cards or netbanking"
+                  : onlinePayments
+                    ? "UPI, cards, netbanking or Cash on Delivery"
+                    : "Cash on Delivery: pay when it arrives"}
               </p>
             </div>
           </>

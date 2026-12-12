@@ -27,7 +27,7 @@ const values = [
   {
     icon: HeartHandshake,
     title: "Easy to buy",
-    text: "Free delivery across India, Cash on Delivery, and quick help on WhatsApp if anything goes wrong.",
+    text: "Free delivery across India, secure checkout, and quick help on WhatsApp if anything goes wrong.",
   },
 ];
 

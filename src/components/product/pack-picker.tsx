@@ -202,10 +202,14 @@ export function SelectedOrderSummary({ onlinePayments }: { onlinePayments: boole
       </p>
       <p className="mt-1">{formatPaise(subtotal)} · Free delivery · Taxes included</p>
       <p className="mt-1 text-muted">
-        {codAvailable
-          ? `Pay on delivery: ${formatPaise(total)}${codFee > 0 ? ` (includes ${formatPaise(codFee)} COD fee)` : " (no COD fee)"}.`
-          : "This selection exceeds the Cash on Delivery limit."}
-        {onlinePayments ? ` Pay online: ${formatPaise(subtotal)} before any checkout discount.` : ""}
+        {!storefront.codEnabled
+          ? ""
+          : codAvailable
+            ? `Pay on delivery: ${formatPaise(total)}${codFee > 0 ? ` (includes ${formatPaise(codFee)} COD fee)` : " (no COD fee)"}.`
+            : "This selection exceeds the Cash on Delivery limit."}
+        {onlinePayments
+          ? `${storefront.codEnabled ? " " : ""}Pay online: ${formatPaise(subtotal)} before any checkout discount.`
+          : ""}
       </p>
       <p className="mt-1 text-xs text-muted">Review your final total and any discount at checkout.</p>
     </div>

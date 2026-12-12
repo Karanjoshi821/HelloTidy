@@ -18,8 +18,7 @@ export const siteConfig = {
   legalName: "Karan Joshi",
   /** Brand line: general, so it fits every future product. */
   tagline: "Say hello to a tidier home.",
-  shortDescription:
-    "Magic cleaning sponges that erase tough stains with just water. Free delivery across India, Cash on Delivery available.",
+  shortDescription: "Magic cleaning sponges that erase tough stains with just water. Free delivery across India.",
   url: siteUrl,
   locale: "en_IN",
   themeColor: "#0f7a3c",

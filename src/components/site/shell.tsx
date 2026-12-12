@@ -29,7 +29,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <AnnouncementBar onlinePayments={onlinePayments} />
+        <AnnouncementBar onlinePayments={onlinePayments} codEnabled={storefront.codEnabled} />
         <Header />
         <main id="main" className="flex-1">
           {children}

@@ -26,6 +26,8 @@ export type Storefront = {
   codFee: number;
   /** COD isn't offered above this order total. */
   codMaxOrderValue: number;
+  /** False while Cash on Delivery is switched off in Admin → Settings. */
+  codEnabled: boolean;
 };
 
 export function findPack(storefront: Pick<Storefront, "packs">, id: string | null | undefined): Pack | undefined {

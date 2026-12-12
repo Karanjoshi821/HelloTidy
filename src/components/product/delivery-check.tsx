@@ -5,6 +5,7 @@ import { CircleCheck, CircleX, MapPin } from "lucide-react";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { courierDeliveryRange, deliveryWindow, formatDeliveryDate, indiaDateKey } from "@/lib/delivery";
 import { DeliveryEstimate } from "./delivery-estimate";
+import { useStorefront } from "../storefront-context";
 import { buttonClasses } from "../ui/button";
 import { trackPinCheck } from "@/lib/analytics/track";
 
@@ -53,6 +54,7 @@ function place(r: { city: string | null; state: string | null }, pin: string) {
  * available." Until a pincode is checked it shows the general estimate.
  */
 export function DeliveryCheck() {
+  const { codEnabled } = useStorefront();
   const today = useSyncExternalStore(
     noopSubscribe,
     () => indiaDateKey(new Date()),
@@ -148,7 +150,7 @@ export function DeliveryCheck() {
         <>
           <strong>Free delivery</strong> to <strong>{place(r, checked.pin)}</strong> {when}. Dispatched within{" "}
           {dispatch}.
-          {r.cod === false ? (
+          {!codEnabled ? null : r.cod === false ? (
             <> Cash on Delivery isn&apos;t available here, so please pay online.</>
           ) : r.cod ? (
             <> Cash on Delivery available.</>

@@ -96,9 +96,11 @@ export default async function HomePage() {
               <li className="flex items-center gap-1.5">
                 <Truck className="size-4 text-brand" /> Free delivery
               </li>
-              <li className="flex items-center gap-1.5">
-                <HandCoins className="size-4 text-brand" /> Cash on Delivery
-              </li>
+              {storefront.codEnabled && (
+                <li className="flex items-center gap-1.5">
+                  <HandCoins className="size-4 text-brand" /> Cash on Delivery
+                </li>
+              )}
               <li className="flex items-center gap-1.5">
                 <RefreshCcw className="size-4 text-brand" /> {siteConfig.shipping.claimWindowDays}-day replacement
               </li>
@@ -192,7 +194,9 @@ export default async function HomePage() {
                 Stock up and save more per sponge
               </h2>
               <p className="mt-3 text-lg text-white/70">
-                Every pack ships free. Pay online, or choose Cash on Delivery.
+                {storefront.codEnabled
+                  ? "Every pack ships free. Pay online, or choose Cash on Delivery."
+                  : "Every pack ships free. Pay securely online with UPI, card or netbanking."}
               </p>
               <div className="relative mx-auto mt-8 hidden max-w-sm lg:block">
                 <div className="absolute inset-8 rounded-full bg-brand/40 blur-3xl" aria-hidden="true" />
@@ -255,7 +259,7 @@ export default async function HomePage() {
               Make the stubborn stains disappear
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-lg text-white/80">
-              Free delivery across India. Cash on Delivery available.
+              Free delivery across India.{storefront.codEnabled ? " Cash on Delivery available." : ""}
             </p>
             <LinkButton href={productHref} size="lg" variant="onDark" className="mt-8">
               Shop now <ArrowRight className="size-5" />

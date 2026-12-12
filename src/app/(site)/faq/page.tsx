@@ -11,7 +11,7 @@ import { faqJsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "FAQ: Magic Eraser Sponge, Delivery & Payments",
   description:
-    "Answers about how magic cleaning sponges work, where to use them, delivery times, Cash on Delivery, cancellations and refunds.",
+    "Answers about how magic cleaning sponges work, where to use them, delivery times, payment, cancellations and refunds.",
   alternates: { canonical: "/faq" },
 };
 

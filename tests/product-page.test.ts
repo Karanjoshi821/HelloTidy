@@ -33,7 +33,13 @@ describe("delivery estimate", () => {
 });
 
 describe("payment wording", () => {
-  const cod = { codFee: 4900, codMaxOrderValue: 300000 };
+  const cod = { codFee: 4900, codMaxOrderValue: 300000, codEnabled: true };
+
+  it("says COD is paused when it's switched off", () => {
+    const answer = orderFaqs({ ...cod, codEnabled: false, onlinePayments: true })[0].a;
+    expect(answer).toContain("Not right now");
+    expect(answer).not.toContain("COD charge");
+  });
 
   it("doesn't offer online payment before Razorpay is set up", () => {
     const answer = orderFaqs({ ...cod, onlinePayments: false })[0].a;

@@ -23,26 +23,28 @@ import { isRazorpayEnabled } from "@/lib/payments/razorpay";
 import { cn } from "@/lib/utils";
 
 export async function TrustStrip({ className }: { className?: string }) {
-  const { codFee } = await getStorefront();
+  const { codFee, codEnabled } = await getStorefront();
   // Only promise online payment once Razorpay is set up; until then COD is the only way to pay.
   const online = isRazorpayEnabled();
   const items: { icon: LucideIcon; title: string; text: string }[] = [
     { icon: Truck, title: "Free delivery", text: "Across India, no minimum" },
-    {
-      icon: HandCoins,
-      title: "Cash on Delivery",
-      text: !online
-        ? "Pay when it arrives"
-        : codFee > 0
-          ? `Or pay online & save ${formatPaise(codFee)}`
-          : "Or pay online with UPI",
-    },
+    codEnabled
+      ? {
+          icon: HandCoins,
+          title: "Cash on Delivery",
+          text: !online
+            ? "Pay when it arrives"
+            : codFee > 0
+              ? `Or pay online & save ${formatPaise(codFee)}`
+              : "Or pay online with UPI",
+        }
+      : { icon: PackageCheck, title: "Dispatched fast", text: `Within ${siteConfig.shipping.dispatch}` },
     {
       icon: RefreshCcw,
       title: `${siteConfig.shipping.claimWindowDays}-day replacement`,
       text: "If damaged or defective",
     },
-    online
+    online || !codEnabled
       ? { icon: ShieldCheck, title: "Secure checkout", text: "UPI, cards, netbanking" }
       : { icon: PackageCheck, title: "Dispatched fast", text: `Within ${siteConfig.shipping.dispatch}` },
   ];
@@ -278,8 +280,9 @@ export async function FinalCta() {
           Those marks have had their day.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/75">
-          Packs from {formatPaise(from)} with free delivery and Cash on Delivery. Free replacement if anything arrives
-          damaged.
+          Packs from {formatPaise(from)} with free delivery
+          {storefront.codEnabled ? " and Cash on Delivery" : " and secure online payment"}. Free replacement if anything
+          arrives damaged.
         </p>
         <a
           href="#choose-pack"

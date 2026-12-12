@@ -390,6 +390,8 @@ export const storeSettings = pgTable(
     codFee: integer("cod_fee").notNull(),
     /** COD isn't offered above this order total (paise). */
     codMaxOrderValue: integer("cod_max_order_value").notNull(),
+    /** Off hides Cash on Delivery everywhere on the site and refuses COD checkouts. */
+    codEnabled: boolean("cod_enabled").notNull().default(true),
     updatedBy: text("updated_by"),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

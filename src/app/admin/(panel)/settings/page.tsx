@@ -79,6 +79,22 @@ export default async function SettingsPage() {
           description="Used by checkout, the product page, FAQ and policy pages, which update as soon as you save."
         >
           <ActionForm action={updateCheckoutSettingsAction} className="grid gap-3">
+            <input type="hidden" name="codSwitch" value="1" />
+            <label className="flex items-start gap-3 rounded-xl border border-line p-3 text-sm font-semibold">
+              <input
+                type="checkbox"
+                name="codEnabled"
+                defaultChecked={settings.codEnabled}
+                className="mt-0.5 size-5 accent-brand"
+              />
+              <span>
+                Offer Cash on Delivery
+                <span className="block text-xs font-normal text-muted">
+                  Untick to switch COD off: checkout takes online payment only, and the site stops mentioning COD. Staff
+                  can still take COD orders by phone.
+                </span>
+              </span>
+            </label>
             <label className="grid gap-1 text-sm font-semibold">
               COD charge (₹)
               <input
@@ -110,7 +126,9 @@ export default async function SettingsPage() {
                 Save
               </button>
               <span className="text-xs text-muted">
-                Now {formatPaise(settings.codFee)} up to {formatPaise(settings.codMaxOrderValue)}
+                {settings.codEnabled
+                  ? `Now ${formatPaise(settings.codFee)} up to ${formatPaise(settings.codMaxOrderValue)}`
+                  : "COD is off"}
                 {settings.updatedBy ? ` · changed by ${settings.updatedBy}, ${formatDateTime(settings.updatedAt)}` : ""}
               </span>
             </div>

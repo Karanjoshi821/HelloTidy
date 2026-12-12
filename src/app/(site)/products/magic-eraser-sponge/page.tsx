@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const sizes = packSizesLabel(storefront);
   const from = lowestPrice(storefront);
   const title = sizes ? `Magic Eraser Sponge: Packs of ${sizes}` : "Magic Eraser Sponge";
-  const description = `Melamine magic eraser sponges that remove crayon, scuffs, grime and soap scum with just water.${from !== null ? ` From ${formatPaise(from)}.` : ""} Free delivery, COD available.`;
+  const description = `Melamine magic eraser sponges that remove crayon, scuffs, grime and soap scum with just water.${from !== null ? ` From ${formatPaise(from)}.` : ""} Free delivery${storefront.codEnabled ? ", COD available" : " across India"}.`;
   return {
     title,
     description,
@@ -136,7 +136,11 @@ export default async function ProductPage() {
                 <li className="flex items-start gap-3">
                   <HandCoins className="mt-0.5 size-5 shrink-0 text-brand" />
                   <span>
-                    {onlinePayments ? (
+                    {!storefront.codEnabled ? (
+                      <>
+                        <strong>Pay online</strong> securely with UPI, card or netbanking.
+                      </>
+                    ) : onlinePayments ? (
                       <>
                         <strong>Pay online</strong> with UPI, card or netbanking, or <strong>Cash on Delivery</strong>
                         {codCharge}.

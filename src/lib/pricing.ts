@@ -34,6 +34,8 @@ export type PricingCatalog = {
   packs: PricingPack[];
   codFee: number;
   codMaxOrderValue: number;
+  /** Cash on Delivery switched off in settings. Missing means on (admin phone orders ignore it). */
+  codEnabled?: boolean;
 };
 
 export type QuoteLimits = { maxQtyPerPack: number; maxLines: number };
@@ -160,7 +162,7 @@ export function quote(input: {
   const shippingFee = commerce.shippingFee;
   const beforeCod = subtotal - discount + shippingFee;
   const codFeeAmount = input.waiveCodFee ? 0 : input.catalog.codFee;
-  const codAvailable = beforeCod + codFeeAmount <= input.catalog.codMaxOrderValue;
+  const codAvailable = input.catalog.codEnabled !== false && beforeCod + codFeeAmount <= input.catalog.codMaxOrderValue;
   const codFee = input.paymentMethod === "cod" ? codFeeAmount : 0;
 
   return {

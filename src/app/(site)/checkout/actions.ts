@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
 import { applyStockEffect, expireStorefront } from "@/lib/catalog/invalidate";
+import { getStorefront } from "@/lib/catalog/storefront";
 import { findDiscountForPreview } from "@/lib/discounts/service";
 import { notifyOrderConfirmed, notifyPaid } from "@/lib/notify";
 import { checkOrderStock, getOrderByToken, OrderError, placeOrder, PriceChangedError } from "@/lib/orders/service";
@@ -36,7 +37,13 @@ export type PlaceOrderResult =
   | { ok: false; error: string; fieldErrors?: Record<string, string>; order?: OrderRef; priceChanged?: boolean };
 
 const GENERIC_ERROR = "Something went wrong on our side. Please try again in a moment.";
-const PAYMENT_START_ERROR = "We couldn't start the online payment. Please try again, or choose Cash on Delivery.";
+/** Only suggests Cash on Delivery while it's switched on. */
+async function paymentStartError(): Promise<string> {
+  const { codEnabled } = await getStorefront();
+  return codEnabled
+    ? "We couldn't start the online payment. Please try again, or choose Cash on Delivery."
+    : "We couldn't start the online payment. Please try again in a moment.";
+}
 
 export async function placeOrderAction(input: CheckoutInput): Promise<PlaceOrderResult> {
   const parsed = checkoutSchema.safeParse(input);
@@ -114,7 +121,7 @@ export async function placeOrderAction(input: CheckoutInput): Promise<PlaceOrder
     if (error instanceof RazorpayError) {
       console.error("[checkout] Razorpay:", error.message);
       // The order is saved: hand it back so the customer can retry or switch to COD on it.
-      return { ok: false, error: PAYMENT_START_ERROR, order: ref };
+      return { ok: false, error: await paymentStartError(), order: ref };
     }
     console.error("[checkout] placeOrder failed:", error);
     return { ok: false, error: GENERIC_ERROR };
@@ -178,7 +185,7 @@ export async function retryPaymentAction(
   } catch (error) {
     if (error instanceof OrderError) return { ok: false, error: error.message };
     console.error("[checkout] retryPayment failed:", error);
-    return { ok: false, error: PAYMENT_START_ERROR };
+    return { ok: false, error: await paymentStartError() };
   }
 }
 

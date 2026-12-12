@@ -28,6 +28,7 @@ const catalog: Storefront = {
   defaultPackId: "pack-25",
   codFee: 4900,
   codMaxOrderValue: 300000,
+  codEnabled: true,
 };
 
 const flat50: Coupon = {

@@ -56,7 +56,7 @@ async function OrderDetails({ params }: { params: PageProps<"/order/[token]">["p
               orderToken={order.publicToken}
               totalLabel={formatPaise(order.total)}
               codLabel={cod && cod.codFee > 0 ? `+${formatPaise(cod.codFee)}` : "no extra charge"}
-              codAvailable={cod !== null && codTotal <= cod.codMaxOrderValue}
+              codAvailable={cod !== null && cod.codEnabled && codTotal <= cod.codMaxOrderValue}
             />
           </div>
         </div>

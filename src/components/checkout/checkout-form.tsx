@@ -140,7 +140,9 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
     [buyNowLines, cart.lines, storefront],
   );
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(onlinePayments ? "prepaid" : "cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    onlinePayments || !storefront.codEnabled ? "prepaid" : "cod",
+  );
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [couponInput, setCouponInput] = useState(() => couponFromUrl(searchParams) ?? "");
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
@@ -469,6 +471,8 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
   }
 
   const codFeePaise = storefront.codFee;
+  // While COD is switched off in settings, checkout shows online payment only.
+  const codOffered = storefront.codEnabled;
   const locked = pending || pendingPayment !== null;
   // On phones the bottom bar can switch method only when both are possible.
   const canSwitch = onlinePayments && codAvailable;
@@ -486,7 +490,7 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
       title: "Pay online",
       subtitle: "UPI, cards, netbanking, wallets",
       total: methodTotals.prepaid,
-      badge: codFeePaise > 0 ? `Save ${formatPaise(codFeePaise)}` : undefined,
+      badge: codOffered && codFeePaise > 0 ? `Save ${formatPaise(codFeePaise)}` : undefined,
     },
     {
       value: "cod",
@@ -688,25 +692,27 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
                   icon={Smartphone}
                   title="Pay online"
                   subtitle="UPI, cards, netbanking, wallets"
-                  badge={codFeePaise > 0 ? `Save ${formatPaise(codFeePaise)}` : undefined}
+                  badge={codOffered && codFeePaise > 0 ? `Save ${formatPaise(codFeePaise)}` : undefined}
                 />
               )}
-              <PaymentOption
-                checked={method === "cod"}
-                onSelect={() => codAvailable && setPaymentMethod("cod")}
-                disabled={!codAvailable}
-                icon={HandCoins}
-                title="Cash on Delivery"
-                subtitle={
-                  !codAtPincode
-                    ? "Not available for this pincode. Please pay online"
-                    : !codAvailable
-                      ? `Available on orders up to ${formatPaise(storefront.codMaxOrderValue)}`
-                      : codFeePaise > 0
-                        ? `+${formatPaise(codFeePaise)} COD charge · pay when it arrives`
-                        : "Pay when it arrives"
-                }
-              />
+              {codOffered && (
+                <PaymentOption
+                  checked={method === "cod"}
+                  onSelect={() => codAvailable && setPaymentMethod("cod")}
+                  disabled={!codAvailable}
+                  icon={HandCoins}
+                  title="Cash on Delivery"
+                  subtitle={
+                    !codAtPincode
+                      ? "Not available for this pincode. Please pay online"
+                      : !codAvailable
+                        ? `Available on orders up to ${formatPaise(storefront.codMaxOrderValue)}`
+                        : codFeePaise > 0
+                          ? `+${formatPaise(codFeePaise)} COD charge · pay when it arrives`
+                          : "Pay when it arrives"
+                  }
+                />
+              )}
             </div>
           </fieldset>
         </section>
@@ -847,7 +853,8 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
           >
             <p className="font-bold">Payment not completed</p>
             <p className="text-sm text-ink-soft">
-              Your order is saved. Try the payment again, or switch to Cash on Delivery.
+              Your order is saved.{" "}
+              {codAvailable ? "Try the payment again, or switch to Cash on Delivery." : "Try the payment again."}
             </p>
             {formError && (
               <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">

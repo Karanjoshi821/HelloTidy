@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, Menu, X } from "lucide-react";
 import { BrandLogo } from "../art";
+import { useStorefront } from "../storefront-context";
 import { buttonClasses } from "../ui/button";
 
 /**
@@ -14,6 +15,7 @@ import { buttonClasses } from "../ui/button";
  * inside the header's own box (the overlap bug in the first version).
  */
 export function MobileMenu({ links, shopHref }: { links: { href: string; label: string }[]; shopHref: string }) {
+  const storefront = useStorefront();
   const pathname = usePathname();
   // Remember the page the menu was opened on, so navigating away closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -92,7 +94,9 @@ export function MobileMenu({ links, shopHref }: { links: { href: string; label: 
               >
                 Shop sponges
               </Link>
-              <p className="mt-3 text-center text-sm text-muted">Free delivery · Cash on Delivery available</p>
+              <p className="mt-3 text-center text-sm text-muted">
+                Free delivery · {storefront.codEnabled ? "Cash on Delivery available" : "Secure online payment"}
+              </p>
             </div>
           </div>,
           document.body,

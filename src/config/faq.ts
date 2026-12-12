@@ -31,21 +31,29 @@ export const productFaqs: Faq[] = [
 ];
 
 /** Live settings the order FAQs quote: COD fee and limit (paise) from the database, and whether online payment is on. */
-export type OrderFaqSettings = { codFee: number; codMaxOrderValue: number; onlinePayments: boolean };
+export type OrderFaqSettings = {
+  codFee: number;
+  codMaxOrderValue: number;
+  onlinePayments: boolean;
+  /** False while Cash on Delivery is switched off in admin settings. */
+  codEnabled: boolean;
+};
 
 /** Order FAQs quote the live COD settings, and only offer online payment when Razorpay is set up. */
 export const orderFaqs = (cod: OrderFaqSettings): Faq[] => [
   {
     q: "Is Cash on Delivery available?",
-    a: `Yes. COD is available across India on orders up to ${formatPaise(cod.codMaxOrderValue)}, ${
-      cod.codFee > 0 ? `with a ${formatPaise(cod.codFee)} COD charge.` : "with no extra charge."
-    }${
-      !cod.onlinePayments
-        ? ""
-        : cod.codFee > 0
-          ? " Pay online with UPI, card or netbanking and skip the charge."
-          : " You can also pay online with UPI, card or netbanking."
-    }`,
+    a: !cod.codEnabled
+      ? "Not right now. We've paused Cash on Delivery for the moment, so please pay online with UPI, card or netbanking. Every order still ships free."
+      : `Yes. COD is available across India on orders up to ${formatPaise(cod.codMaxOrderValue)}, ${
+          cod.codFee > 0 ? `with a ${formatPaise(cod.codFee)} COD charge.` : "with no extra charge."
+        }${
+          !cod.onlinePayments
+            ? ""
+            : cod.codFee > 0
+              ? " Pay online with UPI, card or netbanking and skip the charge."
+              : " You can also pay online with UPI, card or netbanking."
+        }`,
   },
   {
     q: "How much is delivery?",

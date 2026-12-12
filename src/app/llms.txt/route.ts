@@ -23,7 +23,7 @@ ${siteConfig.name} sells ${product.name}: ${product.description}
 
 ## Packs and prices (INR, ${siteConfig.gstin ? "inclusive of GST" : "final prices"}, free delivery)
 ${packLines.join("\n")}
-- Cash on Delivery available up to ${formatPaise(storefront.codMaxOrderValue)} ${cod}.
+${storefront.codEnabled ? `- Cash on Delivery available up to ${formatPaise(storefront.codMaxOrderValue)} ${cod}.` : "- Payment: online only (UPI, cards, netbanking). Cash on Delivery is paused for now."}
 - Delivery: dispatched within ${siteConfig.shipping.dispatch}, delivered in ${siteConfig.shipping.delivery}, across India.
 
 ## Key pages

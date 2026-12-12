@@ -11,7 +11,12 @@ import { formatPaise } from "@/lib/money";
  */
 
 /** Checkout settings from the database (paise), so the policies always match what checkout charges. */
-export type PolicySettings = { codFee: number; codMaxOrderValue: number };
+export type PolicySettings = {
+  codFee: number;
+  codMaxOrderValue: number;
+  /** False while Cash on Delivery is switched off in admin settings. */
+  codEnabled: boolean;
+};
 
 export type Policy = {
   slug: string;
@@ -60,7 +65,7 @@ export const policies: Policy[] = [
     slug: "shipping",
     title: "Shipping Policy",
     description: `Free delivery across India. Orders are dispatched within ${s.dispatch} and delivered in ${s.delivery}.`,
-    body: ({ codFee, codMaxOrderValue }) => (
+    body: ({ codFee, codMaxOrderValue, codEnabled }) => (
       <>
         <h2>Delivery charges</h2>
         <p>
@@ -92,6 +97,12 @@ export const policies: Policy[] = [
         </p>
 
         <h2>Cash on Delivery</h2>
+        {!codEnabled && (
+          <p>
+            <strong>Cash on Delivery is paused right now.</strong> Please pay online with UPI, card or netbanking. When
+            COD is back, the terms below apply.
+          </p>
+        )}
         <p>
           COD is available on orders up to {formatPaise(codMaxOrderValue)}. Please keep the exact amount ready.
           Repeatedly refusing COD deliveries may lead us to offer only online payment on future orders from that phone
@@ -315,7 +326,7 @@ export const policies: Policy[] = [
     slug: "terms",
     title: "Terms & Conditions",
     description: `The terms that apply when you use the ${siteConfig.name} website and buy our products.`,
-    body: ({ codFee, codMaxOrderValue }) => (
+    body: ({ codFee, codMaxOrderValue, codEnabled }) => (
       <>
         <p>
           These terms apply to your use of this website and to every order you place with {business()}, registered at{" "}
@@ -341,7 +352,8 @@ export const policies: Policy[] = [
           </li>
           <li>
             A Cash on Delivery charge of {formatPaise(codFee)} applies to COD orders and is shown before you order. COD
-            is available on orders up to {formatPaise(codMaxOrderValue)}.
+            is available on orders up to {formatPaise(codMaxOrderValue)}
+            {codEnabled ? "." : ", when offered. It is paused right now, so orders are paid online."}
           </li>
           <li>Online payments are processed securely by Razorpay.</li>
           <li>The price you pay is the price shown at checkout when you place the order.</li>

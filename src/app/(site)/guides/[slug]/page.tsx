@@ -46,7 +46,8 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
   if (!guide) notFound();
   const path = `/guides/${guide.slug}`;
   const others = guides.filter((g) => g.slug !== guide.slug);
-  const from = lowestPrice(await getStorefront());
+  const storefront = await getStorefront();
+  const from = lowestPrice(storefront);
 
   return (
     <Container className="max-w-3xl py-12 sm:py-16">
@@ -95,7 +96,8 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         <div>
           <p className="text-xl font-extrabold">Try the {product.name}</p>
           <p className="mt-1 text-muted">
-            {from !== null && <>Packs from {formatPaise(from)} · </>}Free delivery · Cash on Delivery
+            {from !== null && <>Packs from {formatPaise(from)} · </>}Free delivery
+            {storefront.codEnabled ? " · Cash on Delivery" : ""}
           </p>
           <LinkButton href={`/products/${product.slug}`} className="mt-4">
             Shop now <ArrowRight className="size-4" />

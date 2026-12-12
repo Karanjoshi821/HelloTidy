@@ -54,7 +54,7 @@ async function getOrderByIdempotencyKey(key: string): Promise<OrderWithItems | n
 /** Prices lines against locked pack rows. Hidden packs count as "no longer available". */
 export function priceLocked(
   locked: PackRow[],
-  settings: { codFee: number; codMaxOrderValue: number },
+  settings: { codFee: number; codMaxOrderValue: number; codEnabled?: boolean },
   input: {
     lines: { packId: string; qty: number }[];
     paymentMethod: PaymentMethod;
@@ -134,6 +134,9 @@ export async function placeOrder(data: CheckoutData, ctx: OrderRequestContext): 
         const coupon = data.couponCode ? await reserveDiscount(tx, data.couponCode, data.phone) : null;
         const q = priceLocked(locked, settings, { lines: data.lines, paymentMethod: data.paymentMethod, coupon });
         if (q.couponError) throw new OrderError(q.couponError);
+        if (isCod && !settings.codEnabled) {
+          throw new OrderError("Cash on Delivery isn't available right now. Please pay online.");
+        }
         if (isCod && !q.codAvailable) {
           throw new OrderError(
             `Cash on Delivery is available on orders up to ${formatPaise(settings.codMaxOrderValue)}. Please pay online.`,
@@ -385,6 +388,10 @@ export async function switchOrderToCod(
   const db = await getDb();
   const updated = await db.transaction(async (tx) => {
     const settings = await readCheckoutSettings(tx);
+    // Staff can still agree COD with a customer on a call; only customers are held to the switch.
+    if (!settings.codEnabled && actor === "customer") {
+      throw new OrderError("Cash on Delivery isn't available right now. Please pay online.");
+    }
     const total = prepaidAmount(order) + settings.codFee;
     if (total > settings.codMaxOrderValue) {
       throw new OrderError(`Cash on Delivery is available on orders up to ${formatPaise(settings.codMaxOrderValue)}.`);
