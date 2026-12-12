@@ -202,3 +202,16 @@ AI answers cite third parties more than brand sites.
 3. Wave A, then B, then C, roughly one wave per week. Each wave is reviewed by Claude: build, visual QA, schema test, facts check.
 4. Phase 4 once photos arrive.
 5. Phase 5 runs continuously.
+
+## Progress log
+
+**12 Dec 2026**
+- Phase 0.5 quick wins shipped (02bb7da): the product page targets "magic eraser sponge", the crayon guide became the wall-marks pillar, and the how-to-use guide was rewritten.
+- Phase 1 shipped (e344ba2): guide links from the use-case cards, per-page Open Graph, sitemap dates, an "AI assistants" channel, robots.txt for AI crawlers, a rich llms.txt and the IndexNow key.
+- Phase 2 template and three Wave A guides shipped (95ecfca):
+  - Guides: switch board, bathroom tiles, wall stains.
+  - The combined guide now 308-redirects to the switch board guide.
+- Wave A landings shipped (fc6f61e): `/magic-eraser-for-walls` and `/white-shoe-cleaner-sponge`.
+- IndexNow: all 18 sitemap URLs submitted (HTTP 202).
+- To do (Karan): GSC URL Inspection, then Request indexing, for the 7 new or changed URLs. Add the site to Bing Webmaster Tools.
+- Next: Wave B (white shoes guide, hard water stains, what is a magic eraser, comparison, greasy kitchen tiles, is it safe), then Phase 4 schema once the real photos arrive.
