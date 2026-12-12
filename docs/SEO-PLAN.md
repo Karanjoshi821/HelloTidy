@@ -215,3 +215,5 @@ AI answers cite third parties more than brand sites.
 - IndexNow: all 18 sitemap URLs submitted (HTTP 202).
 - To do (Karan): GSC URL Inspection, then Request indexing, for the 7 new or changed URLs. Add the site to Bing Webmaster Tools.
 - Next: Wave B (white shoes guide, hard water stains, what is a magic eraser, comparison, greasy kitchen tiles, is it safe), then Phase 4 schema once the real photos arrive.
+- Wave B shipped (34f8840, a31921f): white shoes, hard water stains, what is a magic eraser, magic eraser vs scrub sponge, greasy kitchen tiles, is a magic eraser safe. The new URLs were sent to IndexNow.
+- Site total: 11 guides and 2 use landings. Next: Wave C long tail (stainless steel, car, glass, how long it lasts, alternatives), then Wave D Hindi pages after 4–6 weeks of GSC data.
