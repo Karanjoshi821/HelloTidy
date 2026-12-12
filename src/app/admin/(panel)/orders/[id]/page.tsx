@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Ban, CheckCircle2, FileText, Mail, Phone, Printer, Receipt, TriangleAlert, UserRound } from "lucide-react";
+import { Ban, CheckCircle2, FileText, Phone, Printer, Receipt, TriangleAlert, UserRound } from "lucide-react";
 import {
   addCommentAction,
   convertToCodAction,
   recordRefundAction,
-  sendCustomerEmailAction,
   setOrderTagsAction,
   updateContactAction,
   updateNotesAction,
@@ -17,6 +16,7 @@ import {
   verifyCodAction,
 } from "@/app/admin/order-actions";
 import { ActionForm } from "@/components/admin/action-form";
+import { CustomerEmailsCard } from "@/components/admin/customer-emails-card";
 import { FlashToast } from "@/components/admin/toaster";
 import { OrderVisitCard } from "@/components/admin/order-visit-card";
 import { RecoveryButton } from "@/components/admin/recovery-button";
@@ -28,8 +28,7 @@ import { absoluteUrl } from "@/config/site";
 import { requireAdmin } from "@/lib/auth/dal";
 import { readCheckoutSettings } from "@/lib/catalog/service";
 import { getDb } from "@/lib/db";
-import { emailConfig, shiprocketConfig } from "@/lib/env";
-import { CUSTOMER_EMAIL_KINDS, CUSTOMER_EMAILS, customerEmailBlocker } from "@/lib/notify/email";
+import { shiprocketConfig } from "@/lib/env";
 import { INDIAN_STATES } from "@/lib/india";
 import { formatPaise } from "@/lib/money";
 import { CANCEL_REASONS, getOrderDetail, STATUS_LABELS, STATUS_TRANSITIONS } from "@/lib/orders/admin";
@@ -485,62 +484,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             )}
           </Card>
 
-          <Card
-            title="Customer emails"
-            description="Sent automatically when you confirm, ship, deliver, cancel or refund. Send one again here."
-            className="order-3"
-          >
-            {!emailConfig() ? (
-              <Notice tone="warn">Email isn&apos;t set up. Add RESEND_API_KEY and EMAIL_FROM in Vercel.</Notice>
-            ) : !order.email ? (
-              <p className="text-sm text-muted">This order has no email address.</p>
-            ) : (
-              <>
-                <ActionForm
-                  action={sendCustomerEmailAction}
-                  confirm={`Send this email to ${order.email}?`}
-                  className="flex gap-2"
-                >
-                  <input type="hidden" name="orderId" value={order.id} />
-                  <label className="sr-only" htmlFor="email-kind">
-                    Email to send
-                  </label>
-                  <select id="email-kind" name="kind" required defaultValue="" className={cn(adminSelect, "flex-1")}>
-                    <option value="" disabled>
-                      Choose an email…
-                    </option>
-                    {CUSTOMER_EMAIL_KINDS.map((kind) => {
-                      const blocked = customerEmailBlocker(order, kind);
-                      return (
-                        <option key={kind} value={kind} disabled={Boolean(blocked)}>
-                          {CUSTOMER_EMAILS[kind]}
-                          {blocked ? ` (${blocked.replace(/\.$/, "").toLowerCase()})` : ""}
-                        </option>
-                      );
-                    })}
-                  </select>
-                  <button type="submit" className={buttonClasses("primary", "sm", "h-11 sm:h-10")}>
-                    <Mail className="size-4" /> Send
-                  </button>
-                </ActionForm>
-                {(() => {
-                  const sent = events.filter((e) => e.type === "email_sent" || e.type === "email_failed").slice(-5);
-                  return sent.length ? (
-                    <ul className="mt-4 space-y-2 text-sm">
-                      {[...sent].reverse().map((e) => (
-                        <li key={e.id} className={cn(e.type === "email_failed" ? "text-danger" : "text-muted")}>
-                          {e.message}
-                          <span className="block text-xs text-muted">{formatDateTime(e.createdAt)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-3 text-xs text-muted">No emails sent to this customer yet.</p>
-                  );
-                })()}
-              </>
-            )}
-          </Card>
+          <CustomerEmailsCard order={order} events={events} className="order-3" />
 
           <Card
             className="order-4"

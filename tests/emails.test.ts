@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CUSTOMER_EMAIL_KINDS, customerEmailBlocker, sendCustomerEmail, sendStatusEmail } from "@/lib/notify/email";
+import {
+  CUSTOMER_EMAIL_KINDS,
+  customerEmailBlocker,
+  customerEmailRows,
+  sendCustomerEmail,
+  sendStatusEmail,
+} from "@/lib/notify/email";
 import type { OrderWithItems } from "@/lib/notify/types";
 
 // The email module records each send on the order timeline; capture those instead of touching a database.
@@ -163,5 +169,40 @@ describe("sending", () => {
     await sendStatusEmail(order({ status: "shipped" }), "shipped", "system");
     expect(sent).toHaveLength(0);
     expect(events).toHaveLength(0);
+  });
+});
+
+describe("order page email rows", () => {
+  const sentAt = new Date("2026-12-12T01:12:00Z");
+  it("shows the three usual emails with sent, ready and upcoming states", () => {
+    const rows = customerEmailRows(order({ status: "shipped" }), [
+      {
+        type: "email_sent",
+        message: "Order confirmation email sent to asha@example.com (invoice attached)",
+        createdAt: sentAt,
+      },
+    ]);
+    expect(rows.map((r) => [r.kind, r.state, r.canSend])).toEqual([
+      ["confirmation", "sent", true],
+      ["shipped", "ready", true],
+      ["delivered", "upcoming", false],
+    ]);
+    expect(rows[0].detail).toBe("Invoice PDF attached");
+  });
+
+  it("adds cancellation and refund once they apply, and reports failures", () => {
+    const rows = customerEmailRows(order({ status: "cancelled", refundedAmount: 34900 }), [
+      {
+        type: "email_failed",
+        message: "Cancellation email to asha@example.com failed: Resend responded 403",
+        createdAt: sentAt,
+      },
+    ]);
+    // A cancelled order that never got a confirmation doesn't list one.
+    expect(rows.map((r) => [r.kind, r.state])).toEqual([
+      ["cancelled", "failed"],
+      ["refund", "ready"],
+    ]);
+    expect(rows[0].detail).toBe("Resend responded 403");
   });
 });

@@ -64,7 +64,15 @@ async function sendEmail(input: {
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
-    const detail = await res.text().catch(() => "");
+    const raw = await res.text().catch(() => "");
+    // Resend answers with JSON like {"message":"API key is invalid",...}; show just the message.
+    let detail = raw;
+    try {
+      const message = (JSON.parse(raw) as { message?: unknown }).message;
+      if (typeof message === "string") detail = message;
+    } catch {
+      // Not JSON: keep the raw text.
+    }
     throw new Error(`Resend responded ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`);
   }
   return true;
@@ -105,6 +113,69 @@ export function customerEmailBlocker(
     case "delivery_failed":
       return order.status === "rto" ? null : "The order isn't marked returned to sender.";
   }
+}
+
+/** When each email goes out on its own, shown before it has been sent. */
+const SENDS_WHEN: Record<CustomerEmail, string> = {
+  confirmation: "Goes out when the order is paid or confirmed.",
+  shipped: "Goes out when you mark the order shipped.",
+  delivered: "Goes out when you mark the order delivered.",
+  cancelled: "Goes out if you cancel the order.",
+  refund: "Goes out when you record a refund.",
+  delivery_failed: "Goes out if the order is returned to sender.",
+};
+
+export type CustomerEmailRow = {
+  kind: CustomerEmail;
+  label: string;
+  /** sent: last attempt went out; failed: last attempt failed; ready: can send now; upcoming: not yet. */
+  state: "sent" | "failed" | "ready" | "upcoming";
+  /** When the last attempt happened, if any. */
+  at: Date | null;
+  detail: string;
+  canSend: boolean;
+};
+
+/**
+ * One row per customer email for the order page: whether it went out, when,
+ * and whether it can be sent now. Cancellation, refund and couldn't-deliver
+ * only appear once they apply (or were sent), so a normal order shows three.
+ */
+export function customerEmailRows(
+  order: Pick<Order, "email" | "status" | "refundedAmount">,
+  events: { type: string; message: string; createdAt: Date }[],
+): CustomerEmailRow[] {
+  const closed = order.status === "cancelled" || order.status === "rto";
+  return CUSTOMER_EMAIL_KINDS.flatMap((kind): CustomerEmailRow[] => {
+    const label = CUSTOMER_EMAILS[kind];
+    const last = events
+      .filter((e) => (e.type === "email_sent" || e.type === "email_failed") && e.message.startsWith(`${label} email `))
+      .at(-1);
+    const blocked = customerEmailBlocker(order, kind);
+    const everyOrder = kind === "confirmation" || kind === "shipped" || kind === "delivered";
+    if (!last && blocked && (!everyOrder || closed)) return [];
+    if (last?.type === "email_sent") {
+      return [
+        {
+          kind,
+          label,
+          state: "sent" as const,
+          at: last.createdAt,
+          detail: last.message.includes("invoice attached") ? "Invoice PDF attached" : "",
+          canSend: !blocked,
+        },
+      ];
+    }
+    if (last) {
+      const reason = last.message.split(" failed: ")[1] ?? "Unknown error";
+      return [{ kind, label, state: "failed" as const, at: last.createdAt, detail: reason, canSend: !blocked }];
+    }
+    return [
+      blocked
+        ? { kind, label, state: "upcoming" as const, at: null, detail: SENDS_WHEN[kind], canSend: false }
+        : { kind, label, state: "ready" as const, at: null, detail: "Not sent yet.", canSend: true },
+    ];
+  });
 }
 
 function emailBrand(order: OrderWithItems): EmailBrand {
