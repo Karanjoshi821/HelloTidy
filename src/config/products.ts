@@ -10,6 +10,8 @@
 /** Pack pre-selected on the product page (falls back to the first in-stock pack). */
 export const preferredPackId = "pack-25";
 
+export const spongeSize = "approx. 10 × 6 × 2 cm";
+
 export const commerce = {
   currency: "INR",
   /** Shipping is free on every order (paise); the cost is already in the price. Copy across the site says so. */
@@ -77,7 +79,7 @@ export const product = {
 
   specs: [
     { label: "Material", value: "Melamine foam" },
-    { label: "Size (each)", value: "approx. 10 × 6 × 2 cm" },
+    { label: "Size (each)", value: spongeSize },
     { label: "Colour", value: "White" },
     { label: "Use with", value: "Clean water only" },
     { label: "Reusable", value: "Yes, until it wears down" },

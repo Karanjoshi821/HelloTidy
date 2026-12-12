@@ -140,12 +140,16 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: item.name,
-      item: absoluteUrl(item.path),
-    })),
+    itemListElement: items.map(({ name, path }, i) => {
+      const label = name.trim();
+      if (!label) throw new Error(`Missing breadcrumb name for ${path}`);
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        name: label,
+        item: new URL(path, siteConfig.url).href,
+      };
+    }),
   };
 }
 

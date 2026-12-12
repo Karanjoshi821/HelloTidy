@@ -39,8 +39,16 @@ import { lowestPerPiece, lowestPrice, type Storefront } from "@/lib/catalog/type
 import { formatPaise } from "@/lib/money";
 import { faqJsonLd } from "@/lib/seo";
 
+const title = `Magic Eraser Sponge India | ${siteConfig.name}`;
+const description =
+  "Shop the Hello Tidy magic eraser sponge in India. Lift crayon, scuff marks and grime with just water. Free delivery across India.";
+
 export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: siteConfig.name, locale: siteConfig.locale, url: "/", title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 /** The value claim is built from live prices, so it can never promise a price the store doesn't have. */

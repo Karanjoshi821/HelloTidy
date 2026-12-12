@@ -1,4 +1,5 @@
 import { formatPaise } from "@/lib/money";
+import { spongeSize } from "./products";
 import { siteConfig } from "./site";
 
 export type Faq = { q: string; a: string };
@@ -17,8 +18,16 @@ export const productFaqs: Faq[] = [
     a: "It is safe on most washable, matte wall paints, but any abrasive can dull or lift soft or glossy paint. Always rub a small hidden spot first and use light pressure.",
   },
   {
-    q: "How long does one sponge last?",
-    a: "It wears down as it cleans, just like a pencil eraser. A sponge typically handles several cleaning sessions on small stains, and can be cut into smaller pieces so nothing goes to waste.",
+    q: "What size is the sponge?",
+    a: `Each sponge measures ${spongeSize}. You can cut it into smaller pieces for corners and grooves.`,
+  },
+  {
+    q: "Is a magic eraser the same as a melamine sponge?",
+    a: "Yes. Magic eraser and magic sponge are common names for a melamine foam cleaning sponge. The fine foam lifts marks with water and light pressure.",
+  },
+  {
+    q: "How many uses do I get from one sponge?",
+    a: "It depends on the job. The foam wears down like a pencil eraser. A few small marks use less foam than a big cleaning job, and rough surfaces wear it down faster. Rinse and reuse it while it still holds together.",
   },
   {
     q: "Where should I not use it?",

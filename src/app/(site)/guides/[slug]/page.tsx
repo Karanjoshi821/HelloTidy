@@ -11,7 +11,7 @@ import { getGuide, guides } from "@/content/guides";
 import { getStorefront } from "@/lib/catalog/storefront";
 import { lowestPrice } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
-import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 
 /** Prerendered for every slug; links resolve the article after the click. */
@@ -46,6 +46,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
   if (!guide) notFound();
   const path = `/guides/${guide.slug}`;
   const others = guides.filter((g) => g.slug !== guide.slug);
+  const faqs = guide.faqs ?? [];
   const storefront = await getStorefront();
   const from = lowestPrice(storefront);
 
@@ -64,6 +65,10 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
               Guides
             </Link>
           </li>
+          <li aria-hidden="true">/</li>
+          <li className="text-ink" aria-current="page">
+            {guide.cardTitle}
+          </li>
         </ol>
       </nav>
       <article>
@@ -81,7 +86,20 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
           sizes="(min-width: 768px) 768px, 100vw"
           className="mt-8 aspect-[16/9] w-full rounded-3xl object-cover"
         />
-        <div className="prose-brand mt-8 text-[17px]">{guide.body()}</div>
+        <div className="prose-brand mt-8 text-[17px]">
+          {guide.body()}
+          {faqs.length > 0 && (
+            <section aria-labelledby="guide-faqs">
+              <h2 id="guide-faqs">FAQs</h2>
+              {faqs.map(({ q, a }) => (
+                <div key={q}>
+                  <h3>{q}</h3>
+                  <p>{a}</p>
+                </div>
+              ))}
+            </section>
+          )}
+        </div>
       </article>
 
       <aside className="mt-12 grid items-center gap-6 rounded-3xl bg-brand-soft p-6 sm:grid-cols-[160px_1fr] sm:p-8">
@@ -135,6 +153,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
             { name: "Guides", path: "/guides" },
             { name: guide.cardTitle, path },
           ]),
+          ...(faqs.length ? [faqJsonLd(faqs)] : []),
         ]}
       />
     </Container>

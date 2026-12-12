@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, HandCoins, RefreshCcw, Truck } from "lucide-react";
 import { orderFaqs, productFaqs } from "@/config/faq";
-import { product } from "@/config/products";
+import { product, spongeSize } from "@/config/products";
 import { displayedReviews, genuineReviews } from "@/config/reviews";
 import { displayedVideoReviews } from "@/config/video-reviews";
 import { VideoReviewsSection } from "@/components/video-reviews";
@@ -36,10 +36,12 @@ import { RatingInline, ReviewHighlight, ReviewsSection } from "@/components/revi
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container, Section, SectionHeading } from "@/components/ui/layout";
 import { getStorefront } from "@/lib/catalog/storefront";
-import { lowestPrice, packSizesLabel } from "@/lib/catalog/types";
+import { lowestPerPiece, lowestPrice, packSizesLabel } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
 import { isRazorpayEnabled } from "@/lib/payments/razorpay";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo";
+
+const pageTitle = "Magic Eraser Sponge";
 
 /**
  * The folder name must equal product.slug in src/config/products.ts
@@ -51,8 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const storefront = await getStorefront();
   const sizes = packSizesLabel(storefront);
   const from = lowestPrice(storefront);
-  const title = sizes ? `Magic Eraser Sponge: Packs of ${sizes}` : "Magic Eraser Sponge";
-  const description = `Melamine magic eraser sponges that remove crayon, scuffs, grime and soap scum with just water.${from !== null ? ` From ${formatPaise(from)}.` : ""} Free delivery${storefront.codEnabled ? ", COD available" : " across India"}.`;
+  const title = sizes ? `${pageTitle}: Packs of ${sizes}` : pageTitle;
+  const description = `Magic eraser sponge (melamine foam) that lifts crayon, scuffs and grime with just water.${from !== null ? ` Packs from ${formatPaise(from)},` : ""} free delivery across India.${storefront.codEnabled ? " COD available." : ""}`;
   return {
     title,
     description,
@@ -65,6 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProductPage() {
   const onlinePayments = isRazorpayEnabled();
   const storefront = await getStorefront();
+  const each = lowestPerPiece(storefront);
   const faqs = [...productFaqs, ...orderFaqs({ ...storefront, onlinePayments })];
   const codCharge = storefront.codFee > 0 ? ` (+${formatPaise(storefront.codFee)} COD charge)` : "";
 
@@ -81,7 +84,7 @@ export default async function ProductPage() {
               </li>
               <li aria-hidden="true">/</li>
               <li className="text-ink" aria-current="page">
-                {product.shortName}
+                {pageTitle}
               </li>
             </ol>
           </nav>
@@ -93,10 +96,12 @@ export default async function ProductPage() {
 
             <div id="buy">
               <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-4xl">
-                {product.name}
+                {pageTitle}
               </h1>
               <p className="mt-2 text-lg text-muted">
-                Melamine foam for everyday marks. Wet it, rub gently, wipe clean.
+                A magic eraser, also called a magic sponge, is a melamine foam cleaning sponge for everyday marks. Each
+                sponge measures {spongeSize}.
+                {each !== null && ` The best-value pack works out to about ${formatPaise(each)} per sponge.`}
               </p>
               <div className="mt-3">
                 <RatingInline />
@@ -287,7 +292,7 @@ export default async function ProductPage() {
           productJsonLd(storefront, genuineReviews),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
-            { name: product.shortName, path: `/products/${product.slug}` },
+            { name: pageTitle, path: `/products/${product.slug}` },
           ]),
           faqJsonLd(faqs),
         ]}
