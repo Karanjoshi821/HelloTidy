@@ -1,6 +1,23 @@
 import "server-only";
-import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
-import { addDays, istYmd } from "../dates";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+  type AnyColumn,
+  type SQL,
+} from "drizzle-orm";
+import { addDays, istYmd, startOfIndianDay } from "../dates";
 import { getDb } from "../db";
 import { customers, orders, visitorEvents, visitorSessions, visitors } from "../db/schema";
 
@@ -315,16 +332,101 @@ export const VISITOR_FILTERS = {
 } as const;
 export type VisitorFilter = keyof typeof VISITOR_FILTERS;
 
-const PAGE_SIZE = 50;
+/** Seen within (by last activity, IST days). */
+export const VISITOR_PERIODS = { all: "All time", today: "Today", "7d": "Last 7 days", "30d": "Last 30 days" } as const;
+export type VisitorPeriod = keyof typeof VISITOR_PERIODS;
+
+/** How they first arrived, grouped. */
+export const VISITOR_CHANNELS = {
+  direct: "Direct",
+  ai: "AI assistants",
+  search: "Search",
+  ads: "Ads",
+  social: "Social",
+  referral: "Other sites",
+} as const;
+export type VisitorChannel = keyof typeof VISITOR_CHANNELS;
+
+export const VISITOR_DEVICES = { mobile: "Phone", desktop: "Computer", tablet: "Tablet" } as const;
+export type VisitorDevice = keyof typeof VISITOR_DEVICES;
+
+export const VISITOR_PLACES = { india: "India", abroad: "Outside India" } as const;
+export type VisitorPlace = keyof typeof VISITOR_PLACES;
+
+export const VISITOR_PAGE_SIZES = [25, 50, 100] as const;
+const DEFAULT_PAGE_SIZE = 50;
+
+/** A constant (no user input), inlined so the same expression can be grouped by. */
+const AI_SOURCE = sql.raw(
+  String.raw`'(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google\.com|bard\.google\.com|claude\.ai|copilot\.microsoft\.com|meta\.ai|grok\.com|x\.ai|deepseek\.com)$|^(chatgpt|openai|perplexity|gemini|bard|claude|copilot|grok|deepseek)$'`,
+);
+const visitorChannel = sql<string>`case
+  when ${visitors.medium} = 'ai' or coalesce(${visitors.source}, '') ~* ${AI_SOURCE} then 'ai'
+  when coalesce(${visitors.source}, '') in ('', 'direct') then 'direct'
+  when ${visitors.medium} = 'organic' then 'search'
+  when ${visitors.medium} in ('cpc', 'ppc', 'paid', 'paid_social') then 'ads'
+  when ${visitors.medium} = 'social' then 'social'
+  else 'referral' end`;
+const visitorPlace = sql<string>`case
+  when ${visitors.country} = 'IN' then coalesce(${visitors.region}, 'India')
+  else coalesce(${visitors.country}, 'Unknown') end`;
 
 const visitorHas = (type: string) =>
   sql<boolean>`exists (select 1 from ${e} where ${e.visitorId} = ${visitors.id} and ${e.type} = ${type})`;
 const visitorBought = sql<boolean>`exists (select 1 from ${orders} where ${orders.visitorId} = ${visitors.id} or ${orders.visitId} in (select ${s.id} from ${s} where ${s.visitorId} = ${visitors.id}))`;
+/** One page, under 5 seconds, no order: often a bot or a mis-tap. */
+const quickExit = sql<boolean>`(${visitors.pageviews} <= 1 and ${visitors.engagedSeconds} < 5 and not ${visitorBought})`;
+const engagedVisitor = sql<boolean>`(${visitors.pageviews} > 1 or ${visitors.engagedSeconds} >= 10)`;
 
-export async function listVisitors(opts: { filter?: string; page?: number }) {
-  const db = await getDb();
-  const filter: VisitorFilter = opts.filter && opts.filter in VISITOR_FILTERS ? (opts.filter as VisitorFilter) : "all";
-  const conditions: Record<VisitorFilter, SQL | undefined> = {
+export type VisitorListOptions = {
+  filter?: string;
+  period?: string;
+  channel?: string;
+  device?: string;
+  place?: string;
+  /** "1" hides quick exits. */
+  hideQuick?: string;
+  q?: string;
+  page?: number;
+  perPage?: number;
+};
+
+const pick = <T extends string>(value: string | undefined, allowed: Record<T, string>): T | undefined =>
+  value && value in allowed ? (value as T) : undefined;
+
+/** The list's choices, cleaned: unknown values fall back to "everything". */
+export function visitorListParams(opts: VisitorListOptions) {
+  const perPage = VISITOR_PAGE_SIZES.find((n) => n === opts.perPage) ?? DEFAULT_PAGE_SIZE;
+  return {
+    filter: pick<VisitorFilter>(opts.filter, VISITOR_FILTERS) ?? "all",
+    period: pick<VisitorPeriod>(opts.period, VISITOR_PERIODS) ?? "all",
+    channel: pick<VisitorChannel>(opts.channel, VISITOR_CHANNELS),
+    device: pick<VisitorDevice>(opts.device, VISITOR_DEVICES),
+    place: pick<VisitorPlace>(opts.place, VISITOR_PLACES),
+    hideQuick: opts.hideQuick === "1",
+    q:
+      opts.q
+        ?.trim()
+        .replace(/^visitor\s+/i, "")
+        .slice(0, 60) || undefined,
+    page: Math.max(1, Math.floor(opts.page ?? 1)),
+    perPage,
+  };
+}
+export type VisitorListParams = ReturnType<typeof visitorListParams>;
+
+const periodStart: Record<VisitorPeriod, () => Date | null> = {
+  all: () => null,
+  today: () => startOfIndianDay(0),
+  "7d": () => startOfIndianDay(6),
+  "30d": () => startOfIndianDay(29),
+};
+
+type Dimension = "filter" | "period" | "channel" | "device" | "place" | "quick" | "q";
+
+/** WHERE parts for the list, by dimension, so a breakdown can leave its own one out. */
+function visitorConditions(p: VisitorListParams): Record<Dimension, SQL | undefined> {
+  const status: Record<VisitorFilter, SQL | undefined> = {
     all: undefined,
     returning: gt(visitors.visitCount, 1),
     carted: visitorHas("add_to_cart"),
@@ -332,8 +434,48 @@ export async function listVisitors(opts: { filter?: string; page?: number }) {
     bought: visitorBought,
     accepted: eq(visitors.anonymous, false),
   };
-  const where = conditions[filter];
-  const page = Math.max(1, opts.page ?? 1);
+  const since = periodStart[p.period]();
+  const like = p.q ? `%${p.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : undefined;
+  return {
+    filter: status[p.filter],
+    period: since ? gte(visitors.lastSeenAt, since) : undefined,
+    channel: p.channel ? sql`${visitorChannel} = ${p.channel}` : undefined,
+    device:
+      p.device === "desktop"
+        ? or(eq(visitors.deviceType, "desktop"), isNull(visitors.deviceType))
+        : p.device
+          ? eq(visitors.deviceType, p.device)
+          : undefined,
+    place:
+      p.place === "india"
+        ? eq(visitors.country, "IN")
+        : p.place === "abroad"
+          ? sql`coalesce(${visitors.country}, '') <> 'IN'`
+          : undefined,
+    quick: p.hideQuick ? sql`not ${quickExit}` : undefined,
+    q: like
+      ? or(
+          // "Visitor 4b5461": the id's first characters.
+          /^[0-9a-f]{4,}$/i.test(p.q ?? "") ? ilike(sql`${visitors.id}::text`, `${p.q}%`) : undefined,
+          ilike(visitors.city, like),
+          ilike(visitors.region, like),
+          ilike(customers.name, like),
+          ilike(visitors.landingPage, like),
+        )
+      : undefined,
+  };
+}
+
+function whereWithout(conditions: Record<Dimension, SQL | undefined>, skip?: Dimension) {
+  const parts = (Object.keys(conditions) as Dimension[]).filter((k) => k !== skip).map((k) => conditions[k]);
+  return and(...parts.filter((x): x is SQL => x !== undefined));
+}
+
+export async function listVisitors(opts: VisitorListOptions) {
+  const db = await getDb();
+  const params = visitorListParams(opts);
+  const where = whereWithout(visitorConditions(params));
+  const { page, perPage } = params;
 
   const [rows, [{ total }]] = await Promise.all([
     db
@@ -348,6 +490,7 @@ export async function listVisitors(opts: { filter?: string; page?: number }) {
         source: visitors.source,
         medium: visitors.medium,
         campaign: visitors.campaign,
+        landingPage: visitors.landingPage,
         deviceType: visitors.deviceType,
         os: visitors.os,
         browser: visitors.browser,
@@ -357,18 +500,99 @@ export async function listVisitors(opts: { filter?: string; page?: number }) {
         country: visitors.country,
         customerName: customers.name,
         bought: visitorBought.mapWith(Boolean),
+        carted: visitorHas("add_to_cart").mapWith(Boolean),
+        quick: quickExit.mapWith(Boolean),
       })
       .from(visitors)
       .leftJoin(customers, eq(customers.id, visitors.customerId))
       .where(where)
       .orderBy(desc(visitors.lastSeenAt))
-      .limit(PAGE_SIZE)
-      .offset((page - 1) * PAGE_SIZE),
-    db.select({ total: count() }).from(visitors).where(where),
+      .limit(perPage)
+      .offset((page - 1) * perPage),
+    db
+      .select({ total: count() })
+      .from(visitors)
+      .leftJoin(customers, eq(customers.id, visitors.customerId))
+      .where(where),
   ]);
   const totalCount = Number(total);
-  return { rows, total: totalCount, pageCount: Math.max(1, Math.ceil(totalCount / PAGE_SIZE)), filter };
+  return {
+    rows,
+    total: totalCount,
+    pageCount: Math.max(1, Math.ceil(totalCount / perPage)),
+    params,
+  };
 }
+
+/** Totals and breakdowns for the visitors the list's choices match. */
+export async function getVisitorListSummary(params: VisitorListParams) {
+  const db = await getDb();
+  const conditions = visitorConditions(params);
+  const where = whereWithout(conditions);
+  const breakdown = (label: SQL<string>, skip: Dimension, limit = 8) =>
+    db
+      .select({ key: label, visitors: count(), all: num(sql`sum(count(*)) over ()`) })
+      .from(visitors)
+      .leftJoin(customers, eq(customers.id, visitors.customerId))
+      .where(whereWithout(conditions, skip))
+      .groupBy(label)
+      .orderBy(desc(count()))
+      .limit(limit);
+
+  const [[totals], [quick], channels, devices, places] = await Promise.all([
+    db
+      .select({
+        visitors: count(),
+        visits: num(sql`coalesce(sum(${visitors.visitCount}), 0)`),
+        pageviews: num(sql`coalesce(sum(${visitors.pageviews}), 0)`),
+        engagedSeconds: num(sql`coalesce(sum(${visitors.engagedSeconds}), 0)`),
+        engaged: num(sql`count(*) filter (where ${engagedVisitor})`),
+        returning: num(sql`count(*) filter (where ${visitors.visitCount} > 1)`),
+        accepted: num(sql`count(*) filter (where ${visitors.anonymous} = false)`),
+        india: num(sql`count(*) filter (where ${visitors.country} = 'IN')`),
+        carted: num(sql`count(*) filter (where ${visitorHas("add_to_cart")})`),
+        checkout: num(sql`count(*) filter (where ${visitorHas("begin_checkout")} or ${visitorBought})`),
+        bought: num(sql`count(*) filter (where ${visitorBought})`),
+      })
+      .from(visitors)
+      .leftJoin(customers, eq(customers.id, visitors.customerId))
+      .where(where),
+    // Counted with quick exits shown, so hiding them doesn't make the number vanish.
+    db
+      .select({ quick: count() })
+      .from(visitors)
+      .leftJoin(customers, eq(customers.id, visitors.customerId))
+      .where(and(whereWithout(conditions, "quick"), quickExit)),
+    breakdown(visitorChannel, "channel"),
+    breakdown(sql<string>`coalesce(${visitors.deviceType}, 'desktop')`, "device"),
+    breakdown(visitorPlace, "place", 6),
+  ]);
+
+  /** `total` is everyone in that breakdown, beyond the rows shown. */
+  const tidy = (rows: { key: string; visitors: number; all: number }[]) => ({
+    total: rows[0]?.all ?? 0,
+    rows: rows.map((r) => ({ key: r.key, visitors: Number(r.visitors) })),
+  });
+  return {
+    visitors: Number(totals?.visitors ?? 0),
+    visits: totals?.visits ?? 0,
+    pageviews: totals?.pageviews ?? 0,
+    engagedSeconds: totals?.engagedSeconds ?? 0,
+    engaged: totals?.engaged ?? 0,
+    quick: Number(quick?.quick ?? 0),
+    returning: totals?.returning ?? 0,
+    accepted: totals?.accepted ?? 0,
+    india: totals?.india ?? 0,
+    carted: totals?.carted ?? 0,
+    checkout: totals?.checkout ?? 0,
+    bought: totals?.bought ?? 0,
+    channels: tidy(channels),
+    devices: tidy(devices),
+    places: tidy(places),
+  };
+}
+
+export type VisitorListSummary = Awaited<ReturnType<typeof getVisitorListSummary>>;
 
 export async function getVisitorDetail(id: string) {
   const db = await getDb();

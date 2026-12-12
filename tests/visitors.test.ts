@@ -501,3 +501,105 @@ describe("recordVisit", () => {
     expect(events.find((e) => e.type === "order_placed")?.data).toEqual({ value: order.total });
   });
 });
+
+describe("visitor list", () => {
+  it("filters, pages and summarises visitors", async () => {
+    const { listVisitors, getVisitorListSummary } = await import("@/lib/visitors/reports");
+    const db = await getDb();
+    // A unique town keeps this test's visitors apart from the rest of the file's.
+    const town = `Testpur${randomUUID().slice(0, 6)}`;
+    const now = new Date();
+    const old = new Date(now.getTime() - 40 * 24 * 3600 * 1000);
+    const base = { firstSeenAt: now, lastSeenAt: now, visitCount: 1, city: town };
+    const rows = await db
+      .insert(visitors)
+      .values([
+        {
+          ...base,
+          source: "chatgpt.com",
+          country: "IN",
+          region: "Tamil Nadu",
+          deviceType: "mobile",
+          pageviews: 3,
+          engagedSeconds: 80,
+        },
+        {
+          ...base,
+          source: "google",
+          medium: "organic",
+          country: "IN",
+          region: "Kerala",
+          deviceType: "desktop",
+          pageviews: 2,
+          engagedSeconds: 30,
+        },
+        { ...base, source: "direct", country: "US", deviceType: "desktop", pageviews: 1, engagedSeconds: 0 },
+        {
+          ...base,
+          source: "direct",
+          country: "US",
+          deviceType: "desktop",
+          pageviews: 1,
+          engagedSeconds: 0,
+          lastSeenAt: old,
+        },
+        {
+          ...base,
+          source: "perplexity",
+          medium: "ai",
+          country: "IN",
+          region: "Kerala",
+          deviceType: "mobile",
+          pageviews: 1,
+          engagedSeconds: 40,
+          visitCount: 3,
+        },
+      ])
+      .returning({ id: visitors.id });
+    const [visit] = await db
+      .insert(visitorSessions)
+      .values({ visitorId: rows[0]!.id, key: randomUUID(), startedAt: now, lastSeenAt: now })
+      .returning({ id: visitorSessions.id });
+    await db.insert(visitorEvents).values({
+      visitorId: rows[0]!.id,
+      sessionId: visit!.id,
+      type: "add_to_cart",
+      path: "/products/magic-eraser-sponge",
+      createdAt: now,
+    });
+
+    const all = await listVisitors({ q: town, perPage: 25 });
+    expect(all.total).toBe(5);
+    expect(all.rows.filter((r) => r.quick)).toHaveLength(2);
+
+    const ai = await listVisitors({ q: town, channel: "ai" });
+    expect(ai.total).toBe(2);
+
+    expect((await listVisitors({ q: town, hideQuick: "1" })).total).toBe(3);
+    expect((await listVisitors({ q: town, period: "30d" })).total).toBe(4);
+    expect((await listVisitors({ q: town, place: "abroad", device: "desktop" })).total).toBe(2);
+    expect((await listVisitors({ q: town, filter: "carted" })).total).toBe(1);
+    expect((await listVisitors({ q: town, filter: "returning" })).total).toBe(1);
+
+    const paged = await listVisitors({ q: town, perPage: 25, page: 2 });
+    expect(paged.rows).toHaveLength(0);
+    expect(paged.pageCount).toBe(1);
+
+    const summary = await getVisitorListSummary(ai.params);
+    expect(summary.visitors).toBe(2);
+    expect(summary.carted).toBe(1);
+    expect(summary.india).toBe(2);
+    // Each breakdown leaves its own filter out: every channel shows, out of all five.
+    expect(summary.channels.total).toBe(5);
+    expect(Object.fromEntries(summary.channels.rows.map((r) => [r.key, r.visitors]))).toEqual({
+      ai: 2,
+      direct: 2,
+      search: 1,
+    });
+    expect(summary.devices.total).toBe(2);
+
+    const hidden = await getVisitorListSummary((await listVisitors({ q: town, hideQuick: "1" })).params);
+    expect(hidden.visitors).toBe(3);
+    expect(hidden.quick).toBe(2);
+  });
+});

@@ -30,6 +30,8 @@ const PAGE_NAMES: [RegExp, string][] = [
   [/^\/about$/, "About us"],
   [/^\/contact$/, "Contact"],
   [/^\/track$/, "Track order"],
+  [/^\/magic-eraser-for-walls$/, "Walls landing page"],
+  [/^\/white-shoe-cleaner-sponge$/, "White shoes landing page"],
 ];
 
 /** A friendly name for a stored path, e.g. "/products/magic-eraser-sponge?pack=pack-50" → "Product page (pack-50)". */

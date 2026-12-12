@@ -188,32 +188,65 @@ export function Tabs({
   );
 }
 
+/** Page numbers to show: the first, the last, and two either side of the current one; null is a gap. */
+export function pageWindow(page: number, pageCount: number): (number | null)[] {
+  const keep = new Set([1, pageCount]);
+  for (let p = page - 2; p <= page + 2; p++) if (p >= 1 && p <= pageCount) keep.add(p);
+  const sorted = [...keep].sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  sorted.forEach((p, i) => {
+    const prev = sorted[i - 1];
+    if (prev !== undefined && p - prev === 2) out.push(prev + 1);
+    else if (prev !== undefined && p - prev > 2) out.push(null);
+    out.push(p);
+  });
+  return out;
+}
+
 export function Pagination({
   page,
   pageCount,
   total,
   noun,
   href,
+  pageSize,
+  className,
 }: {
   page: number;
   pageCount: number;
   total: number;
   noun: [string, string];
   href: (page: number) => string;
+  /** With it, the summary reads "Showing 51-100 of 230 visitors". */
+  pageSize?: number;
+  className?: string;
 }) {
+  const current = Math.min(Math.max(1, page), pageCount);
+  const first = (current - 1) * (pageSize ?? 0) + 1;
+  const last = Math.min(total, current * (pageSize ?? 0));
+  const arrow = "grid size-9 place-items-center rounded-full bg-white shadow-card hover:bg-line";
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div className={cn("flex flex-wrap items-center justify-between gap-3 text-sm", className)}>
       <p className="text-muted">
-        {total.toLocaleString("en-IN")} {total === 1 ? noun[0] : noun[1]}
+        {pageSize && total > 0 ? (
+          <>
+            Showing{" "}
+            <span className="font-semibold text-ink">
+              {first.toLocaleString("en-IN")}-{last.toLocaleString("en-IN")}
+            </span>{" "}
+            of <span className="font-semibold text-ink">{total.toLocaleString("en-IN")}</span>{" "}
+            {total === 1 ? noun[0] : noun[1]}
+          </>
+        ) : (
+          <>
+            {total.toLocaleString("en-IN")} {total === 1 ? noun[0] : noun[1]}
+          </>
+        )}
       </p>
       {pageCount > 1 && (
-        <nav aria-label="Pages" className="flex items-center gap-1">
-          {page > 1 ? (
-            <Link
-              href={href(page - 1)}
-              className="grid size-9 place-items-center rounded-full bg-white shadow-card hover:bg-line"
-              aria-label="Previous page"
-            >
+        <nav aria-label="Pages" className="flex flex-wrap items-center gap-1">
+          {current > 1 ? (
+            <Link href={href(current - 1)} className={arrow} aria-label="Previous page">
               <ChevronLeft className="size-4" />
             </Link>
           ) : (
@@ -221,15 +254,28 @@ export function Pagination({
               <ChevronLeft className="size-4" />
             </span>
           )}
-          <span className="px-2 text-muted">
-            Page {Math.min(page, pageCount)} of {pageCount}
-          </span>
-          {page < pageCount ? (
-            <Link
-              href={href(page + 1)}
-              className="grid size-9 place-items-center rounded-full bg-white shadow-card hover:bg-line"
-              aria-label="Next page"
-            >
+          {pageWindow(current, pageCount).map((p, i) =>
+            p === null ? (
+              <span key={`gap-${i}`} className="px-1 text-muted" aria-hidden="true">
+                ...
+              </span>
+            ) : (
+              <Link
+                key={p}
+                href={href(p)}
+                aria-label={`Page ${p}`}
+                aria-current={p === current ? "page" : undefined}
+                className={cn(
+                  "grid h-9 min-w-9 place-items-center rounded-full px-2 font-semibold tabular-nums",
+                  p === current ? "bg-ink text-white" : "bg-white shadow-card hover:bg-line",
+                )}
+              >
+                {p}
+              </Link>
+            ),
+          )}
+          {current < pageCount ? (
+            <Link href={href(current + 1)} className={arrow} aria-label="Next page">
               <ChevronRight className="size-4" />
             </Link>
           ) : (
