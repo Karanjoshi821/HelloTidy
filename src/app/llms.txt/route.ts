@@ -1,5 +1,5 @@
 import { allFaqs } from "@/config/faq";
-import { product } from "@/config/products";
+import { product, useCaseLandings } from "@/config/products";
 import { absoluteUrl, siteConfig } from "@/config/site";
 import { guides } from "@/content/guides";
 import { getStorefront } from "@/lib/catalog/storefront";
@@ -58,6 +58,8 @@ ${product.avoidNote}
 
 ## Key pages
 - [Shop](${absoluteUrl(productPath)}): product details, specs and safety notes
+- [${useCaseLandings.walls.label}](${absoluteUrl(useCaseLandings.walls.href)}): remove everyday marks from spot-tested washable matte walls and shop sponge packs
+- [${useCaseLandings.shoes.label}](${absoluteUrl(useCaseLandings.shoes.href)}): clean scuffs from white rubber soles and midsole edges and shop sponge packs
 - [About](${absoluteUrl("/about")}): about the Hello Tidy team
 - [FAQ](${absoluteUrl("/faq")})
 - [Shipping policy](${absoluteUrl("/policies/shipping")})

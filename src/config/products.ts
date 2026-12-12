@@ -20,6 +20,19 @@ export const commerce = {
   maxLinesPerOrder: 3,
 } as const;
 
+export const useCaseLandings = {
+  walls: {
+    href: "/magic-eraser-for-walls",
+    label: "Magic eraser for walls",
+    image: "/images/uses/walls.webp",
+  },
+  shoes: {
+    href: "/white-shoe-cleaner-sponge",
+    label: "White shoe cleaner sponge",
+    image: "/images/uses/shoes.webp",
+  },
+} as const;
+
 export const product = {
   slug: "magic-eraser-sponge",
   name: "Hello Tidy Magic Cleaning Sponge",
@@ -89,8 +102,9 @@ export const product = {
     {
       title: "Walls",
       text: "Crayon, pencil, pen and scuff marks on washable matte paint.",
-      image: "/images/uses/walls.webp",
+      image: useCaseLandings.walls.image,
       guideHref: "/guides/how-to-remove-stains-from-walls",
+      shopHref: useCaseLandings.walls.href,
     },
     {
       title: "Switchboards",
@@ -113,8 +127,8 @@ export const product = {
     {
       title: "Shoes",
       text: "Scuffs on white sneakers and rubber soles.",
-      image: "/images/uses/shoes.webp",
-      guideHref: "/guides/how-to-use-magic-eraser-sponge",
+      image: useCaseLandings.shoes.image,
+      guideHref: useCaseLandings.shoes.href,
     },
     {
       title: "Furniture",

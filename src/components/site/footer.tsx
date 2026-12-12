@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cacheLife } from "next/cache";
 import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
-import { product } from "@/config/products";
+import { product, useCaseLandings } from "@/config/products";
 import { isPlaceholder, siteConfig } from "@/config/site";
 import { ForestDecor, forestBand } from "@/components/ui/forest-band";
 import { cn } from "@/lib/utils";
@@ -67,7 +67,7 @@ export function Footer() {
   return (
     <footer className={cn(forestBand, "pb-24 md:pb-0")}>
       <ForestDecor />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
         <div>
           <Logo onDark />
           <p className="mt-3 font-bold text-white">{siteConfig.tagline}</p>
@@ -91,6 +91,7 @@ export function Footer() {
           </ul>
         </div>
         <LinkColumn title="Shop" links={shopLinks} />
+        <LinkColumn title="Shop by use" links={Object.values(useCaseLandings)} />
         <LinkColumn title="Help" links={helpLinks} />
         <LinkColumn title="Legal" links={legalLinks} extra={<CookieSettingsButton className={linkClass} />} />
       </div>

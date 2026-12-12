@@ -12,7 +12,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { product } from "@/config/products";
+import { product, useCaseLandings } from "@/config/products";
 import { siteConfig } from "@/config/site";
 import type { Faq } from "@/config/faq";
 import { ForestDecor, forestBand } from "@/components/ui/forest-band";
@@ -79,12 +79,22 @@ export function UseCases() {
           <div className="p-4 sm:p-5">
             <h3 className="font-bold sm:text-lg">{useCase.title}</h3>
             <p className="mt-1 text-sm text-muted sm:text-base">{useCase.text}</p>
-            <Link
-              href={useCase.guideHref}
-              className="mt-2 inline-block text-sm font-semibold text-brand underline underline-offset-2"
-            >
-              Read the guide<span className="sr-only"> for {useCase.title.toLowerCase()}</span>
-            </Link>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-brand underline-offset-2">
+              <Link href={useCase.guideHref} className="underline">
+                {useCase.guideHref === useCaseLandings.shoes.href ? (
+                  "See how it works on shoes"
+                ) : (
+                  <>
+                    Read the guide<span className="sr-only"> for {useCase.title.toLowerCase()}</span>
+                  </>
+                )}
+              </Link>
+              {"shopHref" in useCase && (
+                <Link href={useCase.shopHref} className="underline">
+                  Shop for walls
+                </Link>
+              )}
+            </div>
           </div>
         </li>
       ))}

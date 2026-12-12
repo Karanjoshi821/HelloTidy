@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, HandCoins, RefreshCcw, Truck } from "lucide-react";
 import { orderFaqs, productFaqs } from "@/config/faq";
-import { product, spongeSize } from "@/config/products";
+import { product, spongeSize, useCaseLandings } from "@/config/products";
 import { displayedReviews, genuineReviews } from "@/config/reviews";
 import { displayedVideoReviews } from "@/config/video-reviews";
 import { VideoReviewsSection } from "@/components/video-reviews";
@@ -237,6 +237,14 @@ export default async function ProductPage() {
       <Section className="bg-surface">
         <SectionHeading eyebrow="What it cleans" title="Made for everyday marks" />
         <UseCases />
+        <nav aria-label="Popular uses" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+          <span className="font-bold">Popular uses</span>
+          {Object.values(useCaseLandings).map(({ href, label }) => (
+            <Link key={href} href={href} className="font-semibold text-brand underline underline-offset-2">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </Section>
 
       {displayedReviews.length > 0 && (

@@ -160,6 +160,19 @@ describe("llms.txt", () => {
     expect(body).not.toMatch(/online payments|pay online/i);
   });
 
+  it("lists both use-case landing pages in the sitemap and llms.txt Key pages", async () => {
+    const body = await (await getLlmsTxt()).text();
+    const keyPages = body.split("## Key pages\n")[1]?.split("\n## ")[0];
+    for (const [path, label] of [
+      ["/magic-eraser-for-walls", "Magic eraser for walls"],
+      ["/white-shoe-cleaner-sponge", "White shoe cleaner sponge"],
+    ]) {
+      const url = absoluteUrl(path);
+      expect(sitemap()).toContainEqual(expect.objectContaining({ url, lastModified: siteConfig.contentUpdated }));
+      expect(keyPages).toContain(`- [${label}](${url}): `);
+    }
+  });
+
   it("respects the two payment switches independently, including in the FAQ", async () => {
     vi.mocked(getStorefront).mockResolvedValue({ ...storefront, codEnabled: false });
     const paused = await (await getLlmsTxt()).text();

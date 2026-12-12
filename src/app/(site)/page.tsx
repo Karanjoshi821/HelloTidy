@@ -16,13 +16,7 @@ import {
 import { productFaqs, orderFaqs } from "@/config/faq";
 import { product } from "@/config/products";
 import { siteConfig } from "@/config/site";
-import {
-  BuyButtons,
-  PackOptions,
-  PackSelectionProvider,
-  PriceBlock,
-  StickyBuyBar,
-} from "@/components/product/pack-picker";
+import { PackSection } from "@/components/product/pack-section";
 import { AvoidList, FaqList, HowItWorks, TrustStrip, UseCases } from "@/components/product/sections";
 import { BeforeAfter } from "@/components/before-after";
 import { ReviewsSection } from "@/components/reviews";
@@ -191,44 +185,7 @@ export default async function HomePage() {
         <HowItWorks />
       </Section>
 
-      {/* Packs */}
-      <Section id="packs" className={forestBand}>
-        <ForestDecor />
-        <PackSelectionProvider>
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.2fr]">
-            <div>
-              <p className="mb-2 text-sm font-semibold tracking-wide text-mint uppercase">Choose your pack</p>
-              <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-                Stock up and save more per sponge
-              </h2>
-              <p className="mt-3 text-lg text-white/70">
-                {storefront.codEnabled
-                  ? "Every pack ships free. Pay online, or choose Cash on Delivery."
-                  : "Every pack ships free. Pay securely online with UPI, card or netbanking."}
-              </p>
-              <div className="relative mx-auto mt-8 hidden max-w-sm lg:block">
-                <div className="absolute inset-8 rounded-full bg-brand/40 blur-3xl" aria-hidden="true" />
-                <Image
-                  src={product.cutout.src}
-                  alt="A stack of Hello Tidy magic cleaning sponges"
-                  width={product.cutout.width}
-                  height={product.cutout.height}
-                  sizes="384px"
-                  className="relative w-full"
-                />
-              </div>
-            </div>
-            <div className="rounded-3xl bg-white p-5 text-ink sm:p-8">
-              <PriceBlock />
-              <div className="my-6">
-                <PackOptions />
-              </div>
-              <BuyButtons id="packs-buy" />
-            </div>
-          </div>
-          <StickyBuyBar showAfterId="hero-cta" hideWhileVisibleId="packs-buy" />
-        </PackSelectionProvider>
-      </Section>
+      <PackSection codEnabled={storefront.codEnabled} />
 
       <Section>
         <AvoidList />
