@@ -12,10 +12,14 @@ const siteUrl = (
     : "http://localhost:3000")
 ).replace(/\/$/, "");
 
+const legalName = "Karan";
+const phoneDisplay = "+91 83689 70330";
+const phone = phoneDisplay.replace(/ /g, "");
+
 export const siteConfig = {
   name: "Hello Tidy",
   /** Registered business name exactly as on your GST / PAN / bank account. */
-  legalName: "Karan Joshi",
+  legalName,
   /** Brand line: general, so it fits every future product. */
   tagline: "Say hello to a tidier home.",
   shortDescription: "Magic cleaning sponges that erase tough stains with just water. Free delivery across India.",
@@ -25,11 +29,11 @@ export const siteConfig = {
 
   contact: {
     /** Shown as-is on the site. */
-    phoneDisplay: "+91 96259 02351",
-    /** Digits only with country code, used for tel: links. */
-    phone: "919625902351",
+    phoneDisplay,
+    /** E.164 with a leading plus, used for tel: links. */
+    phone,
     /** Digits only with country code (e.g. 919876543210), used for wa.me links. */
-    whatsapp: "919625902351",
+    whatsapp: phone.replace(/^\+/, ""),
     email: "support@hellotidy.in",
     hours: "Mon–Sat, 10:00 am – 7:00 pm",
     responseTime: "We reply within a few hours on working days.",
@@ -37,20 +41,20 @@ export const siteConfig = {
 
   /** Registered / pickup address. Required on the Contact page by the E-Commerce Rules, 2020. */
   address: {
-    line1: "House No. 113, Block D",
-    line2: "Khora Colony",
-    city: "Ghaziabad",
+    line1: "B-47, Business Park, Sector 62",
+    city: "Noida",
     state: "Uttar Pradesh",
-    pincode: "201001",
+    pincode: "201309",
     country: "India",
+    countryCode: "IN",
   },
 
   /** Required by Consumer Protection (E-Commerce) Rules, 2020. */
   grievanceOfficer: {
-    name: "Karan Joshi",
+    name: legalName,
     designation: "Grievance Officer",
     email: "support@hellotidy.in",
-    phone: "+91 96259 02351",
+    phone: phoneDisplay,
   },
 
   /** Leave empty until registered; it is hidden when empty. */
@@ -73,9 +77,9 @@ export const siteConfig = {
   },
 
   /** Date the policy pages were last reviewed. Update when you change them. */
-  policiesUpdated: "2026-11-11",
+  policiesUpdated: "2026-12-15",
   /** Date the storefront content was last updated. */
-  contentUpdated: "2026-12-12",
+  contentUpdated: "2026-12-15",
   indexNowKey: "1ae1c5015d04e220eceb574915d62996",
 } as const;
 
@@ -97,5 +101,5 @@ export function whatsappLink(message?: string): string | null {
 
 export function formattedAddress(): string {
   const a = siteConfig.address;
-  return [a.line1, a.line2, `${a.city}, ${a.state} ${a.pincode}`, a.country].join(", ");
+  return [a.line1, `${a.city}, ${a.state} ${a.pincode}`, a.country].join(", ");
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
-import { siteConfig } from "@/config/site";
+import { formattedAddress, siteConfig } from "@/config/site";
 import type { Invoice } from "./invoice";
 
 /**
@@ -81,19 +81,16 @@ export function renderInvoicePdf(inv: Invoice): Promise<Buffer> {
   // Seller (left) and invoice details (right)
   const SPLIT = X0 + 292;
   doc.image(LOGO, X0 + 8, top + 8, { height: 28 });
-  const a = siteConfig.address;
   const sellerLines = [
     `Sold by: ${siteConfig.legalName}`,
-    a.line1,
-    a.line2,
-    `${a.city}, ${a.state} - ${a.pincode}`,
+    formattedAddress(),
     `Ph.: ${siteConfig.contact.phoneDisplay}`,
     `E-Mail: ${siteConfig.contact.email}`,
     `Website: ${siteConfig.url.replace(/^https?:\/\//, "")}`,
     inv.gstin ? `GSTIN: ${inv.gstin}` : "Not registered under GST",
   ].filter(Boolean);
   let y = text(siteConfig.name, X0 + 8, top + 42, { size: 10, bold: true });
-  for (const line of sellerLines) y = text(line, X0 + 8, y + 0.5, { size: 7.5 });
+  for (const line of sellerLines) y = text(line, X0 + 8, y + 0.5, { w: SPLIT - X0 - 16, size: 7.5 });
   const sellerBottom = Math.max(y + 8, top + 150);
 
   const cells: Array<[string, string]> = [

@@ -1,6 +1,6 @@
 import "server-only";
 import { product } from "@/config/products";
-import { absoluteUrl, siteConfig, whatsappLink } from "@/config/site";
+import { absoluteUrl, formattedAddress, siteConfig, whatsappLink } from "@/config/site";
 import { emailConfig } from "../env";
 import { buildInvoice, invoiceBlocker, invoiceFileName } from "../invoice/invoice";
 import { renderInvoicePdf } from "../invoice/invoice-pdf";
@@ -179,7 +179,6 @@ export function customerEmailRows(
 }
 
 function emailBrand(order: OrderWithItems): EmailBrand {
-  const a = siteConfig.address;
   return {
     name: siteConfig.name,
     siteUrl: siteConfig.url,
@@ -190,7 +189,7 @@ function emailBrand(order: OrderWithItems): EmailBrand {
     phoneDisplay: siteConfig.contact.phoneDisplay,
     whatsappUrl: whatsappLink(`Hi, this is about my order ${order.orderNumber}.`),
     legalName: siteConfig.legalName,
-    addressLine: [a.line1, a.line2, a.city, `${a.state} ${a.pincode}`].filter(Boolean).join(", "),
+    addressLine: formattedAddress(),
     policies: {
       shipping: absoluteUrl("/policies/shipping"),
       refund: absoluteUrl("/policies/refund"),

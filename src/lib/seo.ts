@@ -14,16 +14,16 @@ export function organizationJsonLd() {
   const sameAs = Object.values(social).filter((url) => !isPlaceholder(url) && /^https?:\/\//i.test(url));
   const postalAddress = Object.fromEntries(
     Object.entries({
-      streetAddress: [address.line1, address.line2].filter((line) => !isPlaceholder(line)).join(", "),
+      streetAddress: address.line1,
       addressLocality: address.city,
       addressRegion: address.state,
       postalCode: address.pincode,
-      addressCountry: address.country,
+      addressCountry: address.countryCode,
     }).filter(([, value]) => !isPlaceholder(value)),
   );
   const support = {
     ...(isPlaceholder(contact.email) ? {} : { email: contact.email }),
-    ...(isPlaceholder(contact.phone) ? {} : { telephone: `+${contact.phone}` }),
+    ...(isPlaceholder(contact.phone) ? {} : { telephone: contact.phone }),
   };
   const org: Record<string, unknown> = {
     "@context": "https://schema.org",

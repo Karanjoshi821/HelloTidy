@@ -58,7 +58,7 @@ export default function ContactPage() {
                 {isPlaceholder(contact.phone) ? (
                   <p className="text-muted">{contact.phoneDisplay}</p>
                 ) : (
-                  <a href={`tel:+${contact.phone}`} className="text-muted hover:text-ink">
+                  <a href={`tel:${contact.phone}`} className="text-muted hover:text-ink">
                     {contact.phoneDisplay}
                   </a>
                 )}

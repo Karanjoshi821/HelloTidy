@@ -1,6 +1,6 @@
 import { allFaqs } from "@/config/faq";
 import { product, useCaseLandings } from "@/config/products";
-import { absoluteUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, formattedAddress, siteConfig, whatsappLink } from "@/config/site";
 import { guides } from "@/content/guides";
 import { getStorefront } from "@/lib/catalog/storefront";
 import { perPiece } from "@/lib/catalog/types";
@@ -24,6 +24,8 @@ export async function GET() {
       : "- Cash on Delivery is paused for now.",
   ].filter(Boolean);
   const { dispatch, delivery, claimWindowDays } = siteConfig.shipping;
+  const { contact, legalName } = siteConfig;
+  const whatsapp = whatsappLink();
 
   const body = `# ${siteConfig.name}
 
@@ -55,6 +57,12 @@ ${product.avoidNote}
 - Orders can be cancelled before dispatch.
 - Report damaged, defective, missing or wrong items within ${claimWindowDays} days of delivery. Send the order number and photos of the items and packaging.
 - After review, choose a free replacement or a full refund. Change-of-mind returns on opened packs are excluded.
+
+## Business and contact
+- Registered business name is ${legalName}.
+- Registered address is ${formattedAddress()}.
+- Phone ${contact.phoneDisplay}.${whatsapp ? ` [Chat on WhatsApp](${whatsapp}).` : ""}
+- Email ${contact.email}.
 
 ## Key pages
 - [Shop](${absoluteUrl(productPath)}): product details, specs and safety notes

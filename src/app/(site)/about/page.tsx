@@ -67,7 +67,7 @@ export default function AboutPage() {
           {siteConfig.name} is a small, independent brand run by {siteConfig.legalName} from {siteConfig.address.city},{" "}
           {siteConfig.address.state}. You can reach us at{" "}
           <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a> or{" "}
-          <a href={`tel:+${siteConfig.contact.phone}`}>{siteConfig.contact.phoneDisplay}</a>, and our registered address
+          <a href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phoneDisplay}</a>, and our registered address
           is on the <Link href="/contact">Contact page</Link>.
         </p>
       </div>

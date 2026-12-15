@@ -82,7 +82,7 @@ export function Footer() {
             )}
             {!isPlaceholder(contact.phone) && (
               <li>
-                <a href={`tel:+${contact.phone}`} className="hover:text-white">
+                <a href={`tel:${contact.phone}`} className="hover:text-white">
                   {contact.phoneDisplay}
                 </a>
               </li>
