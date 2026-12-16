@@ -15,7 +15,7 @@ import { EVENT_LABELS, formatDuration, pageName, sourceLabel } from "@/lib/visit
 import { getLiveVisitors, getTrafficOverview } from "@/lib/visitors/reports";
 import { pruneVisitorData } from "@/lib/visitors/service";
 
-export const metadata: Metadata = { title: "Visitors" };
+export const metadata: Metadata = { title: "Visitor dashboard" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
@@ -51,7 +51,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Visitors"
+        title="Visitor dashboard"
         description={`${period} (${range.days} day${range.days === 1 ? "" : "s"}), compared with the ${range.days} days before. From our own tracker; bots and staff aren't counted.`}
         actions={
           <Link href="/admin/visitors/all" className={buttonClasses("outline", "sm")}>

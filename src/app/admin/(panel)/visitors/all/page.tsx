@@ -113,7 +113,7 @@ export default async function VisitorListPage({ searchParams }: PageProps<"/admi
   return (
     <div className="space-y-5">
       <PageHeader
-        back={{ href: "/admin/visitors", label: "Visitors" }}
+        back={{ href: "/admin/visitors", label: "Visitor dashboard" }}
         title="Visitor list"
         description="Most recent first. Someone who declined cookies appears once per visit, without a cookie or IP. Kept for 12 months."
       />

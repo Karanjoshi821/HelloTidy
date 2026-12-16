@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   ChartColumn,
+  ChevronDown,
+  ChevronRight,
+  LayoutDashboard,
   ExternalLink,
   House,
   LogOut,
@@ -42,6 +45,10 @@ type Item = {
   exact?: boolean;
   /** Other pages that belong to this item. */
   also?: RegExp;
+  /** A section heading: opens its first page, and its sub-items show only while you're inside the section. */
+  section?: boolean;
+  /** For a sub-item: the section it belongs to (that section's href). */
+  parent?: string;
 };
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {
@@ -83,13 +90,23 @@ export function AdminNav({
         { href: "/admin/customers", label: "Customers", icon: Users },
         { href: "/admin/discounts", label: "Discounts", icon: TicketPercent, ownerOnly: true },
         { href: "/admin/analytics", label: "Analytics", icon: ChartColumn, ownerOnly: true },
-        { href: "/admin/visitors", label: "Visitors", icon: Activity, ownerOnly: true, exact: true },
+        { href: "/admin/visitors", label: "Visitors", icon: Activity, ownerOnly: true, section: true },
+        {
+          href: "/admin/visitors",
+          label: "Visitor dashboard",
+          icon: LayoutDashboard,
+          ownerOnly: true,
+          child: true,
+          exact: true,
+          parent: "/admin/visitors",
+        },
         {
           href: "/admin/visitors/all",
           label: "Visitor list",
           icon: Users,
           ownerOnly: true,
           child: true,
+          parent: "/admin/visitors",
           also: /^\/admin\/visitors\/[0-9a-f-]{36}$/,
         },
         { href: "/admin/messages", label: "Messages", icon: MessageSquare, count: counts.newMessages, alert: true },
@@ -114,22 +131,32 @@ export function AdminNav({
     <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-4">
       <ul className="space-y-0.5">
         {items.map((item) => {
-          const active = isActive(pathname, item.href, item.exact) || Boolean(item.also?.test(pathname));
+          if (item.parent && !isActive(pathname, item.parent)) return null;
+          const inSection = Boolean(item.section && isActive(pathname, item.href));
+          const active =
+            !item.section && (isActive(pathname, item.href, item.exact) || Boolean(item.also?.test(pathname)));
           const Icon = item.icon;
+          const Chevron = inSection ? ChevronDown : ChevronRight;
           return (
-            <li key={item.href}>
+            <li key={`${item.href}:${item.label}`}>
               <Link
                 href={item.href}
                 onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
+                aria-expanded={item.section ? inSection : undefined}
                 className={cn(
                   "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
                   item.child && "ml-4 h-9 text-[13px]",
-                  active ? "bg-ink text-white" : "text-ink-soft hover:bg-surface hover:text-ink",
+                  active
+                    ? "bg-ink text-white"
+                    : inSection
+                      ? "text-ink hover:bg-surface"
+                      : "text-ink-soft hover:bg-surface hover:text-ink",
                 )}
               >
                 <Icon className={cn("shrink-0", item.child ? "size-4" : "size-[18px]")} aria-hidden="true" />
                 <span className="flex-1 truncate">{item.label}</span>
+                {item.section && <Chevron className="size-4 shrink-0 text-muted" aria-hidden="true" />}
                 {item.count ? (
                   <span
                     className={cn(
