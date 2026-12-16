@@ -3,9 +3,11 @@ import { sendCustomerEmailAction } from "@/app/admin/order-actions";
 import { buttonClasses } from "@/components/ui/button";
 import type { Order } from "@/lib/db/schema";
 import { emailConfig } from "@/lib/env";
-import { customerEmailRows, type CustomerEmailRow } from "@/lib/notify/email";
+import { customerEmailRows, previewCustomerEmail, type CustomerEmailRow } from "@/lib/notify/email";
+import type { OrderWithItems } from "@/lib/notify/types";
 import { cn, formatDateTime } from "@/lib/utils";
 import { ActionForm } from "./action-form";
+import { EmailPreview } from "./email-preview";
 import { Card, Notice } from "./ui";
 
 const STATE_ICON: Record<CustomerEmailRow["state"], { icon: typeof Mail; className: string }> = {
@@ -27,7 +29,8 @@ export function CustomerEmailsCard({
   events,
   className,
 }: {
-  order: Pick<Order, "id" | "email" | "status" | "refundedAmount">;
+  /** With its items, so each email can be previewed. */
+  order: OrderWithItems & Pick<Order, "id" | "email" | "status" | "refundedAmount">;
   events: { type: string; message: string; createdAt: Date }[];
   className?: string;
 }) {
@@ -54,12 +57,20 @@ export function CustomerEmailsCard({
                   <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", tone)}>
                     <Icon className="size-4" aria-hidden />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className={cn("text-sm font-semibold", row.state === "upcoming" && "text-muted")}>{row.label}</p>
-                    <p className={cn("text-xs", row.state === "failed" ? "text-danger" : "text-muted")}>
+                  <EmailPreview
+                    src={`/admin/orders/${order.id}/emails/${row.kind}`}
+                    label={row.label}
+                    subject={previewCustomerEmail(order, row.kind).subject}
+                    to={order.email!}
+                  >
+                    <span className={cn("block text-sm font-semibold", row.state === "upcoming" && "text-muted")}>
+                      {row.label}
+                      <span className="ml-1.5 text-xs font-semibold text-brand">Preview</span>
+                    </span>
+                    <span className={cn("block text-xs", row.state === "failed" ? "text-danger" : "text-muted")}>
                       {statusLine(row)}
-                    </p>
-                  </div>
+                    </span>
+                  </EmailPreview>
                   {row.canSend && (
                     <ActionForm
                       action={sendCustomerEmailAction}

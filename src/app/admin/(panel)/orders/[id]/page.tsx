@@ -484,7 +484,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             )}
           </Card>
 
-          <CustomerEmailsCard order={order} events={events} className="order-3" />
+          <CustomerEmailsCard order={{ ...order, items }} events={events} className="order-3" />
 
           <Card
             className="order-4"

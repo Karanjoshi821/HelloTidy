@@ -261,6 +261,14 @@ function build(order: OrderWithItems, kind: CustomerEmail, refundAmount?: number
   }
 }
 
+/**
+ * The email as the customer sees it, rebuilt from the order as it is now (for
+ * the admin preview). Nothing is sent.
+ */
+export function previewCustomerEmail(order: OrderWithItems, kind: CustomerEmail): BuiltEmail {
+  return build(order, kind);
+}
+
 /** The invoice PDF for the confirmation email, or nothing if it can't be made. */
 async function invoiceAttachment(order: OrderWithItems): Promise<Attachment[]> {
   if (invoiceBlocker(order)) return [];
