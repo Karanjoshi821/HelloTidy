@@ -84,6 +84,17 @@ export async function getPackAdmin(id: string) {
   return { ...row, movements, orderCount: Number(orderCount), unitsAllTime };
 }
 
+/** Latest stock changes across every pack, for Products → Stock. */
+export async function listRecentStockMovements(limit = 30) {
+  const db = await getDb();
+  return db
+    .select({ movement: inventoryMovements, packName: packs.name })
+    .from(inventoryMovements)
+    .innerJoin(packs, eq(packs.id, inventoryMovements.packId))
+    .orderBy(desc(inventoryMovements.createdAt))
+    .limit(limit);
+}
+
 function describeChanges(before: PackRow, after: PackInput): string[] {
   const out: string[] = [];
   const money = (k: "price" | "mrp", label: string) => {

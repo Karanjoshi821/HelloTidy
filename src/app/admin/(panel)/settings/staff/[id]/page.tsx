@@ -25,7 +25,7 @@ export default async function StaffMemberPage({ params }: PageProps<"/admin/sett
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
-        back={{ href: "/admin/settings/staff", label: "Staff" }}
+        back={{ href: "/admin/settings/staff", label: "Team" }}
         title={person.name}
         description={person.email}
       />

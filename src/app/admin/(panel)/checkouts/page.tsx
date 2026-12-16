@@ -20,7 +20,7 @@ const LEAD_STATUS_LABELS = {
   closed: "Closed",
 } as const;
 
-export const metadata: Metadata = { title: "Abandoned checkouts" };
+export const metadata: Metadata = { title: "Abandoned carts" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
@@ -37,7 +37,7 @@ export default async function AbandonedCheckoutsPage({ searchParams }: PageProps
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Abandoned checkouts"
+        title="Abandoned carts"
         description="Customers who chose online payment but didn't finish. A friendly WhatsApp reminder with their order link recovers many of these: they can pay, or switch to Cash on Delivery, from the link."
       />
       <Card bodyClassName="p-0 sm:p-0">

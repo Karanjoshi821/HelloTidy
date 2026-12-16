@@ -15,7 +15,7 @@ import { EVENT_LABELS, formatDuration, pageName, sourceLabel } from "@/lib/visit
 import { getLiveVisitors, getTrafficOverview } from "@/lib/visitors/reports";
 import { pruneVisitorData } from "@/lib/visitors/service";
 
-export const metadata: Metadata = { title: "Visitor dashboard" };
+export const metadata: Metadata = { title: "Traffic" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
@@ -51,7 +51,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Visitor dashboard"
+        title="Traffic"
         description={`${period} (${range.days} day${range.days === 1 ? "" : "s"}), compared with the ${range.days} days before. From our own tracker; bots and staff aren't counted.`}
         actions={
           <Link href="/admin/visitors/all" className={buttonClasses("outline", "sm")}>
@@ -88,12 +88,12 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
               name="from"
               defaultValue={range.fromYmd}
               max={today}
-              className={cn(adminInput, "w-40")}
+              className={cn(adminInput, "sm:w-40")}
             />
           </label>
           <label className="grid gap-1 text-xs font-semibold">
             To
-            <input type="date" name="to" defaultValue={range.toYmd} max={today} className={cn(adminInput, "w-40")} />
+            <input type="date" name="to" defaultValue={range.toYmd} max={today} className={cn(adminInput, "sm:w-40")} />
           </label>
           <button type="submit" className={buttonClasses("secondary", "sm", "h-11 sm:h-10")}>
             Apply

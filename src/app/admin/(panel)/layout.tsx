@@ -4,6 +4,8 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { Toaster } from "@/components/admin/toaster";
 import { getNavCounts } from "@/lib/admin-nav-counts";
 import { getAdmin } from "@/lib/auth/dal";
+import { razorpayConfig } from "@/lib/env";
+import { getStoreSettings } from "@/lib/settings";
 
 /**
  * Admin chrome: sidebar (desktop) or top bar + drawer (phone). Each page checks access itself.
@@ -23,9 +25,10 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
 async function AdminShell({ children }: { children: ReactNode }) {
   const user = await getAdmin();
   if (!user) redirect("/admin/login");
-  const counts = user.mustChangePassword
-    ? { unfulfilled: 0, abandoned: 0, lowStock: 0, newMessages: 0 }
-    : await getNavCounts();
+  const [counts, settings] = user.mustChangePassword
+    ? [{ unfulfilled: 0, abandoned: 0, lowStock: 0, newMessages: 0 }, null]
+    : await Promise.all([getNavCounts(), getStoreSettings()]);
+  const status = { onlinePayments: Boolean(razorpayConfig()), codEnabled: Boolean(settings?.codEnabled) };
 
   return (
     <div className="flex min-h-full flex-1 flex-col lg:pl-60">
@@ -40,9 +43,10 @@ async function AdminShell({ children }: { children: ReactNode }) {
         name={user.name}
         email={user.email}
         counts={counts}
+        status={status}
         setupOnly={user.mustChangePassword}
       />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:py-8">
         <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
       </main>
     </div>

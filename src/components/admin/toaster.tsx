@@ -95,7 +95,10 @@ function Toast({ item }: { item: ToastItem }) {
 export function Toaster() {
   const list = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   return (
-    <section aria-label="Notifications" className="pointer-events-none fixed inset-x-3 bottom-3 z-[70] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[380px]">
+    <section
+      aria-label="Notifications"
+      className="pointer-events-none fixed inset-x-3 bottom-20 z-[70] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[380px] lg:bottom-3"
+    >
       <ol className="flex flex-col gap-2">
         {list.map((item) => (
           <Toast key={item.id} item={item} />

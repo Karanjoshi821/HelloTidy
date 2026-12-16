@@ -12,7 +12,7 @@ import { discountPercent } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Products" };
+export const metadata: Metadata = { title: "Packs & prices" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
@@ -35,7 +35,7 @@ export default async function ProductsPage() {
     <div className="space-y-4">
       <FlashToast param="deleted" message="Pack deleted." />
       <PageHeader
-        title="Products"
+        title="Packs & prices"
         description={`${product.name}: the packs (variants) customers can buy. Changes show on the store immediately.`}
         actions={
           <>

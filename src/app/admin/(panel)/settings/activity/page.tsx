@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { History } from "lucide-react";
-import { SettingsTabs } from "@/components/admin/settings-tabs";
 import { Card, EmptyState, listHref, PageHeader, Pagination, param, Tabs } from "@/components/admin/ui";
 import { AUDIT_ENTITY_LABELS, listAudit } from "@/lib/audit";
 import { requireOwner } from "@/lib/auth/dal";
@@ -20,12 +19,10 @@ export default async function ActivityPage({ searchParams }: PageProps<"/admin/s
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" />
-      <SettingsTabs active="activity" />
-      <p className="text-sm text-muted">
-        Who changed what: products and prices, discounts, settings, staff, customers and sign-ins. Order changes are on
-        each order&apos;s timeline.
-      </p>
+      <PageHeader
+        title="Activity log"
+        description="Who changed what: products and prices, discounts, settings, staff, customers and sign-ins. Order changes are on each order's timeline."
+      />
       <Tabs
         label="Activity type"
         items={[

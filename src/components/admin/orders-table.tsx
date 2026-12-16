@@ -148,7 +148,7 @@ export function OrdersTable({ rows }: { rows: OrderRow[] }) {
               name="tag"
               placeholder="Tag"
               maxLength={30}
-              className={cn(adminInput, "w-36")}
+              className={cn(adminInput, "sm:w-36")}
               aria-label="Tag"
               required
             />

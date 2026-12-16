@@ -345,9 +345,7 @@ export function CreateOrderForm({
         </section>
 
         {state && !state.ok && (
-          <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-            {state.message}
-          </p>
+          <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{state.message}</p>
         )}
         <button type="submit" disabled={pending || !totals} className={buttonClasses("primary", "lg", "w-full")}>
           {pending ? (

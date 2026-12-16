@@ -10,7 +10,7 @@ import { addDays, istYmd, parseIstRange, startOfIndianDay } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Analytics" };
+export const metadata: Metadata = { title: "Sales" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
@@ -41,7 +41,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Analytics"
+        title="Sales"
         description={`${range.fromYmd === range.toYmd ? shortLabel(range.fromYmd) : `${shortLabel(range.fromYmd)} – ${shortLabel(range.toYmd)}`} (${range.days} day${range.days === 1 ? "" : "s"}), compared with the ${range.days} days before. India time.`}
       />
 
@@ -73,12 +73,12 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
               name="from"
               defaultValue={range.fromYmd}
               max={today}
-              className={cn(adminInput, "w-40")}
+              className={cn(adminInput, "sm:w-40")}
             />
           </label>
           <label className="grid gap-1 text-xs font-semibold">
             To
-            <input type="date" name="to" defaultValue={range.toYmd} max={today} className={cn(adminInput, "w-40")} />
+            <input type="date" name="to" defaultValue={range.toYmd} max={today} className={cn(adminInput, "sm:w-40")} />
           </label>
           <button type="submit" className={buttonClasses("secondary", "sm", "h-11 sm:h-10")}>
             Apply
@@ -182,7 +182,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
             Website orders: {report.funnel.checkouts} · online payment still pending: {report.funnel.abandoned} · unpaid
             and cancelled: {report.funnel.unpaidCancelled}.{" "}
             <Link href="/admin/checkouts" className="text-brand underline">
-              Abandoned checkouts
+              Abandoned carts
             </Link>
           </p>
         </Card>

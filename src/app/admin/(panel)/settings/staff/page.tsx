@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createStaffAction } from "@/app/admin/settings-actions";
 import { ActionForm } from "@/components/admin/action-form";
-import { SettingsTabs } from "@/components/admin/settings-tabs";
 import { adminInput, adminSelect, Card, PageHeader } from "@/components/admin/ui";
 import { buttonClasses } from "@/components/ui/button";
 import { Badge } from "@/components/ui/layout";
@@ -10,7 +9,7 @@ import { requireOwner } from "@/lib/auth/dal";
 import { listStaff } from "@/lib/auth/staff";
 import { formatDateTime } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Staff" };
+export const metadata: Metadata = { title: "Team" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
@@ -21,8 +20,7 @@ export default async function StaffPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" />
-      <SettingsTabs active="staff" />
+      <PageHeader title="Team" description="People who can sign in to this admin, and what staff can't do." />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card title="People with access" bodyClassName="p-0 sm:p-0">

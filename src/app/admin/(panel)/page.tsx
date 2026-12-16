@@ -64,7 +64,7 @@ export default async function HomePage({ searchParams }: PageProps<"/admin">) {
     },
     {
       href: "/admin/checkouts",
-      label: "Abandoned checkouts",
+      label: "Abandoned carts",
       hint: "Last 7 days · send a reminder",
       n: stats.queue.abandoned,
       icon: ShoppingCart,
