@@ -56,7 +56,11 @@ type Item = {
   also?: RegExp;
 };
 
-/** A heading in the menu that opens its first page; its sub-items show only while you're inside it. */
+/**
+ * A heading in the menu with sub-items. It starts open while you're on one of
+ * its pages. Clicking it closes it when open, opens it when closed, and goes
+ * to its first page only when you aren't inside it yet.
+ */
 type Section = Omit<Item, "exact" | "also"> & { children: Item[]; within: string[] };
 
 type Entry = Item | Section;
@@ -226,6 +230,15 @@ export function AdminNav({
   const panelRef = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
 
+  // Sections opened or closed by hand. Cleared on every page change, so the
+  // section you land in opens by itself.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const [togglePath, setTogglePath] = useState(pathname);
+  if (togglePath !== pathname) {
+    setTogglePath(pathname);
+    setToggled({});
+  }
+
   const groups = setupOnly ? [] : menu(counts, role);
 
   // Escape closes the drawer; page scroll is locked while it's open. Links close it on click.
@@ -242,31 +255,66 @@ export function AdminNav({
     };
   }, [open]);
 
-  const row = (item: Item, opts: { child?: boolean; active: boolean; inSection?: boolean; section?: boolean }) => {
+  const rowClass = (opts: { child?: boolean; active: boolean; expanded?: boolean }) =>
+    cn(
+      "flex h-10 items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition-colors",
+      opts.child ? "ml-4 h-9 text-[13px]" : "w-full",
+      opts.active
+        ? "bg-ink text-white"
+        : opts.expanded
+          ? "text-ink hover:bg-surface"
+          : "text-ink-soft hover:bg-surface hover:text-ink",
+    );
+
+  const rowBody = (item: Item, opts: { child?: boolean; active: boolean; expanded?: boolean; section?: boolean }) => {
     const Icon = item.icon;
-    const Chevron = opts.inSection ? ChevronDown : ChevronRight;
+    const Chevron = opts.expanded ? ChevronDown : ChevronRight;
     return (
-      <Link
-        href={item.href}
-        onClick={close}
-        aria-current={opts.active ? "page" : undefined}
-        aria-expanded={opts.section ? Boolean(opts.inSection) : undefined}
-        className={cn(
-          "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
-          opts.child && "ml-4 h-9 text-[13px]",
-          opts.active
-            ? "bg-ink text-white"
-            : opts.inSection
-              ? "text-ink hover:bg-surface"
-              : "text-ink-soft hover:bg-surface hover:text-ink",
-        )}
-      >
+      <>
         <Icon className={cn("shrink-0", opts.child ? "size-4" : "size-[18px]")} aria-hidden="true" />
         <span className="flex-1 truncate">{item.label}</span>
         {/* An open section shows counts on its sub-items instead. */}
-        {!opts.inSection && <CountBadge count={item.count} alert={item.alert} active={opts.active} />}
-        {opts.section && <Chevron className="size-4 shrink-0 text-muted" aria-hidden="true" />}
-      </Link>
+        {!opts.expanded && <CountBadge count={item.count} alert={item.alert} active={opts.active} />}
+        {opts.section && (
+          <Chevron className={cn("size-4 shrink-0", opts.active ? "text-white/70" : "text-muted")} aria-hidden="true" />
+        )}
+      </>
+    );
+  };
+
+  const row = (item: Item, opts: { child?: boolean; active: boolean }) => (
+    <Link href={item.href} onClick={close} aria-current={opts.active ? "page" : undefined} className={rowClass(opts)}>
+      {rowBody(item, opts)}
+    </Link>
+  );
+
+  const sectionRow = (entry: Section, inSection: boolean, expanded: boolean) => {
+    // Closed and somewhere else: open it and go to its first page.
+    if (!expanded && !inSection) {
+      return (
+        <Link
+          href={entry.href}
+          onClick={() => {
+            setToggled((t) => ({ ...t, [entry.href]: true }));
+            close();
+          }}
+          aria-expanded={false}
+          className={rowClass({ active: false })}
+        >
+          {rowBody(entry, { active: false, section: true })}
+        </Link>
+      );
+    }
+    // Open, or closed while you're on one of its pages: only open or close the list.
+    return (
+      <button
+        type="button"
+        onClick={() => setToggled((t) => ({ ...t, [entry.href]: !expanded }))}
+        aria-expanded={expanded}
+        className={rowClass({ active: inSection && !expanded, expanded })}
+      >
+        {rowBody(entry, { active: inSection && !expanded, expanded, section: true })}
+      </button>
     );
   };
 
@@ -283,10 +331,11 @@ export function AdminNav({
                 return <li key={entry.href}>{row(entry, { active: itemActive(pathname, entry) })}</li>;
               }
               const inSection = entry.within.some((w) => isActive(pathname, w));
+              const expanded = toggled[entry.href] ?? inSection;
               return (
                 <li key={entry.href}>
-                  {row(entry, { active: false, inSection, section: true })}
-                  {inSection && (
+                  {sectionRow(entry, inSection, expanded)}
+                  {expanded && (
                     <ul className="mt-0.5 space-y-0.5">
                       {entry.children
                         .filter((c) => !c.ownerOnly || role === "owner")
