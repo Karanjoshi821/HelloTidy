@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/utils";
 import { describeEvent, formatDuration, pageName, sourceLabel } from "@/lib/visitors/format";
 import { placeLabel } from "@/lib/visitors/location";
 import { getVisitorDetail } from "@/lib/visitors/reports";
+import { StickyColumn } from "@/components/admin/sticky-column";
 
 export const metadata: Metadata = { title: "Visitor" };
 
@@ -50,7 +51,7 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           {sessions.length === 0 && (
             <Card>
               <p className="text-sm text-muted">No visits kept (older visits are deleted after 12 months).</p>
@@ -100,9 +101,9 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
               </Card>
             );
           })}
-        </div>
+        </StickyColumn>
 
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           <Card title="Visitor">
             <DefinitionList
               items={[
@@ -161,7 +162,7 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
               </ul>
             </Card>
           )}
-        </div>
+        </StickyColumn>
       </div>
     </div>
   );

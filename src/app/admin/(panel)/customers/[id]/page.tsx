@@ -13,6 +13,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { getCustomerDetail } from "@/lib/customers/admin";
 import { formatPaise } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/utils";
+import { StickyColumn } from "@/components/admin/sticky-column";
 
 export const metadata: Metadata = { title: "Customer" };
 
@@ -104,7 +105,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
           )}
         </Card>
 
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           <Card title="Contact">
             <p className="text-sm">
               +91 {customer.phone}
@@ -189,7 +190,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
               </button>
             </ActionForm>
           </Card>
-        </div>
+        </StickyColumn>
       </div>
     </div>
   );

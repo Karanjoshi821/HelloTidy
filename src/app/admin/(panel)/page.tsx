@@ -21,6 +21,7 @@ import { getLaunchChecklist, type ChecklistItem } from "@/lib/launch-checklist";
 import { formatPaise } from "@/lib/money";
 import { getHomeStats } from "@/lib/orders/admin";
 import { cn, formatDateTime } from "@/lib/utils";
+import { StickyColumn } from "@/components/admin/sticky-column";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -123,7 +124,7 @@ export default async function HomePage({ searchParams }: PageProps<"/admin">) {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           <Card title="To do" description={openTodos.length ? undefined : "You're all caught up."}>
             {openTodos.length === 0 ? (
               <p className="text-sm text-muted">New orders, returns and messages will show up here.</p>
@@ -213,9 +214,9 @@ export default async function HomePage({ searchParams }: PageProps<"/admin">) {
               </ul>
             )}
           </Card>
-        </div>
+        </StickyColumn>
 
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           {isOwner && pending.length > 0 && (
             <div className="hidden lg:block">
               <SetupGuide checklist={checklist} />
@@ -251,7 +252,7 @@ export default async function HomePage({ searchParams }: PageProps<"/admin">) {
               </ul>
             )}
           </Card>
-        </div>
+        </StickyColumn>
       </div>
     </div>
   );

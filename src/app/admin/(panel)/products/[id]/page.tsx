@@ -12,6 +12,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { getPackAdmin, STOCK_REASONS } from "@/lib/catalog/admin";
 import { formatPaise } from "@/lib/money";
 import { cn, formatDateTime } from "@/lib/utils";
+import { StickyColumn } from "@/components/admin/sticky-column";
 
 export const metadata: Metadata = { title: "Pack" };
 
@@ -64,7 +65,7 @@ export default async function PackPage({ params }: PageProps<"/admin/products/[i
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           {isOwner ? (
             <PackForm action={updatePackAction} pack={pack} submitLabel="Save pack" />
           ) : (
@@ -80,9 +81,9 @@ export default async function PackPage({ params }: PageProps<"/admin/products/[i
               />
             </Card>
           )}
-        </div>
+        </StickyColumn>
 
-        <div className="space-y-6">
+        <StickyColumn className="space-y-6">
           <Card title="Stock">
             <p
               className={cn(
@@ -181,7 +182,7 @@ export default async function PackPage({ params }: PageProps<"/admin/products/[i
               </ActionForm>
             </Card>
           )}
-        </div>
+        </StickyColumn>
       </div>
     </div>
   );

@@ -34,6 +34,7 @@ import { formatPaise } from "@/lib/money";
 import { CANCEL_REASONS, getOrderDetail, STATUS_LABELS, STATUS_TRANSITIONS } from "@/lib/orders/admin";
 import { cn, formatDateTime } from "@/lib/utils";
 import { codVerificationText, generalText, paymentReminderText, shippedText, waLink } from "@/lib/whatsapp-templates";
+import { StickyColumn } from "@/components/admin/sticky-column";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -134,7 +135,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
 
       {/* Phones: one column ordered by what staff act on first. Desktop: two columns. */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_360px] lg:items-start">
-        <div className="contents lg:block lg:space-y-6">
+        <StickyColumn className="contents lg:block lg:space-y-6">
           <Card title={`Items (${items.reduce((s, i) => s + i.qty, 0)})`} className="order-1">
             <ul className="divide-y divide-line text-sm">
               {items.map((item) => (
@@ -306,9 +307,9 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               ))}
             </ol>
           </Card>
-        </div>
+        </StickyColumn>
 
-        <div className="contents lg:block lg:space-y-6">
+        <StickyColumn className="contents lg:block lg:space-y-6">
           {order.status === "pending_payment" && settings && (
             <Card title="Payment not completed" className="order-2">
               <p className="mb-3 text-sm text-muted">
@@ -729,7 +730,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               {isOwner && order.clientIp && <Detail label="IP" value={order.clientIp} mono />}
             </dl>
           </Card>
-        </div>
+        </StickyColumn>
       </div>
     </div>
   );

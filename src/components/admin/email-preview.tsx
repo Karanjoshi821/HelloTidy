@@ -33,6 +33,21 @@ export function EmailPreview({
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  // The page behind stays still while the pop-up is open. The scrollbar's
+  // width is kept as padding so the page doesn't jump sideways.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const { overflow, paddingRight } = root.style;
+    const scrollbar = window.innerWidth - root.clientWidth;
+    root.style.overflow = "hidden";
+    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`;
+    return () => {
+      root.style.overflow = overflow;
+      root.style.paddingRight = paddingRight;
+    };
+  }, [open]);
+
   async function show() {
     setOpen(true);
     if (html) return;
