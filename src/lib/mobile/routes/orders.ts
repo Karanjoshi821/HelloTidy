@@ -49,7 +49,14 @@ import { runAction } from "../actions";
 import { invalid, notFound } from "../http";
 import type { Route } from "../router";
 
-const page = (q: URLSearchParams) => z.coerce.number().int().min(1).max(10_000).catch(1).parse(q.get("page") ?? 1);
+const page = (q: URLSearchParams) =>
+  z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(10_000)
+    .catch(1)
+    .parse(q.get("page") ?? 1);
 const str = (q: URLSearchParams, key: string) => q.get(key)?.slice(0, 120) || undefined;
 
 /** Rupees as typed in the app ("549" or "549.50") → paise. */
@@ -126,13 +133,25 @@ export const orderRoutes: Route[] = [
       const { order } = detail;
       const whatsapp: { key: string; label: string; url: string }[] = [];
       if (order.status === "pending_payment") {
-        whatsapp.push({ key: "payment_reminder", label: "Payment reminder", url: waLink(order.phone, paymentReminderText(order, absoluteUrl(`/order/${order.publicToken}`))) });
+        whatsapp.push({
+          key: "payment_reminder",
+          label: "Payment reminder",
+          url: waLink(order.phone, paymentReminderText(order, absoluteUrl(`/order/${order.publicToken}`))),
+        });
       }
       if (order.paymentMethod === "cod" && (order.status === "confirmed" || order.status === "processing")) {
-        whatsapp.push({ key: "cod_verification", label: "Confirm COD order", url: waLink(order.phone, codVerificationText(order)) });
+        whatsapp.push({
+          key: "cod_verification",
+          label: "Confirm COD order",
+          url: waLink(order.phone, codVerificationText(order)),
+        });
       }
       if (order.status === "shipped") {
-        whatsapp.push({ key: "shipped", label: "Shipped update", url: waLink(order.phone, shippedText(order, absoluteUrl("/track"))) });
+        whatsapp.push({
+          key: "shipped",
+          label: "Shipped update",
+          url: waLink(order.phone, shippedText(order, absoluteUrl("/track"), detail.items)),
+        });
       }
       whatsapp.push({ key: "general", label: "Message customer", url: waLink(order.phone, generalText(order)) });
       const visit = auth.user.role === "owner" ? await getOrderVisit(order).catch(() => null) : null;
@@ -155,9 +174,20 @@ export const orderRoutes: Route[] = [
     path: "orders/:id/status",
     access: "user",
     handler: ({ params, body }) =>
-      runAction(updateStatusAction, { orderId: params.id, status: body.status, from: body.from, reason: body.reason, restock: body.restock }),
+      runAction(updateStatusAction, {
+        orderId: params.id,
+        status: body.status,
+        from: body.from,
+        reason: body.reason,
+        restock: body.restock,
+      }),
   },
-  { method: "POST", path: "orders/:id/cod", access: "user", handler: ({ params }) => runAction(convertToCodAction, { orderId: params.id }) },
+  {
+    method: "POST",
+    path: "orders/:id/cod",
+    access: "user",
+    handler: ({ params }) => runAction(convertToCodAction, { orderId: params.id }),
+  },
   {
     // Sends (or re-sends) one customer email: confirmation, shipped, delivered, cancelled, refund, delivery_failed.
     method: "POST",
@@ -176,7 +206,12 @@ export const orderRoutes: Route[] = [
       const blocked = invoiceBlocker(order);
       if (blocked) throw invalid(blocked);
       const { path, expiresAt } = signedInvoicePath(order.id);
-      return { url: absoluteUrl(path), downloadUrl: absoluteUrl(`${path}&download=1`), expiresAt, fileName: invoiceFileName(order.orderNumber) };
+      return {
+        url: absoluteUrl(path),
+        downloadUrl: absoluteUrl(`${path}&download=1`),
+        expiresAt,
+        fileName: invoiceFileName(order.orderNumber),
+      };
     },
   },
   {
@@ -193,15 +228,33 @@ export const orderRoutes: Route[] = [
         from: body.from,
       }),
   },
-  { method: "POST", path: "orders/:id/notes", access: "user", handler: ({ params, body }) => runAction(updateNotesAction, { orderId: params.id, notes: body.notes ?? "" }) },
-  { method: "POST", path: "orders/:id/verify-cod", access: "user", handler: ({ params, body }) => runAction(verifyCodAction, { orderId: params.id, note: body.note ?? "" }) },
-  { method: "POST", path: "orders/:id/comment", access: "user", handler: ({ params, body }) => runAction(addCommentAction, { orderId: params.id, message: body.message }) },
+  {
+    method: "POST",
+    path: "orders/:id/notes",
+    access: "user",
+    handler: ({ params, body }) => runAction(updateNotesAction, { orderId: params.id, notes: body.notes ?? "" }),
+  },
+  {
+    method: "POST",
+    path: "orders/:id/verify-cod",
+    access: "user",
+    handler: ({ params, body }) => runAction(verifyCodAction, { orderId: params.id, note: body.note ?? "" }),
+  },
+  {
+    method: "POST",
+    path: "orders/:id/comment",
+    access: "user",
+    handler: ({ params, body }) => runAction(addCommentAction, { orderId: params.id, message: body.message }),
+  },
   {
     method: "POST",
     path: "orders/:id/tags",
     access: "user",
     handler: ({ params, body }) =>
-      runAction(setOrderTagsAction, { orderId: params.id, tags: Array.isArray(body.tags) ? body.tags.join(", ") : (body.tags ?? "") }),
+      runAction(setOrderTagsAction, {
+        orderId: params.id,
+        tags: Array.isArray(body.tags) ? body.tags.join(", ") : (body.tags ?? ""),
+      }),
   },
   {
     method: "POST",
@@ -221,13 +274,23 @@ export const orderRoutes: Route[] = [
         pincode: body.pincode,
       }),
   },
-  { method: "POST", path: "orders/:id/shiprocket", access: "user", handler: ({ params }) => runAction(sendToShiprocketAction, { orderId: params.id }) },
+  {
+    method: "POST",
+    path: "orders/:id/shiprocket",
+    access: "user",
+    handler: ({ params }) => runAction(sendToShiprocketAction, { orderId: params.id }),
+  },
   {
     method: "POST",
     path: "orders/:id/refund",
     access: "owner",
     handler: ({ params, body }) =>
-      runAction(recordRefundAction, { orderId: params.id, amount: body.amount, reason: body.reason, reference: body.reference ?? "" }),
+      runAction(recordRefundAction, {
+        orderId: params.id,
+        amount: body.amount,
+        reason: body.reason,
+        reference: body.reference ?? "",
+      }),
   },
   {
     method: "POST",
@@ -242,7 +305,8 @@ export const orderRoutes: Route[] = [
     method: "POST",
     path: "orders/bulk",
     access: "user",
-    handler: ({ body }) => runAction(bulkOrdersAction, { ids: Array.isArray(body.ids) ? body.ids : [], action: body.action, tag: body.tag }),
+    handler: ({ body }) =>
+      runAction(bulkOrdersAction, { ids: Array.isArray(body.ids) ? body.ids : [], action: body.action, tag: body.tag }),
   },
   {
     // Server-side total for the "Create order" form; the app sends it back as expectedTotal.
@@ -252,7 +316,10 @@ export const orderRoutes: Route[] = [
     handler: async ({ body, auth }) => {
       const parsed = z
         .object({
-          lines: z.array(z.object({ packId: z.string().min(1).max(40), qty: z.number().int().min(1).max(100) })).min(1).max(10),
+          lines: z
+            .array(z.object({ packId: z.string().min(1).max(40), qty: z.number().int().min(1).max(100) }))
+            .min(1)
+            .max(10),
           payment: z.enum(["cod", "paid"]),
           manualDiscount: rupeesToPaise.optional(),
           waiveCodFee: z.boolean().optional(),
@@ -264,7 +331,15 @@ export const orderRoutes: Route[] = [
         throw invalid("Only the owner can give a discount or waive the COD charge.");
       }
       const db = await getDb();
-      const rows = await db.select().from(packs).where(inArray(packs.id, lines.map((l) => l.packId)));
+      const rows = await db
+        .select()
+        .from(packs)
+        .where(
+          inArray(
+            packs.id,
+            lines.map((l) => l.packId),
+          ),
+        );
       const settings = await readCheckoutSettings(db);
       return priceLocked(rows, settings, {
         lines,

@@ -226,7 +226,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                 )}
                 {order.status === "shipped" && (
                   <a
-                    href={waLink(order.phone, shippedText(order, absoluteUrl("/track")))}
+                    href={waLink(order.phone, shippedText(order, absoluteUrl("/track"), items))}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={buttonClasses("whatsapp", "sm")}
