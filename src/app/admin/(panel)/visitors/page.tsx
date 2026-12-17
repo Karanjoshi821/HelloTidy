@@ -40,9 +40,11 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
     7,
     366,
   );
-  const [report, live] = await Promise.all([getTrafficOverview(range), getLiveVisitors()]);
+  const includeBots = sp.bots === "1";
+  const [report, live] = await Promise.all([getTrafficOverview(range, { includeBots }), getLiveVisitors()]);
   const { current: c, previous: p, funnel } = report;
   const today = istYmd(startOfIndianDay(0));
+  const botsParam = includeBots ? "&bots=1" : "";
   const period =
     range.fromYmd === range.toYmd
       ? shortLabel(range.fromYmd)
@@ -52,7 +54,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
     <div className="space-y-6">
       <PageHeader
         title="Traffic"
-        description={`${period} (${range.days} day${range.days === 1 ? "" : "s"}), compared with the ${range.days} days before. From our own tracker; bots and staff aren't counted.`}
+        description={`${period} (${range.days} day${range.days === 1 ? "" : "s"}), compared with the ${range.days} days before. From our own tracker; staff and known bots aren't counted.`}
         actions={
           <Link href="/admin/visitors/all" className={buttonClasses("outline", "sm")}>
             <Users className="size-4" /> Visitor list
@@ -68,7 +70,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
             return (
               <Link
                 key={preset.days}
-                href={`/admin/visitors?from=${from}&to=${today}`}
+                href={`/admin/visitors?from=${from}&to=${today}${botsParam}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold",
@@ -95,11 +97,26 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
             To
             <input type="date" name="to" defaultValue={range.toYmd} max={today} className={cn(adminInput, "sm:w-40")} />
           </label>
+          {includeBots && <input type="hidden" name="bots" value="1" />}
           <button type="submit" className={buttonClasses("secondary", "sm", "h-11 sm:h-10")}>
             Apply
           </button>
         </form>
       </div>
+
+      {(report.bots > 0 || includeBots) && (
+        <p className="text-sm text-muted">
+          {includeBots
+            ? `Showing everything, including ${n(report.bots)} likely bot visit${report.bots === 1 ? "" : "s"}.`
+            : `${n(report.bots)} likely bot visit${report.bots === 1 ? "" : "s"} hidden: one page, 0 seconds, nothing clicked. Mostly company email filters checking links.`}{" "}
+          <Link
+            href={`/admin/visitors?from=${range.fromYmd}&to=${range.toYmd}${includeBots ? "" : "&bots=1"}`}
+            className="font-semibold text-brand underline underline-offset-2"
+          >
+            {includeBots ? "Hide them" : "Show them"}
+          </Link>
+        </p>
+      )}
 
       <Card title="Live" description="Active in the last 5 minutes. Updates every 15 seconds.">
         <LiveVisitors initial={live} />

@@ -44,14 +44,30 @@ const startedCheckout = sessionEvent(
 );
 /** One page, under 10 seconds, no order: GA4's idea of a visit that didn't engage. */
 const bounced = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} < 10 and not ${hasOrder})`;
+/**
+ * Likely a bot: one page, not a single second of reading time, no action
+ * (PIN check, pack pick, cart...) and no order. Mostly company email filters
+ * and link scanners: they run a real browser, so the user agent check in
+ * service.ts lets them through, but they open the page and close it at once.
+ * A real person who leaves within a second is hidden too; that visit tells us
+ * nothing anyway. A cookie choice doesn't count as an action: some scanners
+ * click the banner's first button.
+ */
+const likelyBot = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} = 0 and not ${hasOrder} and not ${sessionEvent(sql`${e.type} not in ('view', 'consent')`)})`;
 const pagePath = (column: AnyColumn) => sql<string>`coalesce(split_part(${column}, '?', 1), '/')`;
 const num = (expr: SQL) => sql<number>`${expr}`.mapWith(Number);
 
-function inRange(range: Range) {
-  return and(gte(s.startedAt, range.from), lt(s.startedAt, range.to))!;
+export type TrafficOptions = {
+  /** Count likely bots too (hidden by default). */
+  includeBots?: boolean;
+};
+
+function inRange(range: Range, opts: TrafficOptions = {}) {
+  const dates = and(gte(s.startedAt, range.from), lt(s.startedAt, range.to))!;
+  return opts.includeBots ? dates : and(dates, sql`not ${likelyBot}`)!;
 }
 
-async function totals(range: Range) {
+async function totals(range: Range, opts: TrafficOptions = {}) {
   const db = await getDb();
   const [row] = await db
     .select({
@@ -64,7 +80,7 @@ async function totals(range: Range) {
       returning: num(sql`count(*) filter (where not ${s.firstVisit})`),
     })
     .from(s)
-    .where(inRange(range));
+    .where(inRange(range, opts));
   const visits = Number(row?.visits ?? 0);
   return {
     visits,
@@ -78,12 +94,15 @@ async function totals(range: Range) {
   };
 }
 
-export async function getTrafficOverview(range: Range) {
+export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}) {
   const db = await getDb();
   const previous: Range = { from: addDays(range.from, -range.days), to: range.from, days: range.days };
-  const where = inRange(range);
+  const where = inRange(range, opts);
   const istDay = sql<string>`to_char(${s.startedAt} + interval '330 minutes', 'YYYY-MM-DD')`;
-  const eventsInRange = and(gte(e.createdAt, range.from), lt(e.createdAt, range.to))!;
+  const eventDates = and(gte(e.createdAt, range.from), lt(e.createdAt, range.to))!;
+  const eventsInRange = opts.includeBots
+    ? eventDates
+    : and(eventDates, sql`not exists (select 1 from ${s} where ${s.id} = ${e.sessionId} and ${likelyBot})`)!;
 
   const [
     current,
@@ -104,9 +123,10 @@ export async function getTrafficOverview(range: Range) {
     packs,
     [pins],
     [consent],
+    [bots],
   ] = await Promise.all([
-    totals(range),
-    totals(previous),
+    totals(range, opts),
+    totals(previous, opts),
     db.select({ day: istDay, visits: count() }).from(s).where(where).groupBy(istDay),
     db
       .select({
@@ -247,6 +267,10 @@ export async function getTrafficOverview(range: Range) {
       .from(s)
       .innerJoin(visitors, eq(visitors.id, s.visitorId))
       .where(where),
+    db
+      .select({ bots: count() })
+      .from(s)
+      .where(and(inRange(range, { includeBots: true }), likelyBot)),
   ]);
 
   const byDay = new Map(seriesRows.map((r) => [r.day, Number(r.visits)]));
@@ -286,6 +310,9 @@ export async function getTrafficOverview(range: Range) {
       noCod: pins?.noCod ?? 0,
     },
     consent: { visits: Number(consent?.visits ?? 0), accepted: consent?.accepted ?? 0 },
+    /** Likely bots in this period, whether or not they're counted above. */
+    bots: Number(bots?.bots ?? 0),
+    includeBots: Boolean(opts.includeBots),
   };
 }
 
