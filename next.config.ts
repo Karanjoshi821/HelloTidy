@@ -81,6 +81,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Marketing-email unsubscribe pages: personal, never indexed or cached.
+        source: "/unsubscribe/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         source: "/admin",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

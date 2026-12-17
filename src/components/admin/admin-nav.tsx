@@ -19,6 +19,7 @@ import {
   ExternalLink,
   House,
   LogOut,
+  Mail,
   Menu,
   MessageSquare,
   Package,
@@ -121,6 +122,10 @@ function menu(counts: NavCounts, role: "owner" | "staff"): Group[] {
         },
         { href: "/admin/discounts", label: "Discounts", icon: TicketPercent, ownerOnly: true },
       ],
+    },
+    {
+      heading: "Marketing",
+      entries: [{ href: "/admin/mailer", label: "Mailer", icon: Mail, ownerOnly: true }],
     },
     {
       heading: "Reports",

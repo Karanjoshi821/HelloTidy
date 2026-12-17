@@ -87,7 +87,7 @@ describe("robots", () => {
         "Google-Extended",
         "Bingbot",
         "Applebot-Extended",
-      ].map((userAgent) => ({ userAgent, allow: "/", disallow: ["/admin", "/api/", "/order/"] })),
+      ].map((userAgent) => ({ userAgent, allow: "/", disallow: ["/admin", "/api/", "/order/", "/unsubscribe/"] })),
     );
   });
 

@@ -8,7 +8,7 @@ import { auditLog } from "./db/schema";
  * and customers, and who signed in. Order changes live on each order's timeline.
  */
 
-export type AuditEntity = "pack" | "discount" | "settings" | "staff" | "customer" | "session";
+export type AuditEntity = "pack" | "discount" | "settings" | "staff" | "customer" | "session" | "mailer";
 
 export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   pack: "Products",
@@ -17,6 +17,7 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   staff: "Staff",
   customer: "Customers",
   session: "Sign-ins",
+  mailer: "Mailer",
 };
 
 export async function recordAudit(

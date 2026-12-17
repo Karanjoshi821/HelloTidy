@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -596,6 +597,157 @@ export const visitorEvents = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------- mailer (marketing email, src/lib/mailer)
+
+export type MailerAudience = { tags: string[]; excludeTags: string[] };
+export type MailerCampaignStatus = "draft" | "scheduled" | "sending" | "sent" | "failed" | "cancelled";
+export type MailerSendStatus = "pending" | "sending" | "sent" | "failed" | "skipped";
+export type MailerSuppressionReason = "unsubscribed" | "bounced" | "complained" | "manual";
+
+/** People the owner added or imported for marketing email. Not linked to customers or orders. */
+export const mailerContacts = pgTable(
+  "mailer_contacts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Stored lower-case. */
+    email: text("email").notNull(),
+    name: text("name"),
+    company: text("company"),
+    city: text("city"),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Extra spreadsheet columns, usable as merge fields ({{column_name}}). */
+    fields: jsonb("fields").$type<Record<string, string>>(),
+    /** manual | paste | import */
+    source: text("source").notNull().default("manual"),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("mailer_contacts_email_idx").on(t.email),
+    index("mailer_contacts_tags_idx").using("gin", t.tags),
+    index("mailer_contacts_created_idx").on(t.createdAt),
+  ],
+);
+
+/** Addresses that must never get marketing email again: unsubscribed, bounced, marked as spam, or added by hand. */
+export const mailerSuppressions = pgTable("mailer_suppressions", {
+  email: text("email").primaryKey(),
+  reason: text("reason").$type<MailerSuppressionReason>().notNull(),
+  campaignId: uuid("campaign_id").references(() => mailerCampaigns.id, { onDelete: "set null" }),
+  note: text("note"),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const mailerCampaigns = pgTable(
+  "mailer_campaigns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    subject: text("subject").notNull().default(""),
+    preheader: text("preheader"),
+    bodyHtml: text("body_html").notNull().default(""),
+    audience: jsonb("audience")
+      .$type<MailerAudience>()
+      .notNull()
+      .default(sql`'{"tags":[],"excludeTags":[]}'::jsonb`),
+    status: text("status").$type<MailerCampaignStatus>().notNull().default("draft"),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    total: integer("total").notNull().default(0),
+    sent: integer("sent").notNull().default(0),
+    failed: integer("failed").notNull().default(0),
+    skipped: integer("skipped").notNull().default(0),
+    delivered: integer("delivered").notNull().default(0),
+    bounced: integer("bounced").notNull().default(0),
+    complained: integer("complained").notNull().default(0),
+    opened: integer("opened").notNull().default(0),
+    clicked: integer("clicked").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdBy: text("created_by"),
+    ...timestamps,
+  },
+  (t) => [
+    index("mailer_campaigns_status_idx").on(t.status, t.scheduledAt),
+    index("mailer_campaigns_updated_idx").on(t.updatedAt),
+  ],
+);
+
+/** One row per person per campaign: the send queue and, afterwards, the log of what happened. */
+export const mailerSends = pgTable(
+  "mailer_sends",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => mailerCampaigns.id, { onDelete: "cascade" }),
+    contactId: uuid("contact_id").references(() => mailerContacts.id, { onDelete: "set null" }),
+    email: text("email").notNull(),
+    name: text("name"),
+    /** Merge values, copied from the contact when the campaign started. */
+    vars: jsonb("vars").$type<Record<string, string>>(),
+    status: text("status").$type<MailerSendStatus>().notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set while a worker run is sending it; a stale claim is put back in the queue. */
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    /** Brevo's message id, which its webhook events refer to. */
+    providerMessageId: text("provider_message_id"),
+    error: text("error"),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    openedAt: timestamp("opened_at", { withTimezone: true }),
+    clickedAt: timestamp("clicked_at", { withTimezone: true }),
+    bouncedAt: timestamp("bounced_at", { withTimezone: true }),
+    complainedAt: timestamp("complained_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("mailer_sends_campaign_email_idx").on(t.campaignId, t.email),
+    uniqueIndex("mailer_sends_provider_message_idx")
+      .on(t.providerMessageId)
+      .where(sql`${t.providerMessageId} is not null`),
+    index("mailer_sends_queue_idx").on(t.campaignId, t.status, t.nextAttemptAt),
+    index("mailer_sends_sent_idx").on(t.sentAt),
+  ],
+);
+
+/** Mailer settings. Exactly one row (id = 'global'). */
+export const mailerSettings = pgTable(
+  "mailer_settings",
+  {
+    id: text("id").primaryKey().default("global"),
+    /** Stops every send until switched back on. */
+    paused: boolean("paused").notNull().default(false),
+    footerName: text("footer_name").notNull().default("Hello Tidy"),
+    /** Null means the store address from src/config/site.ts. */
+    footerAddress: text("footer_address"),
+    fromName: text("from_name").notNull().default("Hello Tidy"),
+    fromEmail: text("from_email").notNull().default("contact@hellotidy.in"),
+    replyTo: text("reply_to").notNull().default("support@hellotidy.in"),
+    /** India date the warm-up began; null until the first campaign starts sending. */
+    warmupStartedOn: date("warmup_started_on", { mode: "string" }),
+    warmupStartPerDay: integer("warmup_start_per_day").notNull().default(15),
+    /** Each day's limit is the day before's plus this percent. */
+    warmupGrowthPct: integer("warmup_growth_pct").notNull().default(40),
+    /** Never more than this per day (Brevo's free plan allows 300). */
+    maxPerDay: integer("max_per_day").notNull().default(280),
+    /** Emails go out only from send_hour_start to send_hour_end, India time. */
+    sendHourStart: integer("send_hour_start").notNull().default(10),
+    sendHourEnd: integer("send_hour_end").notNull().default(19),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    lastRunError: text("last_run_error"),
+    updatedBy: text("updated_by"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [check("mailer_settings_singleton", sql`${t.id} = 'global'`)],
+);
+
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type OrderEvent = typeof orderEvents.$inferSelect;
@@ -613,3 +765,8 @@ export type CartLeadStatus = (typeof cartLeadStatus.enumValues)[number];
 export type Visitor = typeof visitors.$inferSelect;
 export type VisitorSession = typeof visitorSessions.$inferSelect;
 export type VisitorEvent = typeof visitorEvents.$inferSelect;
+export type MailerContact = typeof mailerContacts.$inferSelect;
+export type MailerCampaign = typeof mailerCampaigns.$inferSelect;
+export type MailerSend = typeof mailerSends.$inferSelect;
+export type MailerSuppression = typeof mailerSuppressions.$inferSelect;
+export type MailerSettings = typeof mailerSettings.$inferSelect;

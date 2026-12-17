@@ -23,7 +23,11 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: agents.map((userAgent) => ({ userAgent, allow: "/", disallow: ["/admin", "/api/", "/order/"] })),
+    rules: agents.map((userAgent) => ({
+      userAgent,
+      allow: "/",
+      disallow: ["/admin", "/api/", "/order/", "/unsubscribe/"],
+    })),
     sitemap: absoluteUrl("/sitemap.xml"),
     host: siteConfig.url,
   };

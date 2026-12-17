@@ -143,3 +143,23 @@ export function metaCapiConfig() {
     testEventCode: read("META_CAPI_TEST_EVENT_CODE"),
   };
 }
+
+/**
+ * Marketing email (src/lib/mailer), sent through Brevo. Each part is optional:
+ * the Mailer pages show what's missing, and the worker does nothing until the
+ * API key and the unsubscribe secret are both set.
+ *   BREVO_API_KEY          Brevo → SMTP & API → API keys. Never stored in the database.
+ *   MAILER_SECRET          Signs unsubscribe links (any long random string).
+ *   MAILER_CRON_SECRET     Bearer token the server's crontab sends to /api/cron/mailer.
+ *   MAILER_WEBHOOK_SECRET  The last part of the webhook URL pasted into Brevo.
+ *   MAILER_BREVO_BASE_URL  Only for local tests against scripts/fake-brevo.mjs.
+ */
+export function mailerConfig() {
+  return {
+    apiKey: read("BREVO_API_KEY"),
+    secret: read("MAILER_SECRET"),
+    cronSecret: read("MAILER_CRON_SECRET"),
+    webhookSecret: read("MAILER_WEBHOOK_SECRET"),
+    baseUrl: (read("MAILER_BREVO_BASE_URL") ?? "https://api.brevo.com").replace(/\/+$/, ""),
+  };
+}
