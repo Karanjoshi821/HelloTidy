@@ -108,7 +108,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
         <p className="text-sm text-muted">
           {includeBots
             ? `Showing everything, including ${n(report.bots)} likely bot visit${report.bots === 1 ? "" : "s"}.`
-            : `${n(report.bots)} likely bot visit${report.bots === 1 ? "" : "s"} hidden: one page, 0 seconds, nothing clicked. Mostly company email filters checking links.`}{" "}
+            : `${n(report.bots)} likely bot visit${report.bots === 1 ? "" : "s"} hidden: 0-second visits, and company link checkers opening our mailer emails within minutes of sending.`}{" "}
           <Link
             href={`/admin/visitors?from=${range.fromYmd}&to=${range.toYmd}${includeBots ? "" : "&bots=1"}`}
             className="font-semibold text-brand underline underline-offset-2"

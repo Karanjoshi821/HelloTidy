@@ -178,6 +178,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
                   s.deliveredAt && "delivered",
                   s.openedAt && "opened",
                   s.clickedAt && "clicked",
+                  s.scannedAt && "company link checker clicked (not counted)",
                   s.bouncedAt && "bounced",
                   s.complainedAt && "marked as spam",
                 ].filter(Boolean);

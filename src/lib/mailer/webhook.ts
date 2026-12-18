@@ -21,7 +21,15 @@ export interface BrevoEvent {
   reason?: string;
 }
 
-type Column = "deliveredAt" | "openedAt" | "clickedAt" | "bouncedAt" | "complainedAt";
+type Column = "deliveredAt" | "openedAt" | "clickedAt" | "scannedAt" | "bouncedAt" | "complainedAt";
+
+/**
+ * A click this soon after sending is a link checker at the recipient's
+ * company (hotel chains and big firms run one), not a person: they open every
+ * link in a real browser before the email reaches the inbox. Seen: 10 s to
+ * 107 s after sending.
+ */
+export const SCANNER_CLICK_MS = 3 * 60_000;
 
 function eventTime(e: BrevoEvent): Date {
   const ms = typeof e.ts_epoch === "number" ? e.ts_epoch : typeof e.ts_event === "number" ? e.ts_event * 1000 : NaN;
@@ -74,6 +82,8 @@ export async function applyBrevoEvent(e: BrevoEvent): Promise<"applied" | "ignor
   if (!send) return "ignored";
 
   const when = eventTime(e);
+  if (column === "clickedAt" && send.sentAt && when.getTime() - send.sentAt.getTime() < SCANNER_CLICK_MS)
+    column = "scannedAt";
   if (column && !send[column]) {
     const patch: Partial<typeof mailerSends.$inferInsert> = { [column]: when };
     if (column === "bouncedAt")

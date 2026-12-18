@@ -700,6 +700,12 @@ export const mailerSends = pgTable(
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     openedAt: timestamp("opened_at", { withTimezone: true }),
     clickedAt: timestamp("clicked_at", { withTimezone: true }),
+    /**
+     * A link checker at the recipient's company (not a person) opened a link:
+     * a click within SCANNER_CLICK_MS of sending. Kept out of `clickedAt`, and
+     * the visitor report hides the visit it made.
+     */
+    scannedAt: timestamp("scanned_at", { withTimezone: true }),
     bouncedAt: timestamp("bounced_at", { withTimezone: true }),
     complainedAt: timestamp("complained_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -711,6 +717,9 @@ export const mailerSends = pgTable(
       .where(sql`${t.providerMessageId} is not null`),
     index("mailer_sends_queue_idx").on(t.campaignId, t.status, t.nextAttemptAt),
     index("mailer_sends_sent_idx").on(t.sentAt),
+    index("mailer_sends_scanned_idx")
+      .on(t.scannedAt)
+      .where(sql`${t.scannedAt} is not null`),
   ],
 );
 

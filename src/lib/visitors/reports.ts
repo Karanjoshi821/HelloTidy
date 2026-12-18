@@ -19,7 +19,7 @@ import {
 } from "drizzle-orm";
 import { addDays, istYmd, startOfIndianDay } from "../dates";
 import { getDb } from "../db";
-import { customers, orders, visitorEvents, visitorSessions, visitors } from "../db/schema";
+import { customers, mailerSends, orders, visitorEvents, visitorSessions, visitors } from "../db/schema";
 
 /**
  * Admin → Visitors: traffic overview, live visitors, the visitor list and
@@ -52,8 +52,16 @@ const bounced = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} < 10 a
  * A real person who leaves within a second is hidden too; that visit tells us
  * nothing anyway. A cookie choice doesn't count as an action: some scanners
  * click the banner's first button.
+ *
+ * Also a bot: a visit from an email link that starts right after a company
+ * link checker clicked one of our mailer emails (`mailer_sends.scanned_at`,
+ * a click within minutes of sending). Those checkers stay several seconds and
+ * may even pick a pack, so the first test misses them. Seen: the visit starts
+ * 8 to 33 seconds after the click.
  */
-const likelyBot = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} = 0 and not ${hasOrder} and not ${sessionEvent(sql`${e.type} not in ('view', 'consent')`)})`;
+const quickBot = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} = 0 and not ${hasOrder} and not ${sessionEvent(sql`${e.type} not in ('view', 'consent')`)})`;
+const mailerScanner = sql<boolean>`(lower(${s.medium}) = 'email' and not ${hasOrder} and exists (select 1 from ${mailerSends} where ${mailerSends.scannedAt} between ${s.startedAt} - interval '2 minutes' and ${s.startedAt} + interval '30 seconds'))`;
+const likelyBot = sql<boolean>`(${quickBot} or ${mailerScanner})`;
 const pagePath = (column: AnyColumn) => sql<string>`coalesce(split_part(${column}, '?', 1), '/')`;
 const num = (expr: SQL) => sql<number>`${expr}`.mapWith(Number);
 

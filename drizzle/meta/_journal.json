@@ -71,6 +71,13 @@
       "when": 1797440236214,
       "tag": "0009_mailer",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797582204751,
+      "tag": "0010_mailer_scanner_clicks",
+      "breakpoints": true
     }
   ]
 }

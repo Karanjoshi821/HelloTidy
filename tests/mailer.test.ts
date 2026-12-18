@@ -419,6 +419,32 @@ describe("Brevo webhook", () => {
     expect(s2.reason).toBe("complained");
   });
 
+  it("files a click within 3 minutes of sending as a link checker, and still records the person's click after it", async () => {
+    configure();
+    await reset();
+    const c = await sentRow("scan@hook.test", "<k1@relay.test>");
+    const db = await getDb();
+    const sentAt = 1_800_000_000_000;
+    await db
+      .update(mailerSends)
+      .set({ sentAt: new Date(sentAt) })
+      .where(eq(mailerSends.email, "scan@hook.test"));
+    const click = (ms: number) =>
+      applyBrevoEvent({ event: "click", "message-id": "<k1@relay.test>", ts_epoch: sentAt + ms });
+
+    expect(await click(107_000)).toBe("applied");
+    let row = (await sendRows(c.id))["scan@hook.test"];
+    expect(row.scannedAt?.getTime()).toBe(sentAt + 107_000);
+    expect(row.clickedAt).toBeNull();
+    expect((await campaignRow(c.id)).clicked).toBe(0);
+
+    await click(20 * 60_000);
+    row = (await sendRows(c.id))["scan@hook.test"];
+    expect(row.clickedAt?.getTime()).toBe(sentAt + 20 * 60_000);
+    expect(row.scannedAt?.getTime()).toBe(sentAt + 107_000);
+    expect((await campaignRow(c.id)).clicked).toBe(1);
+  });
+
   it("checks the secret in the URL and answers 200 for any event", async () => {
     configure();
     vi.stubEnv("MAILER_WEBHOOK_SECRET", "hook-secret");
