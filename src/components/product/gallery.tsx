@@ -108,7 +108,7 @@ export function ProductGallery() {
             >
               <Image
                 src={img.src}
-                alt=""
+                alt={img.alt}
                 width={72}
                 height={72}
                 sizes="72px"

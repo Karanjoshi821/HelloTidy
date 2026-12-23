@@ -39,6 +39,9 @@ export type VideoReview = {
   /** Before and after frames from this same clip, 2:1. Without them the card shows the poster. */
   before?: string;
   after?: string;
+  /** Alt text for the before and after frames: what each one shows. */
+  beforeAlt?: string;
+  afterAlt?: string;
   /** WebVTT captions for the clip. */
   captions?: string;
   /** Card label: "review" (default) or "home". */
@@ -50,7 +53,12 @@ export type VideoReview = {
 };
 
 const clip1 = { src: "/videos/reviews/review-1.mp4", poster: "/videos/reviews/review-1.jpg", duration: 17 };
-const wall = { before: "/videos/reviews/review-1-wall-before.jpg", after: "/videos/reviews/review-1-wall-after.jpg" };
+const wall = {
+  before: "/videos/reviews/review-1-wall-before.jpg",
+  after: "/videos/reviews/review-1-wall-after.jpg",
+  beforeAlt: "Pencil scribbles on a painted wall, before cleaning",
+  afterAlt: "The same wall after cleaning with a magic eraser sponge, scribbles gone",
+};
 
 export const videoReviews: VideoReview[] = [
   {
@@ -70,6 +78,8 @@ export const videoReviews: VideoReview[] = [
     duration: 17,
     before: "/videos/reviews/review-2-before.jpg",
     after: "/videos/reviews/review-2-after.jpg",
+    beforeAlt: "Grime on a white sneaker being rubbed off with a sponge",
+    afterAlt: "The same pair of white sneakers clean after a magic eraser sponge",
     title: "Grime off white sneakers, stains off the wall",
     name: "Ramesh K.",
     consent: true,
@@ -81,6 +91,8 @@ export const videoReviews: VideoReview[] = [
     duration: 36,
     before: "/videos/reviews/review-3-before.jpg",
     after: "/videos/reviews/review-3-after.jpg",
+    beforeAlt: "Brown finger marks on a white modular switchboard, before cleaning",
+    afterAlt: "The same switchboard clean after a magic eraser sponge",
     title: "Crayon off the wall, grime off switchboards",
     name: "Subha N.",
     consent: true,
@@ -92,6 +104,8 @@ export const videoReviews: VideoReview[] = [
     duration: 37,
     before: "/videos/reviews/review-4-before.jpg",
     after: "/videos/reviews/review-4-after.jpg",
+    beforeAlt: "Grey smudges on a white switchboard plate, before cleaning",
+    afterAlt: "The same switchboard plate clean and white after a magic eraser sponge",
     title: "Kid's smudges off the wall, a switchboard like new",
     name: "Ananya R.",
     consent: true,

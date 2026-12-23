@@ -137,12 +137,12 @@ function CardBadge({ review, featured }: { review: VideoReview; featured: boolea
 
 const IMAGE_SIZES = "(min-width: 1280px) 285px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 80vw";
 
-function Half({ src, label, after }: { src: string; label: string; after?: boolean }) {
+function Half({ src, label, alt, after }: { src: string; label: string; alt: string; after?: boolean }) {
   return (
     <span className={cn("absolute inset-x-0 h-1/2 overflow-hidden", after ? "bottom-0" : "top-0")}>
       <Image
         src={src}
-        alt=""
+        alt={alt}
         fill
         sizes={IMAGE_SIZES}
         className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -185,8 +185,8 @@ function VideoCard({
         <span className="relative block aspect-[25/24] w-full overflow-hidden bg-ink">
           {review.before && review.after ? (
             <>
-              <Half src={review.before} label="Before" />
-              <Half src={review.after} label="After" after />
+              <Half src={review.before} label="Before" alt={review.beforeAlt ?? `Before: ${review.title}`} />
+              <Half src={review.after} label="After" alt={review.afterAlt ?? `After: ${review.title}`} after />
               <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-white" />
             </>
           ) : (
