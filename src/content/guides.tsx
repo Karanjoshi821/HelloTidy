@@ -25,6 +25,8 @@ export type Guide = {
   worksOn?: string[];
   avoidOn?: string[];
   related?: string[];
+  /** Customer clips (ids in src/config/video-reviews.ts) shown after the body, with VideoObject schema. */
+  videos?: { heading: string; ids: string[] };
   body: () => ReactNode;
   faqs?: Faq[];
 };
@@ -56,6 +58,7 @@ export const guides: Guide[] = [
     worksOn: ["Washable matte emulsion after a spot test", "Crayon, pencil and light pen marks"],
     avoidOn: ["Glossy enamel", "Chalky distemper", "Delicate wallpaper"],
     related: ["how-to-remove-stains-from-walls", "how-to-use-magic-eraser-sponge"],
+    videos: { heading: "Watch: pencil and crayon coming off real walls", ids: ["review-1", "review-3"] },
     body: () => (
       <>
         <h2>What you need</h2>
@@ -237,6 +240,7 @@ export const guides: Guide[] = [
       "how-to-clean-bathroom-tiles",
       "how-to-clean-white-shoes",
     ],
+    videos: { heading: "Watch it used in real homes", ids: ["review-1", "review-3"] },
     body: () => (
       <>
         <h2>What is a magic eraser and how does it work?</h2>
@@ -419,6 +423,7 @@ export const guides: Guide[] = [
     worksOn: ["Intact matte plastic faceplates", "Grey or black finger marks"],
     avoidOn: ["Sockets and openings", "Glossy or printed finishes", "Loose or damaged fittings"],
     related: ["how-to-use-magic-eraser-sponge", "how-to-clean-greasy-kitchen-tiles", "how-to-remove-stains-from-walls"],
+    videos: { heading: "Watch: real switch boards cleaned with a damp sponge", ids: ["review-3", "review-4"] },
     body: () => (
       <>
         <h2>What you need</h2>
@@ -771,6 +776,7 @@ export const guides: Guide[] = [
       "what-is-a-magic-eraser",
       "is-magic-eraser-safe",
     ],
+    videos: { heading: "Watch: marks coming off real painted walls", ids: ["review-4", "review-2"] },
     body: () => (
       <>
         <h2>What you need</h2>
@@ -966,6 +972,7 @@ export const guides: Guide[] = [
       "how-to-use-magic-eraser-sponge",
       "how-to-remove-stains-from-walls",
     ],
+    videos: { heading: "Watch: real white sneakers cleaned with a damp sponge", ids: ["review-2", "review-1"] },
     body: () => (
       <>
         <h2>What you need</h2>

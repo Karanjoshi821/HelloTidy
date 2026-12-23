@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { product } from "@/config/products";
+import { getPublishedVideoReview } from "@/config/video-reviews";
 import Image from "next/image";
+import { GuideVideos } from "@/components/guide-videos";
 import { JsonLd } from "@/components/seo/json-ld";
 import { LinkButton } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
@@ -11,7 +13,7 @@ import { getGuide, guides } from "@/content/guides";
 import { getStorefront } from "@/lib/catalog/storefront";
 import { lowestPrice } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, videoJsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 
 /** Prerendered for every slug; links resolve the article after the click. */
@@ -55,6 +57,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
     { title: "Avoid on", surfaces: guide.avoidOn },
   ];
   const faqs = guide.faqs ?? [];
+  const videos = (guide.videos?.ids ?? []).map(getPublishedVideoReview).filter((v) => v !== undefined);
   const storefront = await getStorefront();
   const from = lowestPrice(storefront);
 
@@ -125,6 +128,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         )}
         <div className="prose-brand mt-8 text-[17px]">
           {guide.body()}
+          {guide.videos && <GuideVideos heading={guide.videos.heading} videos={videos} />}
           {faqs.length > 0 && (
             <section aria-labelledby="guide-faqs">
               <h2 id="guide-faqs">FAQs</h2>
@@ -191,6 +195,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
             { name: guide.cardTitle, path },
           ]),
           ...(faqs.length ? [faqJsonLd(faqs)] : []),
+          ...videos.map(videoJsonLd),
         ]}
       />
     </Container>

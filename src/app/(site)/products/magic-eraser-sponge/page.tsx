@@ -4,7 +4,7 @@ import { Check, HandCoins, RefreshCcw, Truck } from "lucide-react";
 import { orderFaqs, priceFaq, productFaqs } from "@/config/faq";
 import { product, spongeSize, useCaseLandings } from "@/config/products";
 import { displayedReviews, genuineReviews } from "@/config/reviews";
-import { displayedVideoReviews } from "@/config/video-reviews";
+import { displayedVideoReviews, publishedVideoReviews } from "@/config/video-reviews";
 import { VideoReviewsSection } from "@/components/video-reviews";
 import { siteConfig } from "@/config/site";
 import { BeforeAfter } from "@/components/before-after";
@@ -40,7 +40,7 @@ import { getStorefront } from "@/lib/catalog/storefront";
 import { lowestPerPiece, lowestPrice, packSizesLabel } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
 import { isRazorpayEnabled } from "@/lib/payments/razorpay";
-import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, productJsonLd, videoJsonLd } from "@/lib/seo";
 
 const pageTitle = "Magic Eraser Sponge";
 
@@ -346,6 +346,7 @@ export default async function ProductPage() {
             { name: pageTitle, path: `/products/${product.slug}` },
           ]),
           faqJsonLd(faqs),
+          ...publishedVideoReviews.map(videoJsonLd),
         ]}
       />
     </>

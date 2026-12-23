@@ -27,6 +27,8 @@ export type VideoReview = {
   poster: string;
   /** Length in seconds, shown on the card. */
   duration: number;
+  /** When the clip went up on the site (VideoObject uploadDate). */
+  uploadDate: string;
   /** What the clip shows, in a few words. */
   title: string;
   /** The customer's first name and city, only as they agreed to be shown. */
@@ -52,7 +54,12 @@ export type VideoReview = {
   placeholder?: boolean;
 };
 
-const clip1 = { src: "/videos/reviews/review-1.mp4", poster: "/videos/reviews/review-1.jpg", duration: 17 };
+const clip1 = {
+  src: "/videos/reviews/review-1.mp4",
+  poster: "/videos/reviews/review-1.jpg",
+  duration: 17,
+  uploadDate: "2026-11-11",
+};
 const wall = {
   before: "/videos/reviews/review-1-wall-before.jpg",
   after: "/videos/reviews/review-1-wall-after.jpg",
@@ -76,6 +83,7 @@ export const videoReviews: VideoReview[] = [
     src: "/videos/reviews/review-2.mp4",
     poster: "/videos/reviews/review-2.jpg",
     duration: 17,
+    uploadDate: "2026-11-15",
     before: "/videos/reviews/review-2-before.jpg",
     after: "/videos/reviews/review-2-after.jpg",
     beforeAlt: "Grime on a white sneaker being rubbed off with a sponge",
@@ -89,6 +97,7 @@ export const videoReviews: VideoReview[] = [
     src: "/videos/reviews/review-3.mp4",
     poster: "/videos/reviews/review-3.jpg",
     duration: 36,
+    uploadDate: "2026-11-15",
     before: "/videos/reviews/review-3-before.jpg",
     after: "/videos/reviews/review-3-after.jpg",
     beforeAlt: "Brown finger marks on a white modular switchboard, before cleaning",
@@ -102,6 +111,7 @@ export const videoReviews: VideoReview[] = [
     src: "/videos/reviews/review-4.mp4",
     poster: "/videos/reviews/review-4.jpg",
     duration: 37,
+    uploadDate: "2026-11-15",
     before: "/videos/reviews/review-4-before.jpg",
     after: "/videos/reviews/review-4-after.jpg",
     beforeAlt: "Grey smudges on a white switchboard plate, before cleaning",
@@ -117,3 +127,8 @@ export const publishedVideoReviews = videoReviews.filter((v) => v.consent && !v.
 
 /** Clips this build shows: published ones, plus everything in a local preview. */
 export const displayedVideoReviews = showPlaceholders ? videoReviews : publishedVideoReviews;
+
+/** A published clip by id (consent given, not a placeholder), for guides that show it. */
+export function getPublishedVideoReview(id: string): VideoReview | undefined {
+  return publishedVideoReviews.find((v) => v.id === id);
+}

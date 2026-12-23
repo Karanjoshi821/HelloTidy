@@ -2,6 +2,7 @@ import { commerce, product } from "@/config/products";
 import { absoluteUrl, isPlaceholder, siteConfig } from "@/config/site";
 import type { Faq } from "@/config/faq";
 import type { Review } from "@/config/reviews";
+import type { VideoReview } from "@/config/video-reviews";
 import type { Pack, Storefront } from "./catalog/types";
 
 const organizationId = absoluteUrl("/#organization");
@@ -139,6 +140,21 @@ export function productJsonLd(storefront: Storefront, reviews: Review[]) {
     }));
   }
   return data;
+}
+
+/** A customer clip as a VideoObject. Only for clips the customer agreed to share. */
+export function videoJsonLd(video: VideoReview) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: video.title,
+    description: `${video.title}. A customer video of the ${product.name}, used with water only.`,
+    thumbnailUrl: [absoluteUrl(video.poster)],
+    uploadDate: video.uploadDate,
+    duration: `PT${Math.round(video.duration)}S`,
+    contentUrl: absoluteUrl(video.src),
+    publisher: { "@id": organizationId },
+  };
 }
 
 export function faqJsonLd(faqs: Faq[]) {
