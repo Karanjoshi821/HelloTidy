@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Faq } from "@/config/faq";
 import { product } from "@/config/products";
+import { LivePackTable } from "@/components/guides/live-pack-table";
 
 /**
  * Helpful how-to articles. They target real searches ("how to remove crayon
@@ -2883,6 +2884,325 @@ export const guides: Guide[] = [
       {
         q: "How do I clean the rubber seal on a fridge door?",
         a: "Wipe the folds gently with a soft cloth and warm water with a little mild dish soap. Wipe again with clean water and dry the folds without stretching the seal.",
+      },
+    ],
+  },
+  {
+    slug: "best-magic-eraser-india",
+    title: "Best Magic Eraser in India: How to Choose the Right One",
+    metaTitle: "Best Magic Eraser in India: How to Choose",
+    cardTitle: "Best magic eraser in India: how to choose",
+    cover: {
+      src: "/images/uses/guide-best-magic-eraser.webp",
+      alt: "Four white melamine sponges of different sizes and types beside a measuring tape on a marble counter",
+    },
+    description:
+      "How to choose a magic eraser sponge in India: compare price per sponge, size, thickness and type, and spot when a cheap pack costs more. An honest guide.",
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    readMinutes: 6,
+    answer:
+      "For most home jobs, a plain white melamine foam sponge that works with just water is enough. Compare listings by price per sponge and size, not pack price, and check the thickness. Choose a scrub-backed sponge or thin sheets only for specific jobs, and buy from a seller that states the size and replaces damaged packs.",
+    related: ["what-is-a-magic-eraser", "how-long-does-a-magic-eraser-last", "magic-eraser-vs-scrub-sponge"],
+    body: () => (
+      <>
+        <p>
+          Hello Tidy sells magic eraser sponges, so we have an interest here. This guide explains how to compare any
+          brand, including ours, using what the listing tells you.
+        </p>
+
+        <h2>What to compare on a listing</h2>
+        <div
+          className="my-5 overflow-x-auto rounded-2xl border border-line"
+          role="region"
+          aria-label="What to compare on a magic eraser listing"
+          tabIndex={0}
+        >
+          <table className="w-full min-w-[34rem] text-left text-sm">
+            <thead className="bg-brand-soft [&_th]:p-3">
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Why it matters</th>
+                <th scope="col">What to look for</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line [&_td]:p-3 [&_th]:p-3 [&_tr]:align-top">
+              <tr>
+                <th scope="row">Price per sponge</th>
+                <td>The pack price hides the real cost</td>
+                <td>Divide the total, including delivery, by the number of sponges</td>
+              </tr>
+              <tr>
+                <th scope="row">Size in cm</th>
+                <td>A bigger block gives you more foam to cut and use</td>
+                <td>Length, width and height stated in cm. About 10 × 6 × 2 cm is a common size</td>
+              </tr>
+              <tr>
+                <th scope="row">Thickness</th>
+                <td>The foam wears down as it works, so thin pieces run out sooner</td>
+                <td>A block you can grip and cut, not only thin sheets</td>
+              </tr>
+              <tr>
+                <th scope="row">Type</th>
+                <td>Plain, scrub-backed and thin sheets suit different jobs</td>
+                <td>Plain white foam for walls, shoes and switch boards</td>
+              </tr>
+              <tr>
+                <th scope="row">Delivery and returns</th>
+                <td>Small packs often carry a delivery charge</td>
+                <td>Free or low delivery, and a replacement if the pack arrives damaged</td>
+              </tr>
+              <tr>
+                <th scope="row">Photos in reviews</th>
+                <td>They show results on real surfaces</td>
+                <td>Before and after photos on the surface you want to clean</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Work out the price per sponge</h2>
+        <p>
+          Add the delivery charge to the pack price, then divide by the number of sponges. For example, a pack of 4 at
+          ₹240 with ₹40 delivery costs ₹280, or ₹70 a sponge. A pack of 30 at ₹600 with free delivery is ₹20 a sponge.
+          The second pack costs more up front but much less per sponge.
+        </p>
+        <p>
+          Compare sizes too. Two sponges at the same price are not equal value if one is half the size. If a listing
+          gives no size in cm, ask the seller or pick another listing.
+        </p>
+
+        <h2>Which type do you need?</h2>
+        <h3>Plain melamine block</h3>
+        <p>
+          A plain white block is the all-rounder: crayon and pencil on washable walls, scuffs on white rubber soles,
+          finger marks on matte switch plates and small spots on suitable tiles. Use it damp with clean water, and cut
+          it into smaller pieces for corners. Read{" "}
+          <Link href="/guides/what-is-a-magic-eraser">what a magic eraser is and how it works</Link> if you are new to
+          it.
+        </p>
+        <h3>Scrub-backed sponges</h3>
+        <p>
+          Some sponges join melamine foam to a scourer layer. The scourer is rougher than the foam, so check that the
+          surface can take it before you use that side. For washing utensils, a regular kitchen sponge suited to the
+          cookware is the better tool. Our{" "}
+          <Link href="/guides/magic-eraser-vs-scrub-sponge">magic eraser vs scrub sponge guide</Link> covers which to
+          use where.
+        </p>
+        <h3>Thin sheets and small cubes</h3>
+        <p>
+          Thin sheets and pre-cut cubes fit into tight spots, but they have less foam, so they wear through sooner. A
+          standard block that you cut yourself usually gives you more pieces for the money.
+        </p>
+
+        <h2>How many sponges do you need?</h2>
+        <p>
+          A sponge wears down like a pencil eraser, so how long it lasts depends on the surface and how hard you rub.
+          Small marks use very little foam, while a whole wall or rough tiles use more. If you have not used one before,
+          start with a small pack. Once you know where it works in your home, a bigger pack brings the price per sponge
+          down. See <Link href="/guides/how-long-does-a-magic-eraser-last">how long a magic eraser lasts</Link>.
+        </p>
+
+        <h2>Where to buy a magic eraser in India</h2>
+        <ul>
+          <li>
+            <strong>Online marketplaces</strong> such as Amazon and Flipkart list many brands. Check the seller, the
+            number of pieces, the size in cm and the return terms.
+          </li>
+          <li>
+            <strong>Quick-commerce apps</strong> are handy when you need one today. Packs are usually small, so compare
+            the price per sponge.
+          </li>
+          <li>
+            <strong>Brand websites</strong> often show the full pack range and their own delivery and replacement
+            policy.
+          </li>
+        </ul>
+
+        <h2>Claims to be careful with</h2>
+        <p>
+          Melamine foam cleans by fine abrasion. Be wary of any listing that says it removes every stain or is safe on
+          every surface. It is not right for skin, car paint, glossy or polished finishes, non-stick pans or screens. A
+          good listing tells you where not to use it.
+        </p>
+
+        <h2>Hello Tidy packs and prices</h2>
+        <p>
+          These are our current packs, with the price per sponge worked out for you. Each sponge is plain white melamine
+          foam, about 10 × 6 × 2 cm, and delivery is free across India.
+        </p>
+        <LivePackTable />
+        <p>See the {productLink} page for photos, specs and where not to use it.</p>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How do I compare magic eraser prices?",
+        a: "Divide the pack price, plus any delivery charge, by the number of sponges to get the price per sponge. Then compare the size in cm, because a bigger block gives you more foam for the same price.",
+      },
+      {
+        q: "Are cheap magic erasers any good?",
+        a: "A low pack price is not the same as good value. Check the size, the thickness and the price per sponge. Small or very thin pieces wear through faster, so a cheaper pack can cost more per clean.",
+      },
+      {
+        q: "Is a magic sponge the same as a magic eraser?",
+        a: "Yes. Magic eraser, magic sponge and melamine sponge are names for the same thing: a block of melamine foam that lifts marks with water and light pressure.",
+      },
+      {
+        q: "Can I buy a magic eraser on Amazon or Flipkart?",
+        a: "Yes. Many brands sell melamine sponges on Amazon, Flipkart and quick-commerce apps. Check the number of pieces, the size in cm, the delivery charge and the return terms before you order.",
+      },
+      {
+        q: "Which magic eraser is best for walls?",
+        a: "A plain white melamine block, used damp with clean water. Test a hidden spot first and use light pressure. Keep it off glossy enamel and chalky distemper.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-remove-holi-colour",
+    title: "How to Remove Holi Colour from Walls, Floors and Tiles",
+    metaTitle: "How to Remove Holi Colour from Walls and Floors",
+    cardTitle: "Remove Holi colour from walls and floors",
+    cover: {
+      src: "/images/uses/guide-holi-colour.webp",
+      alt: "Pink, green and yellow Holi powder on floor tiles and a painted wall, with a white sponge, brush and bucket",
+    },
+    description:
+      "Get gulal and wet Holi colour off floor tiles, marble, painted walls and furniture. Brush off dry powder first, then clean surface by surface.",
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    readMinutes: 7,
+    answer:
+      "Sweep or vacuum dry gulal before using any water, because water spreads the dye. Then wipe tiles with a mild detergent solution, rinse and dry. On washable painted walls, try a barely damp cloth and then a spot-tested damp magic eraser for leftover marks. Keep acids off marble and never use melamine foam on skin.",
+    worksOn: [
+      "Glazed ceramic and vitrified tiles",
+      "Spot-tested washable wall paint",
+      "Plastic chairs and matte switch plates",
+    ],
+    avoidOn: ["Skin and hair", "Polished marble and granite", "Polished wood and glossy furniture"],
+    related: ["how-to-remove-stains-from-walls", "how-to-clean-bathroom-tiles", "how-to-clean-switch-board"],
+    body: () => (
+      <>
+        <h2>What you need</h2>
+        <ul>
+          <li>A soft broom or a vacuum cleaner for dry powder</li>
+          <li>A bucket of water with a little mild dish soap or your usual floor cleaner</li>
+          <li>Two soft cloths or a mop, one for washing and one for drying</li>
+          <li>Rubber gloves, because some colours stain hands</li>
+          <li>A small piece of the {magicSpongeLink} for leftover marks on suitable surfaces</li>
+        </ul>
+        <p>
+          Clean the same day if you can. Fresh colour usually comes off more easily than colour that has dried in the
+          sun or been walked into the floor.
+        </p>
+
+        <h2>Step 1: remove dry gulal before using water</h2>
+        <p>
+          Dry gulal is a powder, and water turns it into a dye that spreads into grout, paint and fabric. Sweep it up
+          gently with a soft broom, or vacuum it. On walls and furniture, brush it off with a dry cloth or a soft brush.
+          Shake doormats and cushion covers outside. Only start wet cleaning once the loose powder is gone.
+        </p>
+
+        <h2>Floor tiles</h2>
+        <ol>
+          <li>Mop with water and a little mild dish soap or floor cleaner, working in small sections.</li>
+          <li>Change the water as soon as it looks coloured, so you don&apos;t spread the dye around.</li>
+          <li>Rinse with clean water and dry the floor with a cloth.</li>
+          <li>
+            For a faint tint left on glazed ceramic or vitrified tiles, test a damp magic eraser on a hidden tile first.
+            If the finish looks the same, use light pressure on the mark and rinse.
+          </li>
+        </ol>
+        <p>
+          Colour often settles in grout lines. Use a soft brush with your mild cleaner. Avoid wire brushes, which wear
+          grout away. Our <Link href="/guides/how-to-clean-bathroom-tiles">tile and grout guide</Link> has more on
+          grout.
+        </p>
+
+        <h2>Marble and natural stone floors</h2>
+        <p>
+          Marble, granite and kota stone need extra care. Keep vinegar, lemon and other acidic cleaners off them,
+          because acids can etch the surface. Sweep the dry powder first, then wipe with clean water and a cleaner made
+          for stone, and dry. Skip the magic eraser on polished stone, as it can dull the shine. If a deep stain stays
+          on light marble, ask a stone polishing professional rather than scrubbing harder.
+        </p>
+
+        <h2>Painted walls</h2>
+        <p>
+          Brush off dry colour with a soft dry cloth first. Then check what paint you have. On washable emulsion, wipe
+          with a barely damp cloth. For marks that remain, test a damp magic eraser in a hidden spot, let it dry and
+          compare. If the paint looks unchanged, use the corner of the sponge with light pressure.
+        </p>
+        <p>
+          On chalky distemper, stick to dry brushing. Water can lift this paint along with the colour, so a touch-up may
+          be the better fix. Read our{" "}
+          <Link href="/guides/how-to-remove-stains-from-walls">guide to removing stains from painted walls</Link> for
+          each paint type. For exterior walls, follow the paint maker&apos;s cleaning advice.
+        </p>
+
+        <h2>Doors, switch boards and furniture</h2>
+        <ul>
+          <li>
+            <strong>Switch boards:</strong> switch off the circuit at the MCB, brush off the powder and use a barely
+            damp sponge on the plastic only, away from socket holes. See{" "}
+            <Link href="/guides/how-to-clean-switch-board">how to clean a switch board safely</Link>.
+          </li>
+          <li>
+            <strong>Plastic chairs and tables:</strong> wash with soapy water, rinse and dry. Try a damp magic eraser on
+            leftover tint on matte plastic after a test.
+          </li>
+          <li>
+            <strong>Polished wood and laminate:</strong> wipe with a soft, barely damp cloth and dry straight away. Keep
+            melamine foam off polished and glossy finishes.
+          </li>
+          <li>
+            <strong>Painted doors:</strong> treat them like walls. Check the finish, test first and use light pressure.
+          </li>
+        </ul>
+
+        <h2>Clothes and fabric</h2>
+        <p>
+          Shake off dry colour outside first. Rinse the stained area from the back with cold water, then wash the item
+          on its own, following the care label. Hot water can set some dyes, so start cold. Check the stain before
+          drying, because heat from the sun or a dryer can make it harder to remove.
+        </p>
+
+        <h2>Skin and hair: no magic eraser</h2>
+        <p>
+          Never use a magic eraser or any melamine foam on skin. It is an abrasive and can hurt it. Wash with a mild
+          soap and lukewarm water, and don&apos;t scrub hard. Oiling skin and hair before you play helps colour wash off
+          later. If your skin or eyes feel irritated, rinse with clean water and see a doctor.
+        </p>
+
+        <h2>Before next Holi: make the clean-up easier</h2>
+        <ul>
+          <li>Play outdoors where you can, and keep a doormat and a bucket of water at the door.</li>
+          <li>Cover sofas and chairs near the entrance with old sheets.</li>
+          <li>Put masking tape over switch boards near the play area.</li>
+          <li>Keep a dry broom handy so powder gets swept before anyone mops.</li>
+        </ul>
+      </>
+    ),
+    faqs: [
+      {
+        q: "How do I remove Holi colour from floor tiles?",
+        a: "Sweep or vacuum the dry powder first. Then mop with water and a little mild detergent, changing the water often, rinse and dry. For a faint tint on glazed tiles, try a damp magic eraser after a hidden test.",
+      },
+      {
+        q: "How do I get Holi colour off a wall without damaging the paint?",
+        a: "Brush off dry colour with a soft cloth first. On washable paint, wipe with a barely damp cloth, then test a damp magic eraser in a hidden spot for marks that remain. On chalky distemper, dry brushing and a touch-up are safer.",
+      },
+      {
+        q: "Can I use a magic eraser to remove Holi colour from skin?",
+        a: "No. Melamine foam is abrasive and must never be used on skin. Wash with mild soap and lukewarm water instead, and see a doctor if your skin feels irritated.",
+      },
+      {
+        q: "Will vinegar or lemon remove Holi colour from marble?",
+        a: "Don't use them on marble. Acids like vinegar and lemon can etch marble and other natural stone. Use clean water and a cleaner made for stone, and ask a professional about a deep stain.",
+      },
+      {
+        q: "How do I remove dried Holi colour?",
+        a: "Brush off whatever is loose, then clean with mild soapy water. Dried colour may need a few gentle passes. Stop if the surface starts to change, and consider a touch-up on walls.",
       },
     ],
   },
