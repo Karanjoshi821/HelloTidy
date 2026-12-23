@@ -3,7 +3,7 @@ import { product } from "@/config/products";
 import { siteConfig, whatsappLink } from "@/config/site";
 
 export function BuyingGuide() {
-  const whatsapp = whatsappLink("Hi, I have a question about the magic cleaning sponge.");
+  const whatsapp = whatsappLink("Hi, I have a question about the magic eraser sponge.");
   return (
     <aside className="mt-5 rounded-2xl border border-line p-4 text-sm" aria-label="Before you order">
       <h2 className="font-bold">Is it right for your home?</h2>

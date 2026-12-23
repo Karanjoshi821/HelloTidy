@@ -8,7 +8,7 @@
  */
 
 export type EmailItem = {
-  /** Product name, e.g. "Magic Cleaning Sponge". */
+  /** Product name, e.g. "Magic Eraser Sponge". */
   product: string;
   /** Pack name, e.g. "Starter Pack". */
   pack: string;

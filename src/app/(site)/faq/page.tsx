@@ -10,7 +10,7 @@ import { faqJsonLd } from "@/lib/seo";
 
 const title = "FAQ: Magic Eraser Sponge, Delivery & Payments";
 const description =
-  "Answers about how magic cleaning sponges work, where to use them, delivery times, payment, cancellations and refunds.";
+  "Answers about how magic eraser sponges work, where to use them, delivery times, payment, cancellations and refunds.";
 const path = "/faq";
 
 export const metadata: Metadata = {

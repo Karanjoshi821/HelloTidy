@@ -7,7 +7,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
 
 const title = "Contact Us";
-const description = `Questions about your order or our magic cleaning sponges? Reach ${siteConfig.name} on WhatsApp, phone or email.`;
+const description = `Questions about your order or our magic eraser sponges? Reach ${siteConfig.name} on WhatsApp, phone or email.`;
 const path = "/contact";
 
 export const metadata: Metadata = {

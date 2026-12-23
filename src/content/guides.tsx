@@ -29,22 +29,30 @@ export type Guide = {
   faqs?: Faq[];
 };
 
-const productLink = <Link href={`/products/${product.slug}`}>Hello Tidy magic cleaning sponge</Link>;
+/*
+ * Links to the product page. The anchor text rotates between the names people
+ * search for (magic eraser sponge, magic sponge, melamine sponge) so the page
+ * is tied to all of them.
+ */
+const productHref = `/products/${product.slug}`;
+const productLink = <Link href={productHref}>Hello Tidy magic eraser sponge</Link>;
+const magicSpongeLink = <Link href={productHref}>Hello Tidy magic sponge</Link>;
+const melamineSpongeLink = <Link href={productHref}>Hello Tidy melamine sponge</Link>;
 
 export const guides: Guide[] = [
   {
     slug: "how-to-remove-crayon-from-walls",
     title: "How to Remove Crayon, Pencil and Pen Marks from Walls",
-    metaTitle: "How to Remove Crayon, Pencil & Pen from Walls",
+    metaTitle: "How to Remove Pencil & Crayon Marks from Walls",
     cardTitle: "Remove crayon, pencil & pen from walls",
     cover: { src: "/images/uses/walls.webp", alt: "Crayon marks being wiped off a wall with a magic sponge" },
     description:
-      "Remove crayon, pencil and pen marks from painted walls with a damp magic eraser. Learn how to spot-test the paint and when to stop rubbing.",
+      "Remove pencil, pen and crayon marks from painted walls with a damp magic eraser and water. How to spot-test the paint first and when to stop rubbing.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 7,
     answer:
-      "For crayon, pencil or pen marks on washable painted walls, try a damp magic eraser and a light touch. Test a hidden spot first, then use the corner of the sponge on the mark and wipe with a soft cloth. Stop if paint colour comes off on the sponge or the finish changes.",
+      "For pencil, pen or crayon marks on washable painted walls, try a damp magic eraser and a light touch. Test a hidden spot first, then use the corner of the sponge on the mark and wipe with a soft cloth. Stop if paint colour comes off on the sponge or the finish changes.",
     worksOn: ["Washable matte emulsion after a spot test", "Crayon, pencil and light pen marks"],
     avoidOn: ["Glossy enamel", "Chalky distemper", "Delicate wallpaper"],
     related: ["how-to-remove-stains-from-walls", "how-to-use-magic-eraser-sponge"],
@@ -74,7 +82,8 @@ export const guides: Guide[] = [
         </ol>
         <p>
           For scuffs, food splashes and other marks, see our{" "}
-          <Link href="/guides/how-to-remove-stains-from-walls">guide to cleaning stains on painted walls</Link>.
+          <Link href="/guides/how-to-remove-stains-from-walls">guide to cleaning stains on painted walls</Link>. Packs
+          for this job are on our <Link href="/magic-eraser-for-walls">magic eraser for walls</Link> page.
         </p>
 
         <h2>Crayon marks</h2>
@@ -394,19 +403,19 @@ export const guides: Guide[] = [
   {
     slug: "how-to-clean-switch-board",
     title: "How to Clean a Switch Board Safely at Home",
-    metaTitle: "How to Clean a Switch Board Safely at Home",
+    metaTitle: "How to Clean a Switch Board: Remove Black Marks",
     cardTitle: "Clean a switch board safely",
     cover: {
       src: "/images/uses/guide-switch-board.webp",
       alt: "White modular switch board on a sage wall with a white sponge on the shelf below",
     },
     description:
-      "Learn how to clean a switch board safely, lift black finger marks from plastic and tell surface dirt from yellowing that may stay.",
+      "Black finger marks on your switch board? Switch off the MCB, then lift them with a barely damp sponge. Simple safety steps for Indian homes.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 6,
     answer:
-      "Switch off the circuit at the MCB before cleaning a switch board, or use the mains switch if you cannot identify the right breaker. Start with a dry cloth and use a well-squeezed, barely damp sponge only on suitable exterior plastic, away from socket holes and gaps. Wipe the board dry and wait until it is fully dry before switching the power back on.",
+      "Switch off the circuit at the MCB first, or the mains switch if you cannot find the right breaker. Wipe with a dry cloth, then use a well-squeezed, barely damp sponge only on suitable outer plastic, away from socket holes and gaps. Dry the board and wait until it is fully dry before switching the power back on.",
     worksOn: ["Intact matte plastic faceplates", "Grey or black finger marks"],
     avoidOn: ["Sockets and openings", "Glossy or printed finishes", "Loose or damaged fittings"],
     related: ["how-to-use-magic-eraser-sponge", "how-to-clean-greasy-kitchen-tiles", "how-to-remove-stains-from-walls"],
@@ -417,7 +426,7 @@ export const guides: Guide[] = [
           <li>A soft, dry microfibre cloth for dust</li>
           <li>A second clean, dry cloth to wipe the plastic afterwards</li>
           <li>Clean water in a small bowl kept away from the board</li>
-          <li>A small piece of melamine foam, such as the {productLink}, for marks on suitable plastic</li>
+          <li>A small piece of melamine foam, such as the {magicSpongeLink}, for marks on suitable plastic</li>
         </ul>
         <p>
           Check the switch maker&apos;s care instructions before using moisture or a sponge. Some fittings call for a
@@ -553,19 +562,19 @@ export const guides: Guide[] = [
   {
     slug: "how-to-clean-bathroom-tiles",
     title: "How to Clean Bathroom Tiles and Grout",
-    metaTitle: "How to Clean Bathroom Tiles and Grout",
+    metaTitle: "How to Clean Bathroom Tiles and Grout at Home",
     cardTitle: "Clean bathroom tiles and grout",
     cover: {
       src: "/images/uses/guide-bathroom-tiles.webp",
       alt: "Light ceramic bathroom tiles beside a basin with a white sponge on the counter",
     },
     description:
-      "Learn how to clean bathroom tiles and grout, lift soap scum and light hard water marks, and choose a suitable cleaner for stubborn limescale.",
+      "A simple routine to clean bathroom tiles and grout at home: weekly wipe-down, soap scum, light hard water marks, and when you need a descaler.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 7,
     answer:
-      "For weekly bathroom tile cleaning, use a soft cloth or mop and a cleaner suitable for your tiles, then rinse and dry. A damp magic eraser can help with a small patch of soap scum or light hard water film on a suitable spot-tested finish. For thick limescale, choose a descaler approved for the tile and grout, and keep acidic cleaners off marble and other natural stone.",
+      "Wipe bathroom tiles weekly with a soft cloth or mop and a suitable tile cleaner, then rinse and dry. A damp magic eraser can help with a small patch of soap scum or light hard water film after a spot test. For thick limescale, use a descaler approved for the tile and grout, and keep acids off marble and stone.",
     worksOn: [
       "Spot-tested matte ceramic or vitrified tiles",
       "Small patches of soap scum",
@@ -581,7 +590,7 @@ export const guides: Guide[] = [
           <li>A second cloth, floor wiper or squeegee for drying</li>
           <li>Clean water, a bucket and a cleaner that suits your tile and grout</li>
           <li>A soft nylon brush for sound grout</li>
-          <li>Gloves, plus a cut piece of the {productLink} if a stubborn spot passes the test</li>
+          <li>Gloves, plus a cut piece of the {magicSpongeLink} if a stubborn spot passes the test</li>
         </ul>
         <p>
           Open a window or run the exhaust fan before using a cleaner. Read the label for dilution, ventilation and
@@ -768,7 +777,10 @@ export const guides: Guide[] = [
         <ul>
           <li>Two soft microfibre cloths, one for cleaning and one for drying</li>
           <li>A bowl of clean water and, if the paint maker allows it, a mild cleaner</li>
-          <li>A small piece of the {productLink} for marks on suitable matte paint</li>
+          <li>
+            A small piece of the {productLink} for marks on suitable matte paint. Our{" "}
+            <Link href="/magic-eraser-for-walls">magic eraser for walls</Link> page covers which walls suit it.
+          </li>
           <li>A towel or dust sheet to catch drips during a larger wall cleaning job</li>
         </ul>
 
@@ -960,7 +972,7 @@ export const guides: Guide[] = [
         <ul>
           <li>A soft shoe brush and two clean, light-coloured cloths</li>
           <li>A bowl of cold water and a little mild soap for washable fabric and laces</li>
-          <li>A small piece of the {productLink} for scuffed white rubber</li>
+          <li>A small piece of the {magicSpongeLink} for scuffed white rubber</li>
           <li>Plain white paper to help the shoes hold their shape while drying</li>
           <li>Leather cleaner or a suede brush and suede eraser if your shoes need them</li>
         </ul>
@@ -1130,7 +1142,7 @@ export const guides: Guide[] = [
         <h2>What you need</h2>
         <ul>
           <li>Soft microfibre cloths and clean water for wiping, rinsing and drying</li>
-          <li>A small piece of the {productLink} for a light film on a suitable surface</li>
+          <li>A small piece of the {melamineSpongeLink} for a light film on a suitable surface</li>
           <li>A surface-approved descaler or plain white vinegar where the maker allows it</li>
           <li>A non-abrasive glass cleaner approved for your shower panel</li>
           <li>A squeegee and any gloves recommended on the cleaner label</li>
@@ -1542,19 +1554,19 @@ export const guides: Guide[] = [
   {
     slug: "magic-eraser-vs-scrub-sponge",
     title: "Magic Eraser vs Scrub Sponge for Everyday Cleaning",
-    metaTitle: "Magic Eraser vs Scrub Sponge",
+    metaTitle: "Magic Eraser vs Scrub Sponge: Which to Use When",
     cardTitle: "Magic eraser vs scrub sponge",
     cover: {
       src: "/images/uses/guide-scrub-sponge.webp",
       alt: "White melamine sponge, green kitchen scrub sponge, soft brush, metal scourer and cloth on a kitchen counter",
     },
     description:
-      "Compare a magic eraser, kitchen scrub sponge, steel wool, microfibre cloth and soft brush. Choose the right tool for dishes, tiles and scuff marks.",
+      "Magic eraser or kitchen scrub sponge? See which one to use on dishes, tiles, steel and wall marks, what each can scratch, and when a cloth is better.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 6,
     answer:
-      "Use a damp magic eraser for small scuffs and marks on suitable hard, washable surfaces. Use a kitchen scrub sponge with dish soap for utensils and greasy pans, choosing the soft side for finishes that can scratch. Reach for microfibre for dust and glass, and a soft brush for grout. Save steel wool for bare metal that the maker says can take it.",
+      "Use a damp magic eraser for small scuffs and marks on suitable hard, washable surfaces. Use a kitchen scrub sponge with dish soap for utensils and greasy pans, with the soft side on finishes that scratch. Use microfibre for dust and glass, a soft brush for grout, and steel wool only on bare metal the maker approves.",
     worksOn: ["Scuffs on spot-tested white rubber", "Marks on suitable matte plastic", "Small spots on suitable tiles"],
     avoidOn: ["Dishes and cookware", "Glossy paint and polished finishes", "Screens and spectacles"],
     related: ["how-to-clean-greasy-kitchen-tiles", "how-to-clean-stainless-steel-sink", "is-magic-eraser-safe"],
@@ -1567,7 +1579,7 @@ export const guides: Guide[] = [
           <li>A soft microfibre cloth, clean water and a dry cloth for checking the finish</li>
           <li>Dish soap and a kitchen sponge suited to your cookware for washing up</li>
           <li>A small soft nylon brush for grout that is in good condition</li>
-          <li>A piece of the {productLink} for stubborn marks on a suitable surface</li>
+          <li>A piece of the {melamineSpongeLink} for stubborn marks on a suitable surface</li>
         </ul>
         <p>
           Think of the washing up after dinner. There might be oily steel plates in the sink, a streak on the glass
@@ -1791,7 +1803,7 @@ export const guides: Guide[] = [
           <li>Mild dish soap or a kitchen degreaser labelled for your tile and grout</li>
           <li>A small soft nylon brush for sound grout lines</li>
           <li>
-            A small piece of the {productLink} for a mark that remains after washing, if the tile passes a spot test
+            A small piece of the {magicSpongeLink} for a mark that remains after washing, if the tile passes a spot test
           </li>
         </ul>
         <p>
@@ -1970,7 +1982,7 @@ export const guides: Guide[] = [
       <>
         <h2>What you need</h2>
         <ul>
-          <li>A small piece of the {productLink} and a bowl of clean water</li>
+          <li>A small piece of the {melamineSpongeLink} and a bowl of clean water</li>
           <li>A soft cloth to wipe the test patch and pick up any loose foam</li>
           <li>A dry cloth to check the finish after wiping</li>
           <li>Household cleaning gloves if your skin is sensitive during longer cleaning sessions</li>
@@ -2191,7 +2203,7 @@ export const guides: Guide[] = [
           <li>Mild dish soap, clean water and a soft sponge</li>
           <li>A clean microfibre cloth for drying the sink and its rim</li>
           <li>A little diluted white vinegar if the sink maker allows it for limescale</li>
-          <li>A small piece of the {productLink} for an isolated mark on suitable brushed steel</li>
+          <li>A small piece of the {magicSpongeLink} for an isolated mark on suitable brushed steel</li>
         </ul>
 
         <h2>How to clean a steel sink after washing up</h2>
@@ -2316,19 +2328,19 @@ export const guides: Guide[] = [
   {
     slug: "magic-eraser-on-car",
     title: "Can You Use a Magic Eraser on a Car?",
-    metaTitle: "Magic Eraser on a Car: Where to Avoid It",
+    metaTitle: "Can You Use a Magic Eraser on a Car?",
     cardTitle: "Can you use a magic eraser on a car?",
     cover: {
       src: "/images/uses/guide-magic-eraser-car.webp",
       alt: "White melamine sponge and green cloth on a matte plastic sill by an open car door",
     },
     description:
-      "Keep a magic eraser off car paint, headlights and screens. Learn how to spot-test matte interior plastic and what to use on other finishes.",
+      "Not on car paint, clear coat, headlights or screens. A damp magic eraser may help with a shoe scuff on matte interior plastic after a spot test.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 6,
     answer:
-      "Never use a magic eraser on car paint or clear coat. Keep it off glass coatings, headlights, glossy piano-black trim and touch screens, and use a maker-approved cleaner on leather seats. A damp sponge may help with a light shoe scuff on plain matte hard plastic at a door sill or kick panel, if the maker allows it and a hidden spot test goes well.",
+      "Never use a magic eraser on car paint or clear coat. Keep it off glass coatings, headlights, glossy piano-black trim and touch screens, and use a maker-approved cleaner on leather. A damp sponge may help with a light shoe scuff on plain matte hard plastic at a door sill, if the maker allows it and a spot test goes well.",
     worksOn: [
       "Light shoe scuffs on spot-tested plain matte hard plastic",
       "Maker-approved plain white rubber after a spot test",
@@ -2449,19 +2461,19 @@ export const guides: Guide[] = [
   {
     slug: "magic-eraser-on-glass",
     title: "Can You Use a Magic Eraser on Glass?",
-    metaTitle: "Magic Eraser on Glass: What Is Safe to Clean?",
+    metaTitle: "Can You Use a Magic Eraser on Glass?",
     cardTitle: "Can you use a magic eraser on glass?",
     cover: {
       src: "/images/uses/guide-magic-eraser-glass.webp",
       alt: "White melamine sponge, green microfibre cloth and squeegee beside a glass shower panel",
     },
     description:
-      "Learn when you can use a magic eraser on plain glass, what to do about shower water spots and how to protect mirrors, window film and coatings.",
+      "Yes, on plain uncoated glass for a stubborn spot, after a test. Keep it off coated shower glass, tint film, mirror edges and screens. What to use instead.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 6,
     answer:
-      "Start with a suitable glass cleaner and a clean microfibre cloth. On ordinary uncoated glass, a damp magic eraser may lift a stubborn spot without leaving visible scratches, but check the maker's advice and test a hidden area first. Keep the foam off coated shower glass, tint film, mirror edges, spectacles and screens.",
+      "Yes, on ordinary uncoated glass, for a stubborn spot that a glass cleaner leaves behind. Check the maker's advice and test a hidden area first, then use a damp magic eraser with light pressure. Keep the foam off coated shower glass, tint film, mirror edges, spectacles and screens.",
     worksOn: ["Spot-tested ordinary uncoated glass", "Small patches of stubborn surface residue"],
     avoidOn: ["Coated shower glass and tinted film", "Silvered mirror edges", "Spectacles and screens"],
     related: [
@@ -2477,7 +2489,7 @@ export const guides: Guide[] = [
           <li>A non-abrasive glass cleaner suitable for the surface</li>
           <li>Two clean microfibre cloths, one for cleaning and one for drying</li>
           <li>Clean water and a clean rubber-bladed squeegee for shower glass or a large pane</li>
-          <li>A small piece of the {productLink} for a stubborn spot on suitable uncoated glass</li>
+          <li>A small piece of the {melamineSpongeLink} for a stubborn spot on suitable uncoated glass</li>
         </ul>
         <p>
           Check the bill, care sheet or installer if you do not know what kind of glass you have. Clear shower glass can
@@ -2582,19 +2594,19 @@ export const guides: Guide[] = [
   {
     slug: "how-long-does-a-magic-eraser-last",
     title: "How Long Does a Magic Eraser Last?",
-    metaTitle: "How Long Does a Magic Eraser Last?",
+    metaTitle: "How Long Does a Magic Eraser Last? Reuse Tips",
     cardTitle: "Make a magic eraser last longer",
     cover: {
       src: "/images/uses/guide-magic-eraser-lifespan.webp",
       alt: "White melamine sponge and a smaller worn piece beside a green cloth on a kitchen counter",
     },
     description:
-      "A magic eraser wears down like a pencil eraser. Learn how to reuse it, why it crumbles and when to replace a worn piece.",
+      "Yes, a magic eraser is reusable. It wears down like a pencil eraser: see what uses it up fastest, how to make it last longer and when to replace it.",
     published: "2026-12-12",
-    updated: "2026-12-12",
+    updated: "2026-12-23",
     readMinutes: 6,
     answer:
-      "A magic eraser lasts until the foam crumbles, leaves bits behind or gets too small to grip. It wears down like a pencil eraser, so how long it lasts depends on the surface, how hard you rub and how much you clean. Reuse a piece that still holds together by rinsing it, squeezing it gently and letting it air-dry between jobs.",
+      "A magic eraser lasts until the foam crumbles, leaves bits behind or gets too small to grip. It wears down like a pencil eraser, so its life depends on the surface, how hard you rub and how much you clean. Reuse a piece that still holds together: rinse it, squeeze it gently and let it air-dry.",
     worksOn: [
       "Small scuffs on spot-tested matte plastic",
       "Marks on spot-tested white rubber",
@@ -2750,7 +2762,7 @@ export const guides: Guide[] = [
           <li>Warm water, mild dish soap and a soft sponge or microfibre cloth</li>
           <li>Clean water, a cloth for rinsing and a clean towel for drying</li>
           <li>Baking soda if you want a mild cleaning solution or need to deal with a lingering smell</li>
-          <li>An optional small piece of the {productLink} for a suitable exterior handle or panel</li>
+          <li>An optional small piece of the {magicSpongeLink} for a suitable exterior handle or panel</li>
         </ul>
 
         <h2>How to clean the inside of a fridge</h2>

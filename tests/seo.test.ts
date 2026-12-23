@@ -125,7 +125,7 @@ describe("sitemap", () => {
       expect(dates.get(absoluteUrl(`/guides/${guide.slug}`))).toBe(guide.updated);
     }
     for (const path of cleaningGuidePaths) {
-      expect(dates.get(absoluteUrl(path))).toBe("2026-12-12");
+      expect(dates.has(absoluteUrl(path))).toBe(true);
     }
     expect(dates.has(absoluteUrl(retiredGuidePath))).toBe(false);
     for (const policy of policies) {

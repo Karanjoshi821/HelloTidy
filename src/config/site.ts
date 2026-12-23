@@ -22,7 +22,7 @@ export const siteConfig = {
   legalName,
   /** Brand line: general, so it fits every future product. */
   tagline: "Say hello to a tidier home.",
-  shortDescription: "Magic cleaning sponges that erase tough stains with just water. Free delivery across India.",
+  shortDescription: "Magic eraser sponges that erase tough stains with just water. Free delivery across India.",
   url: siteUrl,
   locale: "en_IN",
   themeColor: "#0f7a3c",
@@ -79,7 +79,7 @@ export const siteConfig = {
   /** Date the policy pages were last reviewed. Update when you change them. */
   policiesUpdated: "2026-12-15",
   /** Date the storefront content was last updated. */
-  contentUpdated: "2026-12-15",
+  contentUpdated: "2026-12-23",
   indexNowKey: "1ae1c5015d04e220eceb574915d62996",
 } as const;
 

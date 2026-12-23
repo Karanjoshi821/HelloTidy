@@ -33,7 +33,7 @@ function tag(name: string, value: string | number): string {
 
 function item(pack: Pack, flavor: FeedFlavor): string {
   const [main, ...more] = product.images;
-  const title = `${product.name}, ${pack.name} (${pack.count} sponges)`.slice(0, 150);
+  const title = `${product.name} (Melamine Foam), ${pack.name} (${pack.count} sponges)`.slice(0, 150);
   const description = `${product.description} ${product.highlights.join(". ")}.`.slice(0, 5000);
   const availability =
     flavor === "google" ? (pack.available ? "in_stock" : "out_of_stock") : pack.available ? "in stock" : "out of stock";

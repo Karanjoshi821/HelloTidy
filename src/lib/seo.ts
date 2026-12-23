@@ -100,6 +100,7 @@ export function productJsonLd(storefront: Storefront, reviews: Review[]) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    alternateName: [...product.alsoKnownAs],
     description: product.description,
     category: product.category,
     brand: { "@type": "Organization", "@id": organizationId, name: siteConfig.name },

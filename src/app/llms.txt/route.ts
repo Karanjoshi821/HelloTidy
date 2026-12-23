@@ -36,6 +36,8 @@ Last updated: ${siteConfig.contentUpdated}
 ## Product facts
 [${product.name}](${absoluteUrl(productPath)})
 
+Also called: ${product.alsoKnownAs.join(", ")}. All names mean the same melamine foam sponge.
+
 ${product.specs.map(({ label, value }) => `- ${label}: ${value}`).join("\n")}
 
 ${product.description}

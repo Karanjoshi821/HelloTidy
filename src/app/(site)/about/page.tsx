@@ -8,7 +8,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
 
 const title = "About Us";
-const description = `${siteConfig.name} makes cleaning simpler: magic cleaning sponges that remove tough stains with just water.`;
+const description = `${siteConfig.name} makes cleaning simpler: magic eraser sponges that remove tough stains with just water.`;
 const path = "/about";
 
 export const metadata: Metadata = {

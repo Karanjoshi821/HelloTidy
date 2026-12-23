@@ -39,7 +39,7 @@ export function PackSection({ codEnabled }: Pick<Storefront, "codEnabled">) {
               <div className="absolute inset-8 rounded-full bg-brand/40 blur-3xl" aria-hidden="true" />
               <Image
                 src={product.cutout.src}
-                alt="A stack of Hello Tidy magic cleaning sponges"
+                alt="A stack of Hello Tidy magic eraser sponges"
                 width={product.cutout.width}
                 height={product.cutout.height}
                 sizes="384px"

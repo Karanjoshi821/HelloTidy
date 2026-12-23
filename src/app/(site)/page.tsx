@@ -77,7 +77,7 @@ export default async function HomePage() {
         <Container className="grid items-center gap-8 py-10 sm:py-14 md:grid-cols-2 lg:gap-12 lg:py-20">
           <div>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand shadow-card">
-              <Sparkles className="size-4" /> Magic cleaning sponge
+              <Sparkles className="size-4" /> Magic eraser sponge
             </p>
             <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
               Erase tough stains. <span className="text-brand">With just water.</span>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, HandCoins, RefreshCcw, Truck } from "lucide-react";
-import { orderFaqs, productFaqs } from "@/config/faq";
+import { orderFaqs, priceFaq, productFaqs } from "@/config/faq";
 import { product, spongeSize, useCaseLandings } from "@/config/products";
 import { displayedReviews, genuineReviews } from "@/config/reviews";
 import { displayedVideoReviews } from "@/config/video-reviews";
@@ -28,6 +28,7 @@ import {
   FaqList,
   FinalCta,
   HowItWorks,
+  PackGuideTable,
   SpecsTable,
   TrustStrip,
   UseCases,
@@ -54,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const sizes = packSizesLabel(storefront);
   const from = lowestPrice(storefront);
   const title = sizes ? `${pageTitle}: Packs of ${sizes}` : pageTitle;
-  const description = `Magic eraser sponge (melamine foam) that lifts crayon, scuffs and grime with just water.${from !== null ? ` Packs from ${formatPaise(from)},` : ""} free delivery across India.${storefront.codEnabled ? " COD available." : ""}`;
+  const description = `Magic eraser sponge, also called a magic sponge or melamine sponge, that lifts crayon, scuffs and grime with just water.${from !== null ? ` Packs from ${formatPaise(from)},` : ""} free delivery across India.${storefront.codEnabled ? " COD available." : ""}`;
   return {
     title,
     description,
@@ -68,7 +69,8 @@ export default async function ProductPage() {
   const onlinePayments = isRazorpayEnabled();
   const storefront = await getStorefront();
   const each = lowestPerPiece(storefront);
-  const faqs = [...productFaqs, ...orderFaqs({ ...storefront, onlinePayments })];
+  const price = priceFaq(storefront.packs);
+  const faqs = [...productFaqs, ...(price ? [price] : []), ...orderFaqs({ ...storefront, onlinePayments })];
   const codCharge = storefront.codFee > 0 ? ` (+${formatPaise(storefront.codFee)} COD charge)` : "";
 
   return (
@@ -270,6 +272,47 @@ export default async function ProductPage() {
         </div>
         <div className="mx-auto mt-8 max-w-3xl">
           <AvoidList />
+        </div>
+      </Section>
+
+      <Section id="names" className="bg-surface">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="mb-4 text-2xl font-extrabold tracking-tight text-balance">
+              Magic sponge, melamine sponge, magic eraser: the same thing
+            </h2>
+            <div className="space-y-4 text-ink-soft">
+              <p>
+                These are different names for one product: a block of white melamine foam that you wet and rub on a
+                mark. In India it is often sold as a magic sponge or magic cleaning sponge. The name magic eraser is
+                best known from Mr. Clean&apos;s Magic Eraser.
+              </p>
+              <p>
+                The Hello Tidy magic eraser sponge is plain melamine foam, {spongeSize} each. It needs only water: the
+                hard, fine foam lifts marks by gentle abrasion, like a pencil eraser. That is also why it wears down
+                with use and can dull glossy finishes, so test a hidden spot first.
+              </p>
+              <p>
+                New to it? Read{" "}
+                <Link
+                  href="/guides/what-is-a-magic-eraser"
+                  className="font-semibold text-brand underline underline-offset-2"
+                >
+                  what a magic eraser is and how it works
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+          {storefront.packs.length > 0 && (
+            <div>
+              <h2 className="mb-4 text-2xl font-extrabold tracking-tight">Which pack do I need?</h2>
+              <PackGuideTable packs={storefront.packs} />
+              <p className="mt-3 text-sm text-muted">
+                Prices include free delivery across India. Bigger packs cost less per sponge.
+              </p>
+            </div>
+          )}
         </div>
       </Section>
 

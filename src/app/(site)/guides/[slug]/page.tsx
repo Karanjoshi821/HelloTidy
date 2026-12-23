@@ -142,7 +142,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
       <aside className="mt-12 grid items-center gap-6 rounded-3xl bg-brand-soft p-6 sm:grid-cols-[160px_1fr] sm:p-8">
         <Image
           src={product.cutout.src}
-          alt="A stack of Hello Tidy magic cleaning sponges"
+          alt="A stack of Hello Tidy magic eraser sponges"
           width={product.cutout.width}
           height={product.cutout.height}
           sizes="160px"
@@ -155,7 +155,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
             {storefront.codEnabled ? " · Cash on Delivery" : ""}
           </p>
           <LinkButton href={`/products/${product.slug}`} className="mt-4">
-            Shop now <ArrowRight className="size-4" />
+            Shop magic eraser sponges <ArrowRight className="size-4" />
           </LinkButton>
         </div>
       </aside>

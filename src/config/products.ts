@@ -35,8 +35,10 @@ export const useCaseLandings = {
 
 export const product = {
   slug: "magic-eraser-sponge",
-  name: "Hello Tidy Magic Cleaning Sponge",
-  shortName: "Magic Cleaning Sponge",
+  name: "Hello Tidy Magic Eraser Sponge",
+  shortName: "Magic Eraser Sponge",
+  /** Other names shoppers search for the same product (schema alternateName, llms.txt, product page). */
+  alsoKnownAs: ["magic sponge", "melamine sponge", "melamine foam sponge", "magic eraser", "magic cleaning sponge"],
   /** Product line (Hindi: "Erase stains. With just water."). */
   tagline: "Daag mitao. Bas paani se.",
   subtitle: "Melamine foam magic eraser sponge that erases tough stains with just water",
@@ -51,7 +53,7 @@ export const product = {
   images: [
     {
       src: "/images/product/product-stack.webp",
-      alt: "A stack of white Hello Tidy melamine magic cleaning sponges",
+      alt: "A stack of white Hello Tidy melamine magic eraser sponges",
       width: 1024,
       height: 1024,
     },

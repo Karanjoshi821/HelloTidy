@@ -17,7 +17,7 @@ import { siteConfig } from "@/config/site";
 import type { Faq } from "@/config/faq";
 import { ForestDecor, forestBand } from "@/components/ui/forest-band";
 import { getStorefront } from "@/lib/catalog/storefront";
-import { lowestPerPiece } from "@/lib/catalog/types";
+import { lowestPerPiece, perPiece, type Pack } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
 import { isRazorpayEnabled } from "@/lib/payments/razorpay";
 import { cn } from "@/lib/utils";
@@ -195,6 +195,48 @@ export function SpecsTable() {
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * "Which pack do I need?": every visible pack with its live price and price
+ * per sponge, as a plain table that search engines and AI answers can quote.
+ */
+export function PackGuideTable({ packs }: { packs: Pack[] }) {
+  const sorted = [...packs].sort((a, b) => a.count - b.count);
+  return (
+    <div className="overflow-hidden rounded-3xl border border-line bg-white">
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">Hello Tidy magic eraser sponge packs, prices and price per sponge</caption>
+        <thead>
+          <tr className="border-b border-line bg-surface">
+            <th scope="col" className="px-4 py-3 font-bold sm:px-5">
+              Pack
+            </th>
+            <th scope="col" className="px-4 py-3 font-bold sm:px-5">
+              Price
+            </th>
+            <th scope="col" className="px-4 py-3 font-bold sm:px-5">
+              Per sponge
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {sorted.map((p) => (
+            <tr key={p.id}>
+              <th scope="row" className="px-4 py-3 align-top font-normal sm:px-5">
+                <span className="block font-semibold">
+                  {p.name}, {p.count} sponges
+                </span>
+                <span className="block text-muted">{p.available ? p.blurb : "Out of stock"}</span>
+              </th>
+              <td className="px-4 py-3 align-top font-semibold sm:px-5">{formatPaise(p.price)}</td>
+              <td className="px-4 py-3 align-top text-muted sm:px-5">about {formatPaise(perPiece(p))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

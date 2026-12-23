@@ -1,3 +1,4 @@
+import { perPiece, type Pack } from "@/lib/catalog/types";
 import { formatPaise } from "@/lib/money";
 import { spongeSize } from "./products";
 import { siteConfig } from "./site";
@@ -6,7 +7,7 @@ export type Faq = { q: string; a: string };
 
 export const productFaqs: Faq[] = [
   {
-    q: "How does a magic cleaning sponge work?",
+    q: "How does a magic eraser sponge work?",
     a: "It is made of melamine foam, which has a micro-fine, hard structure. When wet, it acts like a very soft eraser and lifts stains off the surface by gentle abrasion. That is why it works with just water.",
   },
   {
@@ -26,6 +27,10 @@ export const productFaqs: Faq[] = [
     a: "Yes. Magic eraser and magic sponge are common names for a melamine foam cleaning sponge. The fine foam lifts marks with water and light pressure.",
   },
   {
+    q: "Is it the same as a Mr. Clean Magic Eraser?",
+    a: "It is the same kind of product. Mr. Clean Magic Eraser is a brand of melamine foam sponge, and the Hello Tidy sponge is plain melamine foam too, so you use it the same way: wet it, rub lightly and wipe. Hello Tidy is a separate brand and is not connected with Mr. Clean.",
+  },
+  {
     q: "How many uses do I get from one sponge?",
     a: "It depends on the job. The foam wears down like a pencil eraser. A few small marks use less foam than a big cleaning job, and rough surfaces wear it down faster. Rinse and reuse it while it still holds together.",
   },
@@ -38,6 +43,23 @@ export const productFaqs: Faq[] = [
     a: "Use it for cleaning only and store it out of reach of children and pets. It is not a toy and must not be chewed or swallowed.",
   },
 ];
+
+/**
+ * "How much does a magic sponge cost?", quoted from the live packs so the
+ * answer never shows an old price. Null when no pack is on sale.
+ */
+export function priceFaq(packs: Pack[]): Faq | null {
+  const onSale = packs.filter((p) => p.available).sort((a, b) => a.count - b.count);
+  const small = onSale[0];
+  const big = onSale[onSale.length - 1];
+  if (!small || !big) return null;
+  const each = (p: Pack) => formatPaise(perPiece(p));
+  const a =
+    small === big
+      ? `The ${small.name} has ${small.count} sponges for ${formatPaise(small.price)}, about ${each(small)} per sponge. Delivery is free across India.`
+      : `It depends on the pack. The ${small.count}-sponge ${small.name} costs ${formatPaise(small.price)}, about ${each(small)} per sponge, and the ${big.count}-sponge ${big.name} costs ${formatPaise(big.price)}, about ${each(big)} per sponge. Bigger packs cost less per sponge, and delivery is free across India.`;
+  return { q: "How much does a magic sponge cost in India?", a };
+}
 
 /** Live settings the order FAQs quote: COD fee and limit (paise) from the database, and whether online payment is on. */
 export type OrderFaqSettings = {

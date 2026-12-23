@@ -10,7 +10,7 @@ export const contentType = "image/png";
 export default async function Image() {
   const sizes = packSizesLabel(await getStorefront());
   return renderOg({
-    eyebrow: sizes ? `Packs of ${sizes}` : "Magic cleaning sponge",
+    eyebrow: sizes ? `Packs of ${sizes}` : "Magic eraser sponge",
     title: "Magic eraser sponges that actually work",
     subtitle: "Melamine foam. Just wet, rub and wipe.",
   });
