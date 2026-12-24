@@ -67,6 +67,18 @@ describe("invoice", () => {
     expect(pdf.toString("latin1").match(/\/Type \/Page\b/g)).toHaveLength(1);
   });
 
+  it("draws the logo and the signature on every invoice, whatever its status", async () => {
+    for (const o of [
+      order(),
+      order({ paymentMethod: "prepaid", paymentStatus: "paid" }),
+      order({ status: "cancelled" }),
+    ]) {
+      const pdf = (await renderInvoicePdf(buildInvoice(o))).toString("latin1");
+      // Each transparent PNG becomes an image plus its alpha mask.
+      expect(pdf.match(/\/SMask \d+ 0 R/g)).toHaveLength(2);
+    }
+  });
+
   it("names the file after the order", () => {
     expect(invoiceFileName("HT-CWYZRT")).toBe("Invoice-HT-CWYZRT.pdf");
   });

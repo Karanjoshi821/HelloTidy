@@ -65,8 +65,7 @@ describe("shiprocketOrderPayload", () => {
   });
 
   it("charges the customer exactly our order total", () => {
-    const srTotal =
-      payload.sub_total + payload.shipping_charges + payload.transaction_charges - payload.total_discount;
+    const srTotal = payload.sub_total + payload.shipping_charges + payload.transaction_charges - payload.total_discount;
     expect(srTotal).toBeCloseTo(order.total / 100, 2);
     const itemsTotal = payload.order_items.reduce((s, i) => s + i.selling_price * i.units, 0);
     expect(itemsTotal).toBeCloseTo(payload.sub_total, 2);
@@ -84,7 +83,35 @@ describe("shiprocketOrderPayload", () => {
       billing_phone: "9812345670",
       payment_method: "COD",
       weight: 0.7,
+      length: 20,
+      breadth: 15,
+      height: 8,
     });
+  });
+
+  it("declares the Mega Pack's bigger box, stacked when there is more in the parcel", () => {
+    const size = (items: Array<{ packId: string; qty: number }>) => {
+      const p = shiprocketOrderPayload(
+        { ...order, items: items.map((i) => ({ ...order.items[0]!, ...i })) },
+        {
+          pickupLocation: "warehouse",
+          weightGramsByPack: new Map([
+            ["pack-25", 500],
+            ["pack-50", 1500],
+          ]),
+          fallbackEmail: "support@hellotidy.in",
+        },
+      );
+      return [p.length, p.breadth, p.height, p.weight];
+    };
+    expect(size([{ packId: "pack-50", qty: 1 }])).toEqual([20, 20, 17, 1.5]);
+    expect(size([{ packId: "pack-50", qty: 2 }])).toEqual([20, 20, 34, 3]);
+    expect(
+      size([
+        { packId: "pack-50", qty: 1 },
+        { packId: "pack-25", qty: 1 },
+      ]),
+    ).toEqual([20, 20, 25, 2]);
   });
 });
 
@@ -145,7 +172,8 @@ describe("shiprocketConfig", () => {
 
   async function load(env: Record<string, string>) {
     vi.resetModules();
-    for (const [k, v] of Object.entries({ ...base, VERCEL_ENV: "", SHIPROCKET_SYNC_ORDERS: "", ...env })) vi.stubEnv(k, v);
+    for (const [k, v] of Object.entries({ ...base, VERCEL_ENV: "", SHIPROCKET_SYNC_ORDERS: "", ...env }))
+      vi.stubEnv(k, v);
     return (await import("@/lib/env")).shiprocketConfig();
   }
 

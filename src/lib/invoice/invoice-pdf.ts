@@ -7,7 +7,7 @@ import type { Invoice } from "./invoice";
 /**
  * The A4 invoice PDF, adapted from the Skelmet project's invoice layout
  * without its GST tax tables. Noto Sans is embedded because the PDF
- * standard fonts have no rupee sign. The fonts and logo live in
+ * standard fonts have no rupee sign. The fonts, logo and signature live in
  * assets/invoice; next.config.ts traces them into the invoice routes.
  */
 
@@ -15,6 +15,7 @@ const ASSETS = path.join(process.cwd(), "assets", "invoice");
 const FONT = path.join(ASSETS, "NotoSans-Regular.ttf");
 const BOLD = path.join(ASSETS, "NotoSans-Bold.ttf");
 const LOGO = path.join(ASSETS, "logo.png");
+const SIGNATURE = path.join(ASSETS, "signature.png");
 
 const INK = "#111114";
 const DIM = "#5b5b66";
@@ -189,9 +190,12 @@ export function renderInvoicePdf(inv: Invoice): Promise<Buffer> {
     : "We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct. The seller is not registered under GST, so no GST is charged.";
   text("Declaration", X0 + 6, footTop, { size: 7.5, bold: true });
   const declBottom = text(declaration, X0 + 6, footTop + 11, { w: SIGN - X0 - 16, size: 7.2 });
-  const signBottom = Math.max(declBottom + 8, footTop + 58);
+  const signBottom = Math.max(declBottom + 8, footTop + 70);
   doc.rect(SIGN, footTop - 4, X1 - SIGN, signBottom - footTop + 4).stroke();
   text(`for ${siteConfig.name}`, SIGN + 6, footTop + 1, { w: X1 - SIGN - 12, size: 8, bold: true, align: "right" });
+  // The brand signature sits between the two lines, against the right edge.
+  const signW = 122;
+  doc.image(SIGNATURE, X1 - 8 - signW, footTop + 15, { width: signW });
   text("Authorised Signatory", SIGN + 6, signBottom - 14, { w: X1 - SIGN - 12, size: 7.5, align: "right" });
 
   doc.rect(X0, top, W, signBottom - top).stroke();
@@ -204,7 +208,7 @@ export function renderInvoicePdf(inv: Invoice): Promise<Buffer> {
     signBottom + 24,
     { w: W, size: 7.5, color: DIM, align: "center" },
   );
-  text("This is a Computer Generated Invoice and needs no signature.", X0, signBottom + 36, {
+  text("This is a computer generated invoice.", X0, signBottom + 36, {
     w: W,
     size: 7,
     color: DIM,
