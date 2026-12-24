@@ -843,7 +843,7 @@ async function main() {
     await m.selectOption('select[name="state"]', "Delhi");
     await m.fill('input[name="address1"]', "House 2, Connaught Place");
     await m.evaluate(() => {
-      (document.querySelector('input[name="company"]') as HTMLInputElement).value = "spam co";
+      (document.querySelector('input[name="leaveEmpty"]') as HTMLInputElement).value = "spam co";
     });
     await m.getByRole("button", { name: /Place order/ }).click();
     await m.waitForTimeout(1500);

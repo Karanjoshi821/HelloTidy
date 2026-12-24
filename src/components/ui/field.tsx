@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { cn } from "@/lib/utils";
 
 export const inputClasses =
@@ -75,13 +76,29 @@ export function TextArea({
   );
 }
 
-/** Off-screen field that only bots fill in. */
+/**
+ * Off-screen field that only bots fill in. The name and label must not look
+ * like any part of an address: this was once "Company", and Chrome's autofill
+ * filled it for business customers, whose orders were then refused. Chrome
+ * ignores autoComplete="off" on addresses; the data attributes are for
+ * password managers.
+ */
 export function Honeypot() {
   return (
     <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
       <label>
-        Company
-        <input type="text" name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+        Leave this empty
+        <input
+          type="text"
+          name={HONEYPOT_FIELD}
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+          data-1p-ignore
+          data-lpignore="true"
+          data-bwignore
+          data-form-type="other"
+        />
       </label>
     </div>
   );

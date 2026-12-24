@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { createContactMessage, TOPIC_LABELS } from "@/lib/contact/service";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { notifyNewMessage } from "@/lib/notify";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { getRequestContext } from "@/lib/security/request";
@@ -18,7 +19,7 @@ export async function sendContactAction(_prev: ContactState, formData: FormData)
     topic: formData.get("topic"),
     orderNumber: formData.get("orderNumber") ?? undefined,
     message: formData.get("message"),
-    company: formData.get("company") ?? undefined,
+    [HONEYPOT_FIELD]: formData.get(HONEYPOT_FIELD) ?? undefined,
   });
   if (!parsed.success) {
     return { status: "error", message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };

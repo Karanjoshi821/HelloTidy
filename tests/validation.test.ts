@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { matchState, normalizeIndianMobile } from "@/lib/india";
 import { checkoutSchema, contactSchema, trackSchema } from "@/lib/validation";
 
@@ -15,7 +16,7 @@ const validCheckout = {
   city: "Pune",
   state: "Maharashtra" as const,
   pincode: "411001",
-  company: "",
+  [HONEYPOT_FIELD]: "",
 };
 
 describe("normalizeIndianMobile", () => {
@@ -60,7 +61,24 @@ describe("checkoutSchema", () => {
   });
 
   it("rejects the honeypot when filled", () => {
-    expect(checkoutSchema.safeParse({ ...validCheckout, company: "Spam Inc" }).success).toBe(false);
+    expect(checkoutSchema.safeParse({ ...validCheckout, [HONEYPOT_FIELD]: "Spam Inc" }).success).toBe(false);
+  });
+
+  it("names the honeypot so browser autofill leaves it alone", () => {
+    // Chrome matches these words in an input's name. "company" once cost a business customer their order.
+    expect(HONEYPOT_FIELD).not.toMatch(
+      /company|business|organi[sz]ation|name|mail|phone|mobile|fax|address|street|city|state|zip|pin|postal|country|url|web/i,
+    );
+  });
+
+  it("drops bad reporting data instead of refusing the order", () => {
+    const parsed = checkoutSchema.parse({
+      ...validCheckout,
+      attribution: { utmSource: "x".repeat(500) },
+      visitId: "not-a-uuid",
+    });
+    expect(parsed.attribution).toBeUndefined();
+    expect(parsed.visitId).toBeUndefined();
   });
 
   it("rejects absurd quantities", () => {

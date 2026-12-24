@@ -59,6 +59,7 @@ import { loadRazorpay, openRazorpay } from "@/lib/payments/razorpay-client";
 import { quote, QuoteError, type Coupon, type PaymentMethod, type Quote } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { getConsent } from "@/lib/consent";
+import { HONEYPOT_FIELD } from "@/lib/honeypot";
 import { visitId } from "@/lib/visitors/tracker";
 import { checkoutSchema, fieldErrors, type CheckoutInput } from "@/lib/validation";
 import { readAttribution } from "../analytics/attribution";
@@ -66,6 +67,18 @@ import { useCart, type CartLine } from "../cart/cart-context";
 import { fetchDelivery, PINCODE_KEY } from "../product/delivery-check";
 import { PackThumb } from "../product/pack-thumb";
 
+/** The inputs a customer can see and correct. */
+const VISIBLE_FIELDS = new Set([
+  "name",
+  "phone",
+  "email",
+  "pincode",
+  "city",
+  "state",
+  "address1",
+  "address2",
+  "landmark",
+]);
 const UNSERVICEABLE = "Sorry, our couriers don't deliver to this pincode yet.";
 import { useStorefront } from "../storefront-context";
 import { buttonClasses } from "../ui/button";
@@ -358,7 +371,7 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
       city,
       state: state as CheckoutInput["state"],
       pincode: text("pincode"),
-      company: text("company"),
+      [HONEYPOT_FIELD]: text(HONEYPOT_FIELD),
       attribution: { ...readAttribution(), consent: getConsent() === "granted" ? "granted" : "denied" },
       visitId: visitId(),
     };
@@ -367,8 +380,18 @@ export function CheckoutForm({ onlinePayments, recoveryCalls }: { onlinePayments
     if (!local.success) {
       const errs = fieldErrors(local.error);
       setErrors(errs);
-      setFormError("Please check the highlighted fields.");
-      focusFirstError(errs);
+      if (Object.keys(errs).some((k) => VISIBLE_FIELDS.has(k))) {
+        setFormError("Please check the highlighted fields.");
+        focusFirstError(errs);
+        return;
+      }
+      // Nothing on screen is wrong, so don't send the customer looking for it. A browser that filled
+      // the hidden field is the likely cause: clear it, and the next press goes through.
+      const trap = formRef.current?.querySelector<HTMLInputElement>(`input[name="${HONEYPOT_FIELD}"]`);
+      if (trap) trap.value = "";
+      setFormError(
+        `Your order didn't go through yet. Please press the button again, or WhatsApp us on ${siteConfig.contact.phoneDisplay}.`,
+      );
       return;
     }
     if (pinCourier?.pin === input.pincode && pinCourier.serviceable === false) {

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 // Skip zod's eval()-based fast path: the site's CSP forbids eval, and probing for it logs a browser issue.
 z.config({ jitless: true });
+import { HONEYPOT_FIELD } from "./honeypot";
 import { INDIAN_STATES, normalizeIndianMobile } from "./india";
 import { commerce } from "@/config/products";
 
@@ -77,7 +78,7 @@ export const checkoutSchema = z.object({
     .trim()
     .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit pincode"),
   /** Honeypot. Real users never see or fill this field. */
-  company: z.string().max(0, "Invalid submission").optional(),
+  [HONEYPOT_FIELD]: z.string().max(0, "Invalid submission").optional(),
   attribution: z
     .object({
       utmSource: attributionValue,
@@ -93,9 +94,11 @@ export const checkoutSchema = z.object({
       gaClientId: attributionValue,
       gaSessionId: attributionValue,
     })
-    .optional(),
+    .optional()
+    // Reporting only, and the customer can't see or fix it: drop a bad value, never refuse the order.
+    .catch(undefined),
   /** The browser's visit id (src/lib/visitors), to link the order to its visit. */
-  visitId: z.uuid().optional(),
+  visitId: z.uuid().optional().catch(undefined),
 });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
@@ -125,7 +128,7 @@ export const contactSchema = z.object({
     .optional()
     .transform((v) => (v ? v.toUpperCase() : undefined)),
   message: trimmed(10, 2000, "Message"),
-  company: z.string().max(0, "Invalid submission").optional(),
+  [HONEYPOT_FIELD]: z.string().max(0, "Invalid submission").optional(),
 });
 
 export type ContactData = z.output<typeof contactSchema>;
