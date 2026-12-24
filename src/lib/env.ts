@@ -47,6 +47,35 @@ export function shiprocketConfig() {
 }
 
 /**
+ * Shipyaari seller login (app.shipyaari.com). Its API has no saved pickup
+ * locations, so the pickup contact and address are sent with every order and
+ * live here. `missing` names whatever still has to be set; nothing is sent
+ * until it is empty. Orders go by themselves on the live site only, unless
+ * SHIPYAARI_SYNC_ORDERS=1 (or =0 to stop it there).
+ */
+export function shipyaariConfig() {
+  const email = read("SHIPYAARI_EMAIL");
+  const password = read("SHIPYAARI_PASSWORD");
+  if (!email || !password) return null;
+  const pickup = {
+    name: read("SHIPYAARI_PICKUP_NAME") ?? "",
+    phone: (read("SHIPYAARI_PICKUP_PHONE") ?? "").replace(/[\s-]/g, "").replace(/^(\+91|0)/, ""),
+    address: read("SHIPYAARI_PICKUP_ADDRESS") ?? "",
+    pincode: read("SHIPYAARI_PICKUP_PINCODE") ?? "",
+  };
+  const missing = [
+    !pickup.name && "SHIPYAARI_PICKUP_NAME",
+    !/^[6-9]\d{9}$/.test(pickup.phone) && "SHIPYAARI_PICKUP_PHONE",
+    !pickup.address && "SHIPYAARI_PICKUP_ADDRESS",
+    !/^[1-9]\d{5}$/.test(pickup.pincode) && "SHIPYAARI_PICKUP_PINCODE",
+  ].filter((name): name is string => Boolean(name));
+  const sync = read("SHIPYAARI_SYNC_ORDERS");
+  const syncOrders = !missing.length && (sync === "1" || (sync !== "0" && process.env.VERCEL_ENV === "production"));
+  const apiUrl = (read("SHIPYAARI_API_URL") ?? "https://api-seller.shipyaari.com").replace(/\/+$/, "");
+  return { email, password, pickup, missing, syncOrders, apiUrl };
+}
+
+/**
  * Firebase Cloud Messaging for the Hello Tidy admin app (new-order "cha-ching").
  * From a service account key (Firebase console → Project settings → Service
  * accounts → Generate new private key). The private key may be pasted with

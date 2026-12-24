@@ -5,8 +5,10 @@ import { getDb } from "../db";
 import { mailerCampaigns, mailerContacts, mailerSends, mailerSuppressions } from "../db/schema";
 import { mailerConfig } from "../env";
 import { customFieldKeys, parseAudience, tagCounts } from "./audience";
+import { SAMPLE_VARS } from "./merge";
+import { renderEmail, type RenderedEmail } from "./render";
 import { sentTodayCount } from "./runner";
-import { getMailerSettings, mailerBrand, mailerEnvStatus, mailerFooter } from "./settings";
+import { getMailerSettings, mailerBrand, mailerEnvStatus, mailerFooter, type MailerSettingsView } from "./settings";
 import { capSchedule, capToday } from "./warmup";
 
 /** Read side of /admin/mailer. The pages check the owner before calling these. */
@@ -37,6 +39,22 @@ export async function getCampaign(id: string) {
   const db = await getDb();
   const [row] = await db.select().from(mailerCampaigns).where(eq(mailerCampaigns.id, id)).limit(1);
   return row ? { ...row, audience: parseAudience(row.audience) } : null;
+}
+
+/** The email as sent, filled in with sample values (each person sees their own name and fields). */
+export async function renderCampaignPreview(
+  c: { subject: string; preheader: string | null; bodyHtml: string },
+  settings?: MailerSettingsView,
+): Promise<RenderedEmail> {
+  return renderEmail({
+    subject: c.subject,
+    preheader: c.preheader,
+    bodyHtml: c.bodyHtml,
+    vars: SAMPLE_VARS,
+    brand: mailerBrand(),
+    footer: mailerFooter(settings ?? (await getMailerSettings())),
+    unsubscribeUrl: "#unsubscribe",
+  });
 }
 
 /** Everything the campaign editor needs besides the campaign itself. */

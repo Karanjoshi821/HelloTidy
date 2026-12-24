@@ -5,9 +5,9 @@ import { gaClientIdFromCookie, gaSessionCookieName, gaSessionIdFromCookie } from
 import { getDb } from "@/lib/db";
 import { orders, visitorEvents, visitorSessions, visitors } from "@/lib/db/schema";
 import { escapeXml, productFeed } from "@/lib/feeds";
-import { placeOrder } from "@/lib/orders/service";
+import { markOrderPaid, placeOrder } from "@/lib/orders/service";
 import { arrivalOf, cleanPath, isPrivatePath } from "@/lib/visitors/attribution";
-import { describeEvent, formatDuration, pageName, sourceLabel } from "@/lib/visitors/format";
+import { describeEvent, formatDuration, orderStep, pageName, sourceLabel } from "@/lib/visitors/format";
 import { placeFromHeaders } from "@/lib/visitors/location";
 import { visitSchema } from "@/lib/visitors/schema";
 import { describeAgent } from "@/lib/visitors/user-agent";
@@ -300,9 +300,42 @@ describe("visitor display helpers", () => {
     expect(describeEvent("add_to_cart", { pack: "pack-25", qty: 2, via: "buy_now" })).toBe(
       "Added to cart: pack-25 × 2 (Buy now)",
     );
+    // An order row exists as soon as Razorpay opens, so its event isn't called an order.
+    expect(describeEvent("order_placed", { order: "HT-ABC234", value: 54900, method: "prepaid" })).toBe(
+      "Opened payment: HT-ABC234",
+    );
+    expect(describeEvent("order_placed", { value: 54900 })).toBe("Opened payment");
+    expect(describeEvent("order_placed", null)).toBe("Opened payment");
+    expect(describeEvent("order_placed", { order: "HT-ABC234", method: "cod" })).toBe(
+      "Placed a Cash on Delivery order: HT-ABC234",
+    );
     expect(formatDuration(5)).toBe("5s");
     expect(formatDuration(125)).toBe("2m 05s");
     expect(formatDuration(3700)).toBe("1h 01m");
+  });
+});
+
+describe("orderStep", () => {
+  const createdAt = new Date("2026-12-24T06:00:00Z");
+  const later = new Date("2026-12-24T06:03:00Z");
+  const base = { orderNumber: "HT-ABC234", total: 54900, createdAt, paidAt: null };
+
+  it("adds nothing until the order is paid", () => {
+    expect(orderStep({ ...base, paymentMethod: "prepaid", confirmedAt: null })).toBeNull();
+  });
+  it("shows when it was paid", () => {
+    expect(orderStep({ ...base, paymentMethod: "prepaid", confirmedAt: later, paidAt: later })).toEqual({
+      label: "Paid ₹549: HT-ABC234",
+      at: later,
+    });
+    // Confirmed as COD first, then paid online: the payment is what counts.
+    expect(orderStep({ ...base, paymentMethod: "prepaid", confirmedAt: createdAt, paidAt: later })?.at).toBe(later);
+  });
+  it("shows a switch to Cash on Delivery, but not an order placed that way", () => {
+    expect(orderStep({ ...base, paymentMethod: "cod", confirmedAt: later })?.label).toBe(
+      "Switched to Cash on Delivery: HT-ABC234",
+    );
+    expect(orderStep({ ...base, paymentMethod: "cod", confirmedAt: createdAt })).toBeNull();
   });
 });
 
@@ -438,6 +471,7 @@ describe("recordVisit", () => {
       orderNumber: order.orderNumber,
       customerId: order.customerId,
       total: order.total,
+      paymentMethod: order.paymentMethod,
       sid: sid2,
       consent: true,
       cookieId: cookieId!,
@@ -487,6 +521,7 @@ describe("recordVisit", () => {
       orderNumber: order.orderNumber,
       customerId: order.customerId,
       total: order.total,
+      paymentMethod: order.paymentMethod,
       sid,
       consent: false,
       cookieId: null,
@@ -498,7 +533,102 @@ describe("recordVisit", () => {
     expect(linked!.visitId).toBe((await sessionFor(sid))!.id);
     expect(linked!.visitorId).toBeNull();
     const events = await db.select().from(visitorEvents).where(eq(visitorEvents.sessionId, linked!.visitId!));
-    expect(events.find((e) => e.type === "order_placed")?.data).toEqual({ value: order.total });
+    expect(events.find((e) => e.type === "order_placed")?.data).toEqual({
+      value: order.total,
+      method: order.paymentMethod,
+    });
+  });
+});
+
+describe("opened payment vs ordered", () => {
+  beforeEach(() => {
+    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_123");
+    vi.stubEnv("RAZORPAY_KEY_SECRET", "secret_abc");
+    return () => vi.unstubAllEnvs();
+  });
+
+  it("counts a visit as ordered only once its order is paid", async () => {
+    const { getTrafficOverview, getVisitorDetail, getVisitorListSummary, listVisitors } =
+      await import("@/lib/visitors/reports");
+    const db = await getDb();
+    // A day and a town of its own, so the rest of the file's visits stay out of the numbers.
+    const from = new Date("2025-02-10T00:00:00+05:30");
+    const range = { from, to: new Date("2025-02-11T00:00:00+05:30"), days: 1 };
+    const at = new Date("2025-02-10T12:00:00+05:30");
+    const town = `Paypur${randomUUID().slice(0, 6)}`;
+
+    async function visit() {
+      const [visitor] = await db
+        .insert(visitors)
+        .values({ firstSeenAt: at, lastSeenAt: at, visitCount: 1, city: town, pageviews: 3, engagedSeconds: 60 })
+        .returning({ id: visitors.id });
+      const [session] = await db
+        .insert(visitorSessions)
+        .values({
+          visitorId: visitor!.id,
+          key: randomUUID(),
+          startedAt: at,
+          lastSeenAt: at,
+          pageviews: 3,
+          engagedSeconds: 60,
+          landingPage: "/",
+        })
+        .returning({ id: visitorSessions.id });
+      return { visitorId: visitor!.id, sessionId: session!.id };
+    }
+    async function openPayment(sessionId: string) {
+      const { order } = await placeOrder(checkout({ paymentMethod: "prepaid" }), ctx);
+      await db.update(orders).set({ visitId: sessionId }).where(eq(orders.id, order.id));
+      return order;
+    }
+
+    await visit(); // looks around
+    const stopped = await visit(); // opens Razorpay and closes it
+    const buyer = await visit(); // pays
+    const unpaid = await openPayment(stopped.sessionId);
+    const paid = await openPayment(buyer.sessionId);
+
+    let report = await getTrafficOverview(range);
+    expect(report.funnel).toMatchObject({ visits: 3, payment: 2, ordered: 0 });
+    expect(report.current).toMatchObject({ payment: 2, ordered: 0, conversionRate: 0 });
+
+    await markOrderPaid({
+      orderId: paid.id,
+      razorpayPaymentId: `pay_${randomUUID().slice(0, 14)}`,
+      amountPaise: paid.total,
+      actor: "razorpay",
+    });
+    report = await getTrafficOverview(range);
+    expect(report.funnel).toMatchObject({ visits: 3, payment: 2, ordered: 1 });
+    expect(report.current).toMatchObject({ payment: 2, ordered: 1, conversionRate: 33.3 });
+    expect(report.sources[0]).toMatchObject({ source: "direct", ordered: 1 });
+    expect(report.landing[0]).toMatchObject({ path: "/", ordered: 1 });
+
+    // Cancelled later: they still bought. The unpaid one never did.
+    await db.update(orders).set({ status: "cancelled" }).where(eq(orders.id, paid.id));
+    await db.update(orders).set({ status: "cancelled" }).where(eq(orders.id, unpaid.id));
+    expect((await getTrafficOverview(range)).funnel).toMatchObject({ payment: 2, ordered: 1 });
+
+    const opened = await listVisitors({ q: town, filter: "payment" });
+    expect(opened.rows.map((r) => [r.id, r.payment, r.bought]).sort()).toEqual(
+      [
+        [stopped.visitorId, true, false],
+        [buyer.visitorId, true, true],
+      ].sort(),
+    );
+    expect((await listVisitors({ q: town, filter: "checkout" })).total).toBe(2);
+    expect((await listVisitors({ q: town, filter: "bought" })).rows.map((r) => r.id)).toEqual([buyer.visitorId]);
+    expect(await getVisitorListSummary((await listVisitors({ q: town })).params)).toMatchObject({
+      visitors: 3,
+      checkout: 2,
+      payment: 2,
+      bought: 1,
+    });
+
+    const [notPaid] = (await getVisitorDetail(stopped.visitorId))!.orders;
+    expect(notPaid).toMatchObject({ orderNumber: unpaid.orderNumber, confirmedAt: null, step: null });
+    const [wasPaid] = (await getVisitorDetail(buyer.visitorId))!.orders;
+    expect(wasPaid!.step?.label).toBe(`Paid ₹${paid.total / 100}: ${paid.orderNumber}`);
   });
 });
 

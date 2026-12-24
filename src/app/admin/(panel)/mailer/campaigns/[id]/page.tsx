@@ -23,12 +23,12 @@ import {
   getCampaignSends,
   getEditorData,
   MAILER_PAGE_SIZE,
+  renderCampaignPreview,
   SEND_FILTERS,
   type SendFilter,
 } from "@/lib/mailer/data";
 import { SAMPLE_VARS, mergeText } from "@/lib/mailer/merge";
-import { renderEmail } from "@/lib/mailer/render";
-import { getMailerSettings, mailerBrand, mailerFooter } from "@/lib/mailer/settings";
+import { getMailerSettings } from "@/lib/mailer/settings";
 import { cn, formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Campaign" };
@@ -78,15 +78,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
   const path = `/admin/mailer/campaigns/${c.id}`;
 
   const [sends, settings] = await Promise.all([getCampaignSends(c.id, { filter, q, page }), getMailerSettings()]);
-  const preview = renderEmail({
-    subject: c.subject,
-    preheader: c.preheader,
-    bodyHtml: c.bodyHtml,
-    vars: SAMPLE_VARS,
-    brand: mailerBrand(),
-    footer: mailerFooter(settings),
-    unsubscribeUrl: "#unsubscribe",
-  });
+  const preview = await renderCampaignPreview(c, settings);
   const done = c.sent + c.failed + c.skipped;
   const pct = (n: number) => (c.sent ? `${Math.round((n / c.sent) * 100)}% of sent` : undefined);
   const audience = c.audience.tags.length ? `Tags: ${c.audience.tags.join(", ")}` : "All contacts";

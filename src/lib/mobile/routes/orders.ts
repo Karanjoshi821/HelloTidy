@@ -10,6 +10,7 @@ import {
   recordRefundAction,
   sendCustomerEmailAction,
   sendToShiprocketAction,
+  sendToShipyaariAction,
   setOrderTagsAction,
   updateContactAction,
   updateNotesAction,
@@ -27,6 +28,8 @@ import { getDb } from "../../db";
 import { packs } from "../../db/schema";
 import { INDIAN_STATES } from "../../india";
 import { getNavCounts } from "../../admin-nav-counts";
+import { signedPreviewPath } from "../../email-preview";
+import { emailConfig, shipyaariConfig } from "../../env";
 import { getHomeStats, getOrderDetail, listAbandonedCheckouts, listOrders } from "../../orders/admin";
 import {
   BULK_ACTIONS,
@@ -39,11 +42,18 @@ import {
 } from "../../orders/labels";
 import { getOrderById, priceLocked } from "../../orders/service";
 import { invoiceBlocker, invoiceFileName } from "../../invoice/invoice";
-import { CUSTOMER_EMAIL_KINDS, CUSTOMER_EMAILS, customerEmailBlocker } from "../../notify/email";
+import { CUSTOMER_EMAILS, customerEmailRows, previewCustomerEmail, type CustomerEmail } from "../../notify/email";
 import { signedInvoicePath } from "../../invoice/response";
 import { adminOrderLimits } from "../../pricing";
 import { getStoreSettings } from "../../settings";
-import { VISITOR_FILTERS, getOrderVisit } from "../../visitors/reports";
+import {
+  VISITOR_CHANNELS,
+  VISITOR_DEVICES,
+  VISITOR_FILTERS,
+  VISITOR_PERIODS,
+  VISITOR_PLACES,
+  getOrderVisit,
+} from "../../visitors/reports";
 import { codVerificationText, generalText, paymentReminderText, shippedText, waLink } from "../../whatsapp-templates";
 import { runAction } from "../actions";
 import { invalid, notFound } from "../http";
@@ -92,6 +102,10 @@ export const orderRoutes: Route[] = [
       states: INDIAN_STATES,
       messageTopics: TOPIC_LABELS,
       visitorFilters: VISITOR_FILTERS,
+      visitorPeriods: VISITOR_PERIODS,
+      visitorChannels: VISITOR_CHANNELS,
+      visitorDevices: VISITOR_DEVICES,
+      visitorPlaces: VISITOR_PLACES,
       auditEntities: AUDIT_ENTITY_LABELS,
     }),
   },
@@ -160,11 +174,19 @@ export const orderRoutes: Route[] = [
         transitions: STATUS_TRANSITIONS[order.status] ?? [],
         whatsapp,
         links: { customerPage: absoluteUrl(`/order/${order.publicToken}`), track: absoluteUrl("/track") },
-        emails: CUSTOMER_EMAIL_KINDS.map((kind) => ({
-          key: kind,
-          label: CUSTOMER_EMAILS[kind],
-          blocked: customerEmailBlocker(order, kind),
-        })),
+        // The same rows as the web's Customer emails card: sent or not, when, and whether it can be sent now.
+        customerEmails: {
+          configured: Boolean(emailConfig()),
+          to: order.email,
+          rows: order.email
+            ? customerEmailRows(order, detail.events).map((row) => ({
+                ...row,
+                subject: previewCustomerEmail({ ...order, items: detail.items }, row.kind).subject,
+              }))
+            : [],
+        },
+        // Off (or half set up) on the server: the app hides its Shipyaari row.
+        shipyaariReady: shipyaariConfig()?.missing.length === 0,
         visit,
       };
     },
@@ -194,6 +216,19 @@ export const orderRoutes: Route[] = [
     path: "orders/:id/email",
     access: "user",
     handler: ({ params, body }) => runAction(sendCustomerEmailAction, { orderId: params.id, kind: body.kind }),
+  },
+  {
+    // A 15-minute link to one email as the customer sees it, opened in the phone's browser.
+    method: "POST",
+    path: "orders/:id/email-link",
+    access: "user",
+    handler: async ({ params, body }) => {
+      const kind = z.enum(Object.keys(CUSTOMER_EMAILS) as [CustomerEmail, ...CustomerEmail[]]).parse(body.kind);
+      const order = await getOrderById(params.id);
+      if (!order) throw notFound("Order");
+      const { path, expiresAt } = signedPreviewPath(`order/${order.id}/${kind}`);
+      return { url: absoluteUrl(path), expiresAt };
+    },
   },
   {
     // A 15-minute link to the invoice PDF: the app opens it in the phone's browser to save or share.
@@ -279,6 +314,13 @@ export const orderRoutes: Route[] = [
     path: "orders/:id/shiprocket",
     access: "user",
     handler: ({ params }) => runAction(sendToShiprocketAction, { orderId: params.id }),
+  },
+  {
+    method: "POST",
+    path: "orders/:id/shipyaari",
+    access: "user",
+    handler: ({ params, body }) =>
+      runAction(sendToShipyaariAction, { orderId: params.id, lastRef: body.lastRef ?? "" }),
   },
   {
     method: "POST",

@@ -97,6 +97,7 @@ export async function placeOrderAction(input: CheckoutInput): Promise<PlaceOrder
         orderNumber: order.orderNumber,
         customerId: order.customerId,
         total: order.total,
+        paymentMethod: order.paymentMethod,
         sid: parsed.data.visitId,
         consent,
         cookieId: jar.get(VISITOR_COOKIE)?.value ?? null,

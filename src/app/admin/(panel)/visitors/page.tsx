@@ -43,6 +43,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
   const includeBots = sp.bots === "1";
   const [report, live] = await Promise.all([getTrafficOverview(range, { includeBots }), getLiveVisitors()]);
   const { current: c, previous: p, funnel } = report;
+  const unpaid = c.payment - c.ordered;
   const today = istYmd(startOfIndianDay(0));
   const botsParam = includeBots ? "&bots=1" : "";
   const period =
@@ -150,7 +151,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
           label="Orders from visits"
           value={n(c.ordered)}
           change={percentChange(c.ordered, p.ordered)}
-          hint="Placed on the website"
+          hint={unpaid > 0 ? `${n(unpaid)} more opened payment but didn't pay` : "Paid, or confirmed COD"}
         />
         <StatCard
           label="Conversion rate"
@@ -169,14 +170,18 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/admin/v
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <Card title="Sales funnel" description="How far visits got. Each step counts visits that reached it.">
+        <Card
+          title="Sales funnel"
+          description="How far visits got. Opened payment: the form was filled in and Razorpay opened. Ordered: paid, or a confirmed Cash on Delivery order."
+        >
           <Funnel
             steps={[
               { label: "Visited the store", value: funnel.visits },
               { label: "Saw the product page", value: funnel.product },
               { label: "Added to cart or Buy now", value: funnel.cart },
               { label: "Reached checkout", value: funnel.checkout },
-              { label: "Placed an order", value: funnel.ordered },
+              { label: "Opened payment", value: funnel.payment },
+              { label: "Ordered", value: funnel.ordered },
             ]}
           />
         </Card>

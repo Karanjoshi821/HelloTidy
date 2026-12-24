@@ -8,6 +8,7 @@ import { alertTelegramMessage, newMessageTelegramMessage, newOrderTelegramMessag
 import type { OrderWithItems } from "./types";
 import { sendOrderWebhook } from "./webhook";
 import { syncOrderToShiprocket } from "../shipping/order-sync";
+import { flagOutdatedDraft, sendOrderToShipyaari } from "../shipping/shipyaari-sync";
 
 /**
  * Fan-out when an order becomes confirmed (COD placed or prepaid paid).
@@ -22,10 +23,21 @@ export async function notifyOrderConfirmed(order: OrderWithItems): Promise<void>
     sendOwnerOrderEmail(order),
     sendPurchaseEvent(order),
     syncOrderToShiprocket(order.id),
+    sendOrderToShipyaari(order.id),
     sendGa4Purchase(order),
     pushNewOrder(order),
   ]);
-  const channels = ["telegram", "webhook", "customer-email", "owner-email", "meta-capi", "shiprocket", "ga4", "app-push"];
+  const channels = [
+    "telegram",
+    "webhook",
+    "customer-email",
+    "owner-email",
+    "meta-capi",
+    "shiprocket",
+    "shipyaari",
+    "ga4",
+    "app-push",
+  ];
   results.forEach((result, i) => {
     if (result.status === "rejected") {
       console.error(`[notify] ${channels[i]} failed for ${order.orderNumber}:`, result.reason);
@@ -52,8 +64,12 @@ export async function notifyPaid(result: PaidResult): Promise<void> {
     // The COD switch already announced this order; only the payment mode changed.
     // Shiprocket still has it as COD, so update it there too.
     await syncOrderToShiprocket(order.id).catch((error) => console.error("[notify] shiprocket update failed:", error));
+    const draft = await flagOutdatedDraft(order.id, "prepaid").catch((error) => {
+      console.error("[notify] shipyaari note failed:", error);
+      return null;
+    });
     return notifyOwnerAlert(
-      `Order ${order.orderNumber} was switched to Cash on Delivery, but the customer's online payment went through. It is now PREPAID, so make sure the courier does not collect cash.`,
+      `Order ${order.orderNumber} was switched to Cash on Delivery, but the customer's online payment went through. It is now PREPAID, so make sure the courier does not collect cash.${draft ? ` ${draft}` : ""}`,
       order.id,
     );
   }

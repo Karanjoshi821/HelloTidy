@@ -49,6 +49,7 @@ import { createManualOrder } from "@/lib/orders/manual";
 import { getOrderById, OrderError, PriceChangedError, recordOrderEvent } from "@/lib/orders/service";
 import { switchToCodSafely } from "@/lib/payments/flow";
 import { cancelOrderOnShiprocket, syncOrderToShiprocket } from "@/lib/shipping/order-sync";
+import { flagOutdatedDraft, sendOrderToShipyaari } from "@/lib/shipping/shipyaari-sync";
 import { RazorpayError } from "@/lib/payments/razorpay";
 import { normalizeTag } from "@/lib/tags";
 
@@ -84,6 +85,7 @@ export async function updateStatusAction(_prev: ActionResult, formData: FormData
   const next = status as (typeof ORDER_STATUSES)[number];
   const from = parsed.data.from as (typeof ORDER_STATUSES)[number];
   if (next === "cancelled" && !reason) return { ok: false, message: "Choose a reason for cancelling." };
+  let draftNote: string | null = null;
   try {
     // Restock is a checkbox on the cancel/return forms; other transitions don't touch stock.
     const effect = await updateOrderStatus(orderId, next, user.email, {
@@ -93,12 +95,25 @@ export async function updateStatusAction(_prev: ActionResult, formData: FormData
     });
     applyStockEffect(effect);
     if (next !== "cancelled" || from !== "pending_payment") after(() => emailStatusChange(orderId, next, user.email));
-    if (next === "cancelled") after(() => cancelOrderOnShiprocket(orderId, user.email));
+    if (next === "cancelled") {
+      after(() => cancelOrderOnShiprocket(orderId, user.email));
+      draftNote = await noteShipyaariDraft(orderId, "cancelled", user.email);
+    }
   } catch (error) {
     return failure(error, "Couldn't update the status.");
   }
   refresh();
-  return { ok: true, message: "Status updated." };
+  return { ok: true, message: ["Status updated.", draftNote].filter(Boolean).join(" ") };
+}
+
+/** Says what to fix by hand in Shipyaari. The change itself is already saved, so a failure here is only logged. */
+async function noteShipyaariDraft(orderId: string, change: "address" | "cancelled", actor: string) {
+  try {
+    return await flagOutdatedDraft(orderId, change, actor);
+  } catch (error) {
+    console.error("[shipyaari] note failed:", error);
+    return null;
+  }
 }
 
 /** For a customer who didn't finish paying online and agreed (on a call) to pay on delivery. */
@@ -267,11 +282,10 @@ export async function updateContactAction(_prev: ActionResult, formData: FormDat
   }
   // Keep Shiprocket's copy of the address in step.
   if (inShiprocket) after(() => syncOrderToShiprocket(orderId, { actor: user.email, manual: true }));
+  const draftNote = await noteShipyaariDraft(orderId, "address", user.email);
   refresh();
-  return {
-    ok: true,
-    message: inShiprocket ? "Customer details saved, and updated in Shiprocket." : "Customer details saved.",
-  };
+  const saved = inShiprocket ? "Customer details saved, and updated in Shiprocket." : "Customer details saved.";
+  return { ok: true, message: [saved, draftNote].filter(Boolean).join(" ") };
 }
 
 /** Sends (or re-sends) one order to Shiprocket from the order page. */
@@ -280,6 +294,22 @@ export async function sendToShiprocketAction(_prev: ActionResult, formData: Form
   const parsed = uuidField.safeParse(formData.get("orderId"));
   if (!parsed.success) return { ok: false, message: "Invalid request." };
   const result = await syncOrderToShiprocket(parsed.data, { actor: user.email, manual: true });
+  refresh();
+  return result;
+}
+
+/**
+ * Sends one order to Shipyaari as a draft. `lastRef` is the draft the page
+ * showed (empty for none), so an old page can't make a second one by mistake.
+ */
+export async function sendToShipyaariAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = z
+    .object({ orderId: uuidField, lastRef: z.string().max(60).optional() })
+    .safeParse(formObject(formData));
+  if (!parsed.success) return { ok: false, message: "Invalid request." };
+  const { orderId, lastRef } = parsed.data;
+  const result = await sendOrderToShipyaari(orderId, { actor: user.email, manual: { lastRef: lastRef || null } });
   refresh();
   return result;
 }

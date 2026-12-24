@@ -166,13 +166,26 @@ export default async function VisitorListPage({ searchParams }: PageProps<"/admi
           href={href({ filter: "checkout", page: undefined })}
         />
         <StatCard
+          label="Opened payment"
+          value={n(s.payment)}
+          hint={
+            s.payment > s.bought ? `${n(s.payment - s.bought)} didn't pay` : `${pct(s.payment, s.visitors)} of visitors`
+          }
+          href={href({ filter: "payment", page: undefined })}
+        />
+        <StatCard
           label="Bought"
           value={n(s.bought)}
           hint={`${pct(s.bought, s.visitors)} conversion`}
           href={href({ filter: "bought", page: undefined })}
         />
-        <StatCard label="From India" value={pct(s.india, s.visitors)} hint={`${n(s.accepted)} accepted cookies`} />
       </div>
+      {s.visitors > 0 && (
+        <p className="text-sm text-muted">
+          {pct(s.india, s.visitors)} from India · {n(s.accepted)} accepted cookies. Bought means paid, or a confirmed
+          Cash on Delivery order.
+        </p>
+      )}
 
       <Card bodyClassName="grid gap-6 md:grid-cols-3">
         <Breakdown
@@ -311,7 +324,8 @@ export default async function VisitorListPage({ searchParams }: PageProps<"/admi
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-bold">{v.customerName ?? `Visitor ${v.id.slice(0, 6)}`}</span>
                       {v.bought && <Badge tone="success">Bought</Badge>}
-                      {!v.bought && v.carted && <Badge tone="sun">Added to cart</Badge>}
+                      {!v.bought && v.payment && <Badge tone="warn">Opened payment</Badge>}
+                      {!v.payment && v.carted && <Badge tone="sun">Added to cart</Badge>}
                       {v.quick && <Badge tone="neutral">Quick exit</Badge>}
                       {v.anonymous ? (
                         <span className="text-xs text-muted">anonymous</span>

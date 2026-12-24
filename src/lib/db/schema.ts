@@ -93,6 +93,13 @@ export const orders = pgTable(
     shiprocketSyncedAt: timestamp("shiprocket_synced_at", { withTimezone: true }),
     /** The last push's error, cleared by the next successful push. */
     shiprocketError: text("shiprocket_error"),
+    /** The order id on the last draft made in Shipyaari (our order number, then -2, -3 for a re-send). */
+    shipyaariRef: text("shipyaari_ref"),
+    shipyaariSyncedAt: timestamp("shipyaari_synced_at", { withTimezone: true }),
+    /** The last send's error, cleared by the next successful send. */
+    shipyaariError: text("shipyaari_error"),
+    /** Set while a send is running, so two clicks can't make two drafts. */
+    shipyaariClaimedAt: timestamp("shipyaari_claimed_at", { withTimezone: true }),
     adminNotes: text("admin_notes"),
 
     /** Used for fraud review and Meta Conversions API matching. */

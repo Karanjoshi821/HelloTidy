@@ -1,3 +1,5 @@
+import { formatPaise } from "../money";
+
 /** Display helpers for Admin → Visitors. Safe in the browser. */
 
 export function formatDuration(totalSeconds: number): string {
@@ -61,7 +63,7 @@ export const EVENT_LABELS: Record<string, string> = {
   pin_check: "Checked a PIN code",
   video_play: "Played a video review",
   whatsapp_click: "Tapped WhatsApp",
-  order_placed: "Placed an order",
+  order_placed: "Opened payment",
   consent: "Accepted cookies",
 };
 
@@ -91,9 +93,35 @@ export function describeEvent(type: string, data: EventData, path?: string | nul
       return `${label} (${d.video ?? "?"})`;
     case "whatsapp_click":
       return `${label} (${d.where ?? "?"})`;
-    case "order_placed":
-      return d.order ? `${label}: ${d.order}` : label;
+    case "order_placed": {
+      // Recorded when the order is created: that's when Razorpay opens. Only a COD order is final by then.
+      const what = d.method === "cod" ? "Placed a Cash on Delivery order" : label;
+      return d.order ? `${what}: ${d.order}` : what;
+    }
     default:
       return label;
   }
+}
+
+type VisitOrder = {
+  orderNumber: string;
+  total: number;
+  paymentMethod: "prepaid" | "cod";
+  createdAt: Date;
+  confirmedAt: Date | null;
+  paidAt: Date | null;
+};
+
+/**
+ * What an order adds to its visit after "Opened payment": it was paid, or
+ * switched to Cash on Delivery. Null while it's unpaid, and for an order placed
+ * as Cash on Delivery from the start (its own event already says so).
+ */
+export function orderStep(order: VisitOrder): { label: string; at: Date } | null {
+  if (!order.confirmedAt) return null;
+  if (order.paymentMethod === "prepaid") {
+    return { label: `Paid ${formatPaise(order.total)}: ${order.orderNumber}`, at: order.paidAt ?? order.confirmedAt };
+  }
+  const placedAsCod = order.confirmedAt.getTime() - order.createdAt.getTime() < 5_000;
+  return placedAsCod ? null : { label: `Switched to Cash on Delivery: ${order.orderNumber}`, at: order.confirmedAt };
 }

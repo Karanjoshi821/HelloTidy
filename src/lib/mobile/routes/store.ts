@@ -19,13 +19,20 @@ import { adminSearch } from "../../admin-search";
 import { getSalesReport } from "../../analytics/reports";
 import { listAudit } from "../../audit";
 import { getStaff, listStaff } from "../../auth/staff";
-import { getPackAdmin, listPacksAdmin } from "../../catalog/admin";
+import { getPackAdmin, listPacksAdmin, listRecentStockMovements } from "../../catalog/admin";
 import { listContactMessages } from "../../contact/service";
 import { getCustomerDetail, listCustomers } from "../../customers/admin";
 import { parseIstRange } from "../../dates";
 import { getDiscountAdmin, listDiscountsAdmin } from "../../discounts/admin";
 import { getStoreSettings } from "../../settings";
-import { getLiveVisitors, getTrafficOverview, getVisitorDetail, listVisitors } from "../../visitors/reports";
+import {
+  getLiveVisitors,
+  getTrafficOverview,
+  getVisitorDetail,
+  getVisitorListSummary,
+  listVisitors,
+  visitorListParams,
+} from "../../visitors/reports";
 import { runAction } from "../actions";
 import { notFound } from "../http";
 import type { Route } from "../router";
@@ -124,6 +131,16 @@ export const storeRoutes: Route[] = [
         reason: body.reason,
         note: body.note ?? "",
       }),
+  },
+  {
+    // Every pack's stock and the latest changes across all of them.
+    method: "GET",
+    path: "stock",
+    access: "user",
+    handler: async () => {
+      const [packs, movements] = await Promise.all([listPacksAdmin(), listRecentStockMovements()]);
+      return { packs, movements: movements.map(({ movement, packName }) => ({ ...movement, packName })) };
+    },
   },
   // ─── Customers ─────────────────────────────────────────────────────────────
   {
@@ -244,7 +261,8 @@ export const storeRoutes: Route[] = [
     access: "owner",
     handler: async ({ query }) => {
       const range = parseIstRange(str(query, "from"), str(query, "to"), 7, 366);
-      const [report, live] = await Promise.all([getTrafficOverview(range), getLiveVisitors()]);
+      const includeBots = query.get("bots") === "1";
+      const [report, live] = await Promise.all([getTrafficOverview(range, { includeBots }), getLiveVisitors()]);
       return { range, report, live };
     },
   },
@@ -256,7 +274,22 @@ export const storeRoutes: Route[] = [
     access: "owner",
     handler: async ({ query }) => {
       const p = page(query);
-      return { ...(await listVisitors({ filter: str(query, "filter"), page: p })), page: p };
+      const choices = {
+        filter: str(query, "filter"),
+        period: str(query, "period"),
+        channel: str(query, "src"),
+        device: str(query, "device"),
+        place: str(query, "place"),
+        hideQuick: str(query, "quick"),
+        q: str(query, "q"),
+        page: p,
+      };
+      // The totals cover the whole list, so only the first page carries them.
+      const [list, summary] = await Promise.all([
+        listVisitors(choices),
+        p === 1 ? getVisitorListSummary(visitorListParams(choices)) : undefined,
+      ]);
+      return { rows: list.rows, total: list.total, pageCount: list.pageCount, page: p, summary };
     },
   },
   {

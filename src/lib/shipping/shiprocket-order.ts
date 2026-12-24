@@ -1,5 +1,6 @@
 import type { OrderWithItems } from "../notify/types";
 import { paiseToRupees } from "../money";
+import { parcelSize, parcelWeightKg } from "./parcel";
 
 /**
  * Builds Shiprocket's "create custom order" body from one of our orders.
@@ -9,17 +10,6 @@ import { paiseToRupees } from "../money";
  * takes off `total_discount`, so the order total it shows (and, for COD, the
  * cash the courier collects) equals our `order.total`.
  */
-
-/**
- * Packed box sizes. Couriers charge for the higher of the weight and the
- * volumetric weight (length x breadth x height / 5000), so the Mega Pack's
- * bigger box is declared: 1.36 kg by volume, which is the 1.5 kg slab.
- */
-export const SHIPPING_BOX_CM = { length: 20, breadth: 15, height: 8 } as const;
-export const MEGA_BOX_CM = { length: 20, breadth: 20, height: 17 } as const;
-const MEGA_PACK_ID = "pack-50";
-/** Used when a pack's weight isn't known. */
-const FALLBACK_PACK_GRAMS = 500;
 
 /** "YYYY-MM-DD HH:mm" in India time. */
 export function shiprocketDate(date: Date): string {
@@ -36,14 +26,6 @@ export function shiprocketDate(date: Date): string {
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
 }
 
-/** Mega Packs stack in one parcel, with any smaller packs in a standard box on top. */
-function parcelSize(items: OrderWithItems["items"]): { length: number; breadth: number; height: number } {
-  const megas = items.reduce((n, i) => (i.packId === MEGA_PACK_ID ? n + i.qty : n), 0);
-  if (!megas) return SHIPPING_BOX_CM;
-  const others = items.some((i) => i.packId !== MEGA_PACK_ID);
-  return { ...MEGA_BOX_CM, height: MEGA_BOX_CM.height * megas + (others ? SHIPPING_BOX_CM.height : 0) };
-}
-
 function splitName(full: string): { first: string; last: string } {
   const words = full.trim().split(/\s+/);
   return { first: words[0] ?? full, last: words.slice(1).join(" ") };
@@ -54,10 +36,6 @@ export function shiprocketOrderPayload(
   opts: { pickupLocation: string; weightGramsByPack: Map<string, number>; fallbackEmail: string },
 ) {
   const { first, last } = splitName(order.customerName);
-  const grams = order.items.reduce(
-    (sum, i) => sum + (opts.weightGramsByPack.get(i.packId) ?? FALLBACK_PACK_GRAMS) * i.qty,
-    0,
-  );
   const address2 = [order.address2, order.landmark ? `Near ${order.landmark}` : null].filter(Boolean).join(", ");
 
   return {
@@ -91,6 +69,6 @@ export function shiprocketOrderPayload(
     total_discount: paiseToRupees(order.discount),
     sub_total: paiseToRupees(order.subtotal),
     ...parcelSize(order.items),
-    weight: Math.max(0.1, Math.round(grams / 10) / 100),
+    weight: parcelWeightKg(order.items, opts.weightGramsByPack),
   };
 }

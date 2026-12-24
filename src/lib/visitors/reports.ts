@@ -20,6 +20,7 @@ import {
 import { addDays, istYmd, startOfIndianDay } from "../dates";
 import { getDb } from "../db";
 import { customers, mailerSends, orders, visitorEvents, visitorSessions, visitors } from "../db/schema";
+import { orderStep } from "./format";
 
 /**
  * Admin → Visitors: traffic overview, live visitors, the visitor list and
@@ -33,8 +34,14 @@ export type Range = { from: Date; to: Date; days: number };
 const s = visitorSessions;
 const e = visitorEvents;
 
-/** Sessions with an order placed in them. */
-const hasOrder = sql<boolean>`exists (select 1 from ${orders} where ${orders.visitId} = ${s.id})`;
+/**
+ * An order row is created the moment Razorpay opens, so a row alone only means
+ * "opened payment". `confirmed_at` is set when the order is real: paid online,
+ * or placed as Cash on Delivery. It stays set if the order is cancelled or
+ * refunded later, because the visitor did buy.
+ */
+const openedPayment = sql<boolean>`exists (select 1 from ${orders} where ${orders.visitId} = ${s.id})`;
+const ordered = sql<boolean>`exists (select 1 from ${orders} where ${orders.visitId} = ${s.id} and ${orders.confirmedAt} is not null)`;
 const sessionEvent = (condition: SQL) =>
   sql<boolean>`exists (select 1 from ${e} where ${e.sessionId} = ${s.id} and ${condition})`;
 const sawProduct = sessionEvent(sql`${e.type} = 'view' and ${e.path} like '/products/%'`);
@@ -42,8 +49,8 @@ const addedToCart = sessionEvent(sql`${e.type} = 'add_to_cart'`);
 const startedCheckout = sessionEvent(
   sql`(${e.type} = 'begin_checkout' or (${e.type} = 'view' and ${e.path} like '/checkout%'))`,
 );
-/** One page, under 10 seconds, no order: GA4's idea of a visit that didn't engage. */
-const bounced = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} < 10 and not ${hasOrder})`;
+/** One page, under 10 seconds, no checkout: GA4's idea of a visit that didn't engage. */
+const bounced = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} < 10 and not ${openedPayment})`;
 /**
  * Likely a bot: one page, not a single second of reading time, no action
  * (PIN check, pack pick, cart...) and no order. Mostly company email filters
@@ -59,8 +66,8 @@ const bounced = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} < 10 a
  * may even pick a pack, so the first test misses them. Seen: the visit starts
  * 8 to 33 seconds after the click.
  */
-const quickBot = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} = 0 and not ${hasOrder} and not ${sessionEvent(sql`${e.type} not in ('view', 'consent')`)})`;
-const mailerScanner = sql<boolean>`(lower(${s.medium}) = 'email' and not ${hasOrder} and exists (select 1 from ${mailerSends} where ${mailerSends.scannedAt} between ${s.startedAt} - interval '2 minutes' and ${s.startedAt} + interval '30 seconds'))`;
+const quickBot = sql<boolean>`(${s.pageviews} <= 1 and ${s.engagedSeconds} = 0 and not ${openedPayment} and not ${sessionEvent(sql`${e.type} not in ('view', 'consent')`)})`;
+const mailerScanner = sql<boolean>`(lower(${s.medium}) = 'email' and not ${openedPayment} and exists (select 1 from ${mailerSends} where ${mailerSends.scannedAt} between ${s.startedAt} - interval '2 minutes' and ${s.startedAt} + interval '30 seconds'))`;
 const likelyBot = sql<boolean>`(${quickBot} or ${mailerScanner})`;
 const pagePath = (column: AnyColumn) => sql<string>`coalesce(split_part(${column}, '?', 1), '/')`;
 const num = (expr: SQL) => sql<number>`${expr}`.mapWith(Number);
@@ -84,7 +91,8 @@ async function totals(range: Range, opts: TrafficOptions = {}) {
       pageviews: num(sql`coalesce(sum(${s.pageviews}), 0)`),
       engaged: num(sql`coalesce(avg(${s.engagedSeconds}), 0)`),
       bounced: num(sql`count(*) filter (where ${bounced})`),
-      ordered: num(sql`count(*) filter (where ${hasOrder})`),
+      payment: num(sql`count(*) filter (where ${openedPayment})`),
+      ordered: num(sql`count(*) filter (where ${ordered})`),
       returning: num(sql`count(*) filter (where not ${s.firstVisit})`),
     })
     .from(s)
@@ -96,6 +104,9 @@ async function totals(range: Range, opts: TrafficOptions = {}) {
     pageviews: row?.pageviews ?? 0,
     avgEngagedSeconds: Math.round(row?.engaged ?? 0),
     bounceRate: visits ? Math.round(((row?.bounced ?? 0) / visits) * 100) : null,
+    /** Visits that opened payment, paid or not. */
+    payment: row?.payment ?? 0,
+    /** Visits with a paid (or Cash on Delivery) order. */
     ordered: row?.ordered ?? 0,
     conversionRate: visits ? Math.round(((row?.ordered ?? 0) / visits) * 1000) / 10 : null,
     returning: row?.returning ?? 0,
@@ -142,7 +153,8 @@ export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}
         product: num(sql`count(*) filter (where ${sawProduct})`),
         cart: num(sql`count(*) filter (where ${addedToCart})`),
         checkout: num(sql`count(*) filter (where ${startedCheckout})`),
-        ordered: num(sql`count(*) filter (where ${hasOrder})`),
+        payment: num(sql`count(*) filter (where ${openedPayment})`),
+        ordered: num(sql`count(*) filter (where ${ordered})`),
       })
       .from(s)
       .where(where),
@@ -163,7 +175,7 @@ export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}
         path: pagePath(s.landingPage),
         visits: count(),
         bounced: num(sql`count(*) filter (where ${bounced})`),
-        ordered: num(sql`count(*) filter (where ${hasOrder})`),
+        ordered: num(sql`count(*) filter (where ${ordered})`),
       })
       .from(s)
       .where(where)
@@ -182,7 +194,7 @@ export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}
         source: sql<string>`coalesce(${s.source}, 'direct')`,
         medium: sql<string>`coalesce(${s.medium}, '')`,
         visits: count(),
-        ordered: num(sql`count(*) filter (where ${hasOrder})`),
+        ordered: num(sql`count(*) filter (where ${ordered})`),
       })
       .from(s)
       .where(where)
@@ -194,7 +206,7 @@ export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}
         source: sql<string>`coalesce(${s.source}, 'direct')`,
         campaign: sql<string>`${s.campaign}`,
         visits: count(),
-        ordered: num(sql`count(*) filter (where ${hasOrder})`),
+        ordered: num(sql`count(*) filter (where ${ordered})`),
       })
       .from(s)
       .where(and(where, sql`${s.campaign} is not null`))
@@ -231,7 +243,7 @@ export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}
       .select({
         label: sql<string>`coalesce(${s.region}, ${s.country}, 'Unknown')`,
         visits: count(),
-        ordered: num(sql`count(*) filter (where ${hasOrder})`),
+        ordered: num(sql`count(*) filter (where ${ordered})`),
       })
       .from(s)
       .where(where)
@@ -297,6 +309,7 @@ export async function getTrafficOverview(range: Range, opts: TrafficOptions = {}
       product: funnel?.product ?? 0,
       cart: funnel?.cart ?? 0,
       checkout: funnel?.checkout ?? 0,
+      payment: funnel?.payment ?? 0,
       ordered: funnel?.ordered ?? 0,
     },
     topPages,
@@ -362,6 +375,7 @@ export const VISITOR_FILTERS = {
   returning: "Returning",
   carted: "Added to cart",
   checkout: "Reached checkout",
+  payment: "Opened payment",
   bought: "Bought",
   accepted: "Accepted cookies",
 } as const;
@@ -408,9 +422,12 @@ const visitorPlace = sql<string>`case
 
 const visitorHas = (type: string) =>
   sql<boolean>`exists (select 1 from ${e} where ${e.visitorId} = ${visitors.id} and ${e.type} = ${type})`;
-const visitorBought = sql<boolean>`exists (select 1 from ${orders} where ${orders.visitorId} = ${visitors.id} or ${orders.visitId} in (select ${s.id} from ${s} where ${s.visitorId} = ${visitors.id}))`;
-/** One page, under 5 seconds, no order: often a bot or a mis-tap. */
-const quickExit = sql<boolean>`(${visitors.pageviews} <= 1 and ${visitors.engagedSeconds} < 5 and not ${visitorBought})`;
+const visitorOrders = sql`(${orders.visitorId} = ${visitors.id} or ${orders.visitId} in (select ${s.id} from ${s} where ${s.visitorId} = ${visitors.id}))`;
+/** Same rule as a visit's: any order row is "opened payment", a confirmed one is "bought". */
+const visitorPayment = sql<boolean>`exists (select 1 from ${orders} where ${visitorOrders})`;
+const visitorBought = sql<boolean>`exists (select 1 from ${orders} where ${visitorOrders} and ${orders.confirmedAt} is not null)`;
+/** One page, under 5 seconds, no checkout: often a bot or a mis-tap. */
+const quickExit = sql<boolean>`(${visitors.pageviews} <= 1 and ${visitors.engagedSeconds} < 5 and not ${visitorPayment})`;
 const engagedVisitor = sql<boolean>`(${visitors.pageviews} > 1 or ${visitors.engagedSeconds} >= 10)`;
 
 export type VisitorListOptions = {
@@ -427,7 +444,7 @@ export type VisitorListOptions = {
 };
 
 const pick = <T extends string>(value: string | undefined, allowed: Record<T, string>): T | undefined =>
-  value && value in allowed ? (value as T) : undefined;
+  value && Object.hasOwn(allowed, value) ? (value as T) : undefined;
 
 /** The list's choices, cleaned: unknown values fall back to "everything". */
 export function visitorListParams(opts: VisitorListOptions) {
@@ -465,7 +482,8 @@ function visitorConditions(p: VisitorListParams): Record<Dimension, SQL | undefi
     all: undefined,
     returning: gt(visitors.visitCount, 1),
     carted: visitorHas("add_to_cart"),
-    checkout: or(visitorHas("begin_checkout"), visitorBought),
+    checkout: or(visitorHas("begin_checkout"), visitorPayment),
+    payment: visitorPayment,
     bought: visitorBought,
     accepted: eq(visitors.anonymous, false),
   };
@@ -535,6 +553,8 @@ export async function listVisitors(opts: VisitorListOptions) {
         country: visitors.country,
         customerName: customers.name,
         bought: visitorBought.mapWith(Boolean),
+        /** Opened payment, whether or not they paid. */
+        payment: visitorPayment.mapWith(Boolean),
         carted: visitorHas("add_to_cart").mapWith(Boolean),
         quick: quickExit.mapWith(Boolean),
       })
@@ -586,7 +606,8 @@ export async function getVisitorListSummary(params: VisitorListParams) {
         accepted: num(sql`count(*) filter (where ${visitors.anonymous} = false)`),
         india: num(sql`count(*) filter (where ${visitors.country} = 'IN')`),
         carted: num(sql`count(*) filter (where ${visitorHas("add_to_cart")})`),
-        checkout: num(sql`count(*) filter (where ${visitorHas("begin_checkout")} or ${visitorBought})`),
+        checkout: num(sql`count(*) filter (where ${visitorHas("begin_checkout")} or ${visitorPayment})`),
+        payment: num(sql`count(*) filter (where ${visitorPayment})`),
         bought: num(sql`count(*) filter (where ${visitorBought})`),
       })
       .from(visitors)
@@ -620,6 +641,7 @@ export async function getVisitorListSummary(params: VisitorListParams) {
     india: totals?.india ?? 0,
     carted: totals?.carted ?? 0,
     checkout: totals?.checkout ?? 0,
+    payment: totals?.payment ?? 0,
     bought: totals?.bought ?? 0,
     channels: tidy(channels),
     devices: tidy(devices),
@@ -664,7 +686,12 @@ export async function getVisitorDetail(id: string) {
         orderNumber: orders.orderNumber,
         total: orders.total,
         status: orders.status,
+        paymentMethod: orders.paymentMethod,
+        paymentStatus: orders.paymentStatus,
         createdAt: orders.createdAt,
+        /** When it was paid, or confirmed as Cash on Delivery. Null: opened payment only. */
+        confirmedAt: orders.confirmedAt,
+        paidAt: orders.paidAt,
         visitId: orders.visitId,
       })
       .from(orders)
@@ -676,7 +703,7 @@ export async function getVisitorDetail(id: string) {
       .orderBy(desc(orders.createdAt)),
   ]);
 
-  return { ...visitor, sessions, events, orders: linkedOrders };
+  return { ...visitor, sessions, events, orders: linkedOrders.map((o) => ({ ...o, step: orderStep(o) })) };
 }
 
 export type VisitorDetail = NonNullable<Awaited<ReturnType<typeof getVisitorDetail>>>;

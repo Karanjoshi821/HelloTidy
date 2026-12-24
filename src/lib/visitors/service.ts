@@ -431,6 +431,7 @@ export async function linkOrderToVisit(input: {
   orderNumber: string;
   customerId: string | null;
   total: number;
+  paymentMethod: "prepaid" | "cod";
   sid: string | undefined;
   consent: boolean;
   cookieId: string | null;
@@ -455,11 +456,13 @@ export async function linkOrderToVisit(input: {
       .update(orders)
       .set({ visitId: visit.id, visitorId: known ? known.id : null })
       .where(eq(orders.id, input.orderId));
+    // Shown as "Opened payment": the order exists now, but it isn't paid yet (see orderStep in format.ts).
+    const what = { value: input.total, method: input.paymentMethod };
     await db.insert(visitorEvents).values({
       visitorId: visitor.id,
       sessionId: visit.id,
       type: "order_placed",
-      data: known ? { order: input.orderNumber, value: input.total } : { value: input.total },
+      data: known ? { order: input.orderNumber, ...what } : what,
     });
     await touch(db, visitor, visit, new Date());
     if (known && input.customerId) {

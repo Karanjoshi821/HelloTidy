@@ -6,8 +6,9 @@ import { StatusBadge } from "@/components/admin/status";
 import { Card, DefinitionList, PageHeader } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/layout";
 import { requireOwner } from "@/lib/auth/dal";
+import { istYmd } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
-import { formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 import { describeEvent, formatDuration, pageName, sourceLabel } from "@/lib/visitors/format";
 import { placeLabel } from "@/lib/visitors/location";
 import { getVisitorDetail } from "@/lib/visitors/reports";
@@ -17,6 +18,10 @@ export const metadata: Metadata = { title: "Visitor" };
 
 /** Internal page: always rendered per request, navigation may block. */
 export const instant = false;
+
+const DOT = { view: "bg-line", action: "bg-brand", sale: "bg-success" };
+const istTime = (at: Date) =>
+  at.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export default async function VisitorPage({ params }: PageProps<"/admin/visitors/[id]">) {
   await requireOwner();
@@ -32,6 +37,8 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
     eventsBySession.set(ev.sessionId, list);
   }
 
+  const bought = orders.some((o) => o.confirmedAt);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -39,7 +46,8 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
         title={customerName ?? `Visitor ${v.id.slice(0, 6)}`}
         badges={
           <>
-            {orders.length > 0 && <Badge tone="success">Bought</Badge>}
+            {bought && <Badge tone="success">Bought</Badge>}
+            {!bought && orders.length > 0 && <Badge tone="warn">Opened payment</Badge>}
             {v.anonymous ? <Badge tone="neutral">Anonymous</Badge> : <Badge tone="brand">Accepted cookies</Badge>}
           </>
         }
@@ -59,7 +67,21 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
           )}
           {sessions.map((session, i) => {
             const list = eventsBySession.get(session.id) ?? [];
-            const order = orders.find((o) => o.visitId === session.id);
+            const visitOrders = orders.filter((o) => o.visitId === session.id);
+            const timeline = [
+              ...list.map((ev) => ({
+                key: ev.id,
+                at: ev.createdAt,
+                text: describeEvent(ev.type, ev.data, ev.path),
+                kind: ev.type === "view" ? ("view" as const) : ("action" as const),
+                seconds: ev.type === "view" ? ev.seconds : 0,
+              })),
+              ...visitOrders.flatMap((o) =>
+                o.step
+                  ? [{ key: `order-${o.id}`, at: o.step.at, text: o.step.label, kind: "sale" as const, seconds: 0 }]
+                  : [],
+              ),
+            ].sort((a, b) => a.at.getTime() - b.at.getTime());
             return (
               <Card
                 key={session.id}
@@ -68,36 +90,31 @@ export default async function VisitorPage({ params }: PageProps<"/admin/visitors
               >
                 {session.referrer && <p className="mb-3 text-xs break-all text-muted">Referrer: {session.referrer}</p>}
                 <ol className="relative space-y-2 border-l-2 border-line pl-4 text-sm">
-                  {list.map((ev) => (
-                    <li key={ev.id} className="relative">
+                  {timeline.map((step) => (
+                    <li key={step.key} className="relative">
                       <span
-                        className={`absolute top-1.5 -left-[1.4rem] size-2.5 rounded-full ${ev.type === "view" ? "bg-line" : ev.type === "order_placed" ? "bg-success" : "bg-brand"}`}
+                        className={cn("absolute top-1.5 -left-[1.4rem] size-2.5 rounded-full", DOT[step.kind])}
                         aria-hidden="true"
                       />
-                      <span className={ev.type === "view" ? "" : "font-semibold"}>
-                        {describeEvent(ev.type, ev.data, ev.path)}
-                      </span>
+                      <span className={step.kind === "view" ? "" : "font-semibold"}>{step.text}</span>
                       <span className="ml-2 text-xs whitespace-nowrap text-muted">
-                        {new Date(ev.createdAt).toLocaleTimeString("en-IN", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          timeZone: "Asia/Kolkata",
-                        })}
-                        {ev.type === "view" && ev.seconds > 0 ? ` · ${formatDuration(ev.seconds)}` : ""}
+                        {/* A payment can arrive on a later day, from a reminder link. */}
+                        {istYmd(step.at) === istYmd(session.startedAt) ? istTime(step.at) : formatDateTime(step.at)}
+                        {step.seconds > 0 ? ` · ${formatDuration(step.seconds)}` : ""}
                       </span>
                     </li>
                   ))}
-                  {list.length === 0 && <li className="text-muted">No pages recorded.</li>}
+                  {timeline.length === 0 && <li className="text-muted">No pages recorded.</li>}
                 </ol>
-                {order && (
-                  <p className="mt-3 text-sm">
-                    Order{" "}
-                    <Link href={`/admin/orders/${order.id}`} className="font-mono font-semibold text-brand underline">
-                      {order.orderNumber}
+                {visitOrders.map((o) => (
+                  <p key={o.id} className="mt-3 text-sm">
+                    {o.confirmedAt ? "Order" : "Opened payment for order"}{" "}
+                    <Link href={`/admin/orders/${o.id}`} className="font-mono font-semibold text-brand underline">
+                      {o.orderNumber}
                     </Link>{" "}
-                    placed in this visit.
+                    {o.confirmedAt ? "placed in this visit." : "but didn't pay."}
                   </p>
-                )}
+                ))}
               </Card>
             );
           })}

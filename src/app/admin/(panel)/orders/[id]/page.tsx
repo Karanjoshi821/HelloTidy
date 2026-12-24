@@ -11,6 +11,7 @@ import {
   updateContactAction,
   updateNotesAction,
   sendToShiprocketAction,
+  sendToShipyaariAction,
   updateShippingAction,
   updateStatusAction,
   verifyCodAction,
@@ -28,7 +29,7 @@ import { absoluteUrl } from "@/config/site";
 import { requireAdmin } from "@/lib/auth/dal";
 import { readCheckoutSettings } from "@/lib/catalog/service";
 import { getDb } from "@/lib/db";
-import { shiprocketConfig } from "@/lib/env";
+import { shiprocketConfig, shipyaariConfig } from "@/lib/env";
 import { INDIAN_STATES } from "@/lib/india";
 import { formatPaise } from "@/lib/money";
 import { CANCEL_REASONS, getOrderDetail, STATUS_LABELS, STATUS_TRANSITIONS } from "@/lib/orders/admin";
@@ -68,6 +69,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
   const canRto = next.includes("rto");
   const open = order.status === "confirmed" || order.status === "processing";
   const shiprocketReady = Boolean(shiprocketConfig()?.pickupLocation);
+  const shipyaari = shipyaariConfig();
   const editable = order.status === "pending_payment" || open;
   const codOpen = order.paymentMethod === "cod" && open;
   const remaining = order.total - order.refundedAmount;
@@ -269,6 +271,49 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                     </a>
                   )}
                 </div>
+              </div>
+            )}
+
+            {shipyaari && order.status !== "pending_payment" && (
+              <div className="mt-5 border-t border-line pt-4 text-sm">
+                <p className="font-semibold">Shipyaari</p>
+                {shipyaari.missing.length ? (
+                  <p className="mt-0.5 text-muted">
+                    Not ready. Add or correct these in Vercel, then redeploy: {shipyaari.missing.join(", ")}.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-0.5 text-muted">
+                      {order.shipyaariRef && order.shipyaariSyncedAt
+                        ? `Draft ${order.shipyaariRef}, sent ${formatDateTime(order.shipyaariSyncedAt)}`
+                        : "Not sent yet."}
+                    </p>
+                    {order.shipyaariError && <p className="mt-1 break-words text-danger">{order.shipyaariError}</p>}
+                    {order.shiprocketOrderId && order.shipyaariRef && order.status !== "cancelled" && (
+                      <p className="mt-1 text-muted">
+                        This order is in Shiprocket too. Book the courier in one of them only, and delete it from the
+                        other.
+                      </p>
+                    )}
+                    {order.status !== "cancelled" && (
+                      <ActionForm
+                        action={sendToShipyaariAction}
+                        className="mt-3"
+                        confirm={
+                          order.shipyaariRef
+                            ? `This makes a new draft in Shipyaari and leaves ${order.shipyaariRef} there. Delete the old one in Shipyaari first. Send again?`
+                            : undefined
+                        }
+                      >
+                        <input type="hidden" name="orderId" value={order.id} />
+                        <input type="hidden" name="lastRef" value={order.shipyaariRef ?? ""} />
+                        <button type="submit" className={buttonClasses("secondary", "sm")}>
+                          {order.shipyaariRef ? "Send again to Shipyaari" : "Send to Shipyaari"}
+                        </button>
+                      </ActionForm>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </Card>
