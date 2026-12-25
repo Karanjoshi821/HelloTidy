@@ -466,7 +466,12 @@ export async function setMailerPausedAction(_prev: ActionResult, formData: FormD
   const paused = z.enum(["true", "false"]).safeParse(formData.get("paused"));
   if (!paused.success) return { ok: false, message: "Invalid request." };
   try {
-    await updateMailerSettings({ paused: paused.data === "true", updatedBy: user.email });
+    await updateMailerSettings({
+      paused: paused.data === "true",
+      // Resuming settles whatever made it pause itself.
+      ...(paused.data === "false" ? { lastRunError: null } : {}),
+      updatedBy: user.email,
+    });
     await audit(
       user.email,
       paused.data === "true" ? "paused" : "resumed",

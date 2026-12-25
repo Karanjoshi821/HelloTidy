@@ -28,6 +28,7 @@ import {
   type SendFilter,
 } from "@/lib/mailer/data";
 import { SAMPLE_VARS, mergeText } from "@/lib/mailer/merge";
+import { MAX_ATTEMPTS } from "@/lib/mailer/runner";
 import { getMailerSettings } from "@/lib/mailer/settings";
 import { cn, formatDateTime } from "@/lib/utils";
 
@@ -187,7 +188,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
                           {s.sentAt
                             ? formatDateTime(s.sentAt)
                             : s.status === "pending" && s.attempts > 0
-                              ? `Retry ${s.attempts + 1} of 3`
+                              ? `Retry ${s.attempts + 1} of ${MAX_ATTEMPTS}`
                               : ""}
                         </span>
                       </span>

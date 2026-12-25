@@ -116,23 +116,22 @@ export async function queueCampaignSends(
 /** Recomputes a campaign's counts from its sends; `waiting` is what's still queued. */
 export async function refreshCampaignCounts(campaignId: string, db?: Executor) {
   const conn = db ?? (await getDb());
-  const [byStatus, [events]] = await Promise.all([
-    conn
-      .select({ status: mailerSends.status, n: count() })
-      .from(mailerSends)
-      .where(eq(mailerSends.campaignId, campaignId))
-      .groupBy(mailerSends.status),
-    conn
-      .select({
-        delivered: count(mailerSends.deliveredAt),
-        bounced: count(mailerSends.bouncedAt),
-        complained: count(mailerSends.complainedAt),
-        opened: count(mailerSends.openedAt),
-        clicked: count(mailerSends.clickedAt),
-      })
-      .from(mailerSends)
-      .where(eq(mailerSends.campaignId, campaignId)),
-  ]);
+  // One after the other: a transaction has a single connection.
+  const byStatus = await conn
+    .select({ status: mailerSends.status, n: count() })
+    .from(mailerSends)
+    .where(eq(mailerSends.campaignId, campaignId))
+    .groupBy(mailerSends.status);
+  const [events] = await conn
+    .select({
+      delivered: count(mailerSends.deliveredAt),
+      bounced: count(mailerSends.bouncedAt),
+      complained: count(mailerSends.complainedAt),
+      opened: count(mailerSends.openedAt),
+      clicked: count(mailerSends.clickedAt),
+    })
+    .from(mailerSends)
+    .where(eq(mailerSends.campaignId, campaignId));
   const n = (s: string) => Number(byStatus.find((b) => b.status === s)?.n ?? 0);
   const counts = {
     total: byStatus.reduce((t, b) => t + Number(b.n), 0),

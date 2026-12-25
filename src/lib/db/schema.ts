@@ -698,8 +698,9 @@ export const mailerSends = pgTable(
     status: text("status").$type<MailerSendStatus>().notNull().default("pending"),
     attempts: integer("attempts").notNull().default(0),
     nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
-    /** Set while a worker run is sending it; a stale claim is put back in the queue. */
+    /** Set while a worker run is sending it. A stale claim (a crash) counts as maybe sent. */
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    /** Also set on a "failed" email that may have been sent: no clear answer came back. */
     sentAt: timestamp("sent_at", { withTimezone: true }),
     /** Brevo's message id, which its webhook events refer to. */
     providerMessageId: text("provider_message_id"),
@@ -754,6 +755,7 @@ export const mailerSettings = pgTable(
     sendHourStart: integer("send_hour_start").notNull().default(10),
     sendHourEnd: integer("send_hour_end").notNull().default(19),
     lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    /** Why the last run failed or stopped early, or why sending paused itself. */
     lastRunError: text("last_run_error"),
     updatedBy: text("updated_by"),
     updatedAt: timestamp("updated_at", { withTimezone: true })

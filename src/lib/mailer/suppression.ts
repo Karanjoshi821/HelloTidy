@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { absoluteUrl } from "@/config/site";
 import { getDb, type Executor } from "../db";
 import { mailerSuppressions, type MailerSuppressionReason } from "../db/schema";
@@ -77,16 +77,6 @@ export async function resubscribe(email: string): Promise<boolean> {
     .where(and(eq(mailerSuppressions.email, email.toLowerCase()), eq(mailerSuppressions.reason, "unsubscribed")))
     .returning({ email: mailerSuppressions.email });
   return rows.length > 0;
-}
-
-export async function suppressedSet(emails: string[], db?: Executor): Promise<Set<string>> {
-  if (emails.length === 0) return new Set();
-  const conn = db ?? (await getDb());
-  const rows = await conn
-    .select({ email: mailerSuppressions.email })
-    .from(mailerSuppressions)
-    .where(inArray(mailerSuppressions.email, emails));
-  return new Set(rows.map((r) => r.email));
 }
 
 export async function suppressionReason(email: string): Promise<MailerSuppressionReason | null> {

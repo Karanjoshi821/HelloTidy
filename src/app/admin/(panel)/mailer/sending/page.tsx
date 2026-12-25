@@ -5,6 +5,7 @@ import { MailerTabs } from "@/components/admin/mailer/mailer-tabs";
 import { adminInput, Card, Notice, PageHeader } from "@/components/admin/ui";
 import { buttonClasses } from "@/components/ui/button";
 import { requireOwner } from "@/lib/auth/dal";
+import { PAUSED_ITSELF } from "@/lib/mailer/auto-pause";
 import { getSendingPage } from "@/lib/mailer/data";
 import { cn, formatDateTime } from "@/lib/utils";
 
@@ -104,7 +105,14 @@ export default async function MailerSendingPage() {
               Worker last ran: {s.lastRunAt ? formatDateTime(s.lastRunAt) : "never"}
               {stale ? ". It should run every 10 minutes; check the crontab." : ""}
             </p>
-            {s.lastRunError && <Notice tone="danger">Last run failed: {s.lastRunError}</Notice>}
+            {s.lastRunError && (
+              <Notice tone="danger">
+                {/* Brevo's answers can hold long links, which would stretch the page on a phone. */}
+                <span className="wrap-anywhere">
+                  {s.lastRunError.startsWith(PAUSED_ITSELF) ? s.lastRunError : `Last run failed: ${s.lastRunError}`}
+                </span>
+              </Notice>
+            )}
             <ActionForm action={setMailerPausedAction}>
               <input type="hidden" name="paused" value={s.paused ? "false" : "true"} />
               <button type="submit" className={buttonClasses(s.paused ? "primary" : "outline", "sm")}>

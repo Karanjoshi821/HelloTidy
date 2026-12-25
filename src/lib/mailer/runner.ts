@@ -1,36 +1,54 @@
 import "server-only";
-import { and, asc, count, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
-import { getDb, type Executor } from "../db";
+import { and, asc, count, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
+import { getDb, type Database, type Executor } from "../db";
 import { mailerCampaigns, mailerSends, mailerSettings, type MailerCampaign } from "../db/schema";
 import { UserError } from "../orders/errors";
 import { refreshCampaignCounts } from "./audience";
-import { sendBrevoEmail, type OutgoingEmail } from "./brevo";
+import { PAUSED_ITSELF, pauseItself, troubleWithLastEmails } from "./auto-pause";
+import { sendBrevoEmail, type OutgoingEmail, type SendProblem } from "./brevo";
 import { startCampaign } from "./campaigns";
 import { contactVars, type MergeVars } from "./merge";
 import { renderEmail } from "./render";
 import { getMailerSettings, mailerBrand, mailerEnvStatus, mailerFooter, type MailerSettingsView } from "./settings";
-import { suppressedSet, unsubscribeOneClickUrl, unsubscribePageUrl } from "./suppression";
+import { unsubscribeOneClickUrl, unsubscribePageUrl } from "./suppression";
 import { allowanceThisRun, capToday, istClock, istDayStartOf, inSendWindow } from "./warmup";
 
 /*
  * The mailer's worker, called every 10 minutes by a crontab on the server
  * (POST /api/cron/mailer). Each run:
- *   1. starts scheduled campaigns whose time has come (queues their sends),
- *   2. puts rows stuck in "sending" for 10 minutes back in the queue,
- *   3. sends, one email at a time, within the warm-up allowance (today's
+ *   1. gives up on an email that a crashed run was sending: it may have gone out,
+ *   2. pauses everything when too many of the last emails went wrong (auto-pause.ts),
+ *   3. starts scheduled campaigns whose time has come (queues their sends),
+ *   4. sends, one email at a time, within the warm-up allowance (today's
  *      limit, the India-time sending window, spread across the day),
- *   4. closes campaigns with nothing left waiting.
- * Rows are claimed with FOR UPDATE SKIP LOCKED, so two overlapping runs never
- * send the same email.
+ *   5. closes campaigns with nothing left waiting.
+ * Nobody gets an email twice: each row is claimed right before it's sent, with
+ * FOR UPDATE SKIP LOCKED, and one that may have gone out is never sent again.
  */
 
-export const MAX_ATTEMPTS = 3;
-const STUCK_MS = 10 * 60_000;
-/** Wait before try 2 and try 3 after a temporary failure. */
-export const BACKOFF_MS = [2 * 60_000, 15 * 60_000];
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+
+/** Tries for one email while Brevo is busy or down. */
+export const MAX_ATTEMPTS = 10;
+/** Wait before try 2, 3, ... 10: a bit over 3 days in all, so an outage doesn't use up the list. */
+export const BACKOFF_MS = [
+  10 * MINUTE,
+  30 * MINUTE,
+  HOUR,
+  2 * HOUR,
+  4 * HOUR,
+  8 * HOUR,
+  16 * HOUR,
+  24 * HOUR,
+  24 * HOUR,
+];
+/** A claim this old belongs to a run that crashed. */
+const STUCK_MS = 10 * MINUTE;
+/** On the row of an email that nobody can say went out or not. */
+export const MAY_HAVE_BEEN_SENT = "May have been sent, so it isn't sent again.";
 /** Stop starting new sends after this long, so the request finishes in time. */
 const BUDGET_MS = 50_000;
-const CLAIM_MAX = 50;
 
 export interface MailerRunSummary {
   configured: boolean;
@@ -40,15 +58,27 @@ export interface MailerRunSummary {
   started: number;
   sent: number;
   failed: number;
+  /** No clear answer, so they may have been sent. */
+  unsure: number;
   retrying: number;
   skipped: number;
   finished: number;
   capToday: number;
   sentToday: number;
   allowedThisRun: number;
+  /** Why it stopped early or paused everything; the Sending page shows it. */
+  problem?: string;
 }
 
-type ClaimedRow = { id: string; email: string; name: string | null; vars: unknown; attempts: number };
+type ClaimedRow = {
+  id: string;
+  email: string;
+  name: string | null;
+  vars: unknown;
+  attempts: number;
+  /** On the do-not-email list by now. */
+  off: boolean;
+};
 
 type CampaignContent = Pick<MailerCampaign, "id" | "subject" | "preheader" | "bodyHtml">;
 
@@ -89,19 +119,22 @@ function rowsOf<T>(result: unknown): T[] {
   return ((result as { rows?: T[] }).rows ?? []) as T[];
 }
 
-async function claim(db: Executor, campaignId: string, limit: number, now: Date): Promise<ClaimedRow[]> {
+/** Takes a campaign's next email off the queue. One at a time, so a crash leaves only one in doubt. */
+async function claimNext(db: Executor, campaignId: string, now: Date): Promise<ClaimedRow | undefined> {
   const at = now.toISOString();
   const result = await db.execute(sql`
     UPDATE mailer_sends SET status = 'sending', claimed_at = ${at}::timestamptz, attempts = attempts + 1
-    WHERE id IN (
+    WHERE id = (
       SELECT id FROM mailer_sends
       WHERE campaign_id = ${campaignId} AND status = 'pending' AND next_attempt_at <= ${at}::timestamptz
       ORDER BY created_at, id
-      LIMIT ${limit}
+      LIMIT 1
       FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, email, name, vars, attempts`);
-  return rowsOf<ClaimedRow>(result).map((r) => ({ ...r, attempts: Number(r.attempts) }));
+    RETURNING id, email, name, vars, attempts,
+      EXISTS (SELECT 1 FROM mailer_suppressions s WHERE s.email = mailer_sends.email) AS off`);
+  const [row] = rowsOf<ClaimedRow>(result);
+  return row && { ...row, attempts: Number(row.attempts) };
 }
 
 /** Emails sent since the start of today, India time. */
@@ -114,16 +147,115 @@ export async function sentTodayCount(now: Date, db?: Executor): Promise<number> 
   return Number(row?.n ?? 0);
 }
 
+/**
+ * Says the worker ran, and what the Sending page shows about it. The reason it
+ * paused itself stays there until someone resumes, whatever any other run says.
+ */
 async function heartbeat(db: Executor, now: Date, error: string | null) {
+  const { paused, lastRunError } = mailerSettings;
   await db
     .update(mailerSettings)
-    .set({ lastRunAt: now, lastRunError: error?.slice(0, 500) ?? null })
+    .set({
+      lastRunAt: now,
+      lastRunError: sql`case when ${paused} and ${lastRunError} like ${`${PAUSED_ITSELF}%`} then ${lastRunError}
+        else ${error?.slice(0, 500) ?? null} end`,
+    })
     .where(eq(mailerSettings.id, "global"));
 }
 
 /** Records a failed run, so the Sending page shows it. */
 export async function recordRunError(error: string): Promise<void> {
   await heartbeat(await getDb(), new Date(), error);
+}
+
+/** The database's own words: drizzle's message is the whole query with its values. */
+function reasonOf(error: unknown): string {
+  const e = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  return e instanceof Error ? e.message : String(e);
+}
+
+/**
+ * Sends what's due, oldest campaign first, until the run's allowance or time
+ * is used up. Stops at the first problem that isn't about one email, and
+ * returns it.
+ */
+async function sendDue(
+  db: Database,
+  settings: MailerSettingsView,
+  now: Date,
+  summary: MailerRunSummary,
+): Promise<{ problem: SendProblem; error: string } | null> {
+  const begin = Date.now();
+  let left = summary.allowedThisRun;
+  const live = await db
+    .select()
+    .from(mailerCampaigns)
+    .where(eq(mailerCampaigns.status, "sending"))
+    .orderBy(asc(mailerCampaigns.startedAt));
+  for (const campaign of live) {
+    while (left > 0 && Date.now() - begin < BUDGET_MS) {
+      const row = await claimNext(db, campaign.id, now);
+      if (!row) break;
+      const settle = (patch: Partial<typeof mailerSends.$inferInsert>) =>
+        db
+          .update(mailerSends)
+          .set({ claimedAt: null, ...patch })
+          .where(eq(mailerSends.id, row.id));
+
+      // Someone may have unsubscribed since the campaign was queued.
+      if (row.off) {
+        await settle({ status: "skipped", error: "Unsubscribed before it was sent" });
+        summary.skipped++;
+        continue;
+      }
+
+      const vars =
+        row.vars && typeof row.vars === "object"
+          ? (row.vars as MergeVars)
+          : contactVars({ email: row.email, name: row.name });
+      const outcome = await sendBrevoEmail(buildEmail(campaign, settings, row, vars));
+      left--;
+      if (outcome.ok) {
+        await settle({ status: "sent", providerMessageId: outcome.id, sentAt: now, error: null });
+        summary.sent++;
+        summary.sentToday++;
+        if (!settings.warmupStartedOn) {
+          // The warm-up starts with the first email that goes out.
+          settings.warmupStartedOn = istClock(now).ymd;
+          await db
+            .update(mailerSettings)
+            .set({ warmupStartedOn: settings.warmupStartedOn })
+            .where(and(eq(mailerSettings.id, "global"), isNull(mailerSettings.warmupStartedOn)));
+        }
+        continue;
+      }
+
+      const { problem, error } = outcome;
+      if (problem === "refused") {
+        await settle({ status: "failed", error });
+        summary.failed++;
+        continue;
+      }
+      if (problem === "unsure") {
+        // The time of sending makes it count in today's limit and in the auto-pause.
+        await settle({ status: "failed", error: `${MAY_HAVE_BEEN_SENT} ${error}.`, sentAt: now });
+        summary.unsure++;
+        summary.sentToday++;
+      } else if (problem === "account") {
+        // Not this email's fault: it keeps its place and all its tries.
+        await settle({ status: "pending", error, attempts: row.attempts - 1 });
+      } else if (row.attempts < MAX_ATTEMPTS) {
+        const wait = BACKOFF_MS[row.attempts - 1];
+        await settle({ status: "pending", error, nextAttemptAt: new Date(now.getTime() + wait) });
+        summary.retrying++;
+      } else {
+        await settle({ status: "failed", error });
+        summary.failed++;
+      }
+      return { problem, error };
+    }
+  }
+  return null;
 }
 
 export async function runMailer(now = new Date()): Promise<MailerRunSummary> {
@@ -137,6 +269,7 @@ export async function runMailer(now = new Date()): Promise<MailerRunSummary> {
     started: 0,
     sent: 0,
     failed: 0,
+    unsure: 0,
     retrying: 0,
     skipped: 0,
     finished: 0,
@@ -156,113 +289,68 @@ export async function runMailer(now = new Date()): Promise<MailerRunSummary> {
     return summary;
   }
 
-  // 1. Scheduled campaigns whose time has come.
+  // 1. An email a crashed run was sending may have gone out.
+  const inDoubt = await db
+    .update(mailerSends)
+    .set({
+      status: "failed",
+      error: `${MAY_HAVE_BEEN_SENT} The run stopped while it was being sent.`,
+      sentAt: sql`${mailerSends.claimedAt}`,
+      claimedAt: null,
+    })
+    .where(and(eq(mailerSends.status, "sending"), lt(mailerSends.claimedAt, new Date(now.getTime() - STUCK_MS))))
+    .returning({ id: mailerSends.id });
+  summary.unsure += inDoubt.length;
+
+  // 2. Too many bounces, spam reports or missing answers: stop before anything else goes out.
+  const trouble = await troubleWithLastEmails(db);
+  if (trouble) {
+    summary.paused = true;
+    summary.problem = await pauseItself(db, trouble);
+    summary.sentToday = await sentTodayCount(now, db);
+    await heartbeat(db, now, null);
+    return summary;
+  }
+
+  // 3. Scheduled campaigns whose time has come.
   const due = await db
-    .select({ id: mailerCampaigns.id })
+    .select({ id: mailerCampaigns.id, name: mailerCampaigns.name })
     .from(mailerCampaigns)
     .where(and(eq(mailerCampaigns.status, "scheduled"), lte(mailerCampaigns.scheduledAt, now)));
   for (const c of due) {
     try {
       if (await startCampaign(c.id, { now, fromStatus: ["scheduled"] })) summary.started++;
     } catch (error) {
-      if (!(error instanceof UserError)) throw error;
-      // Not sendable any more (e.g. emptied): back to draft so the owner sees it.
-      await db
-        .update(mailerCampaigns)
-        .set({ status: "draft", scheduledAt: null })
-        .where(and(eq(mailerCampaigns.id, c.id), eq(mailerCampaigns.status, "scheduled")));
-    }
-  }
-
-  // 2. Rows a crashed run left in "sending" go back in the queue.
-  await db
-    .update(mailerSends)
-    .set({ status: "pending", claimedAt: null })
-    .where(and(eq(mailerSends.status, "sending"), lt(mailerSends.claimedAt, new Date(now.getTime() - STUCK_MS))));
-
-  // 3. Send within today's allowance, oldest campaign first.
-  summary.sentToday = await sentTodayCount(now, db);
-  let allowance = allowanceThisRun(settings, now, summary.sentToday);
-  summary.allowedThisRun = allowance;
-  const begin = Date.now();
-  if (allowance > 0) {
-    const live = await db
-      .select()
-      .from(mailerCampaigns)
-      .where(eq(mailerCampaigns.status, "sending"))
-      .orderBy(asc(mailerCampaigns.startedAt));
-    for (const campaign of live) {
-      while (allowance > 0 && Date.now() - begin < BUDGET_MS) {
-        const rows = await claim(db, campaign.id, Math.min(allowance, CLAIM_MAX), now);
-        if (rows.length === 0) break;
-        if (!settings.warmupStartedOn) {
-          // The warm-up starts with the first email that goes out.
-          const ymd = istClock(now).ymd;
-          await db
-            .update(mailerSettings)
-            .set({ warmupStartedOn: ymd })
-            .where(and(eq(mailerSettings.id, "global"), isNull(mailerSettings.warmupStartedOn)));
-          settings.warmupStartedOn = ymd;
-        }
-        // Someone may have unsubscribed since the campaign was queued.
-        const off = await suppressedSet(
-          rows.map((r) => r.email),
-          db,
-        );
-        const skip = rows.filter((r) => off.has(r.email));
-        if (skip.length) {
-          await db
-            .update(mailerSends)
-            .set({ status: "skipped", error: "Unsubscribed before it was sent", claimedAt: null })
-            .where(
-              inArray(
-                mailerSends.id,
-                skip.map((r) => r.id),
-              ),
-            );
-          summary.skipped += skip.length;
-        }
-        for (const r of rows) {
-          if (off.has(r.email)) continue;
-          const vars =
-            r.vars && typeof r.vars === "object"
-              ? (r.vars as MergeVars)
-              : contactVars({ email: r.email, name: r.name });
-          const outcome = await sendBrevoEmail(buildEmail(campaign, settings, { email: r.email, name: r.name }, vars));
-          allowance--;
-          if (outcome.ok) {
-            summary.sent++;
-            await db
-              .update(mailerSends)
-              .set({ status: "sent", providerMessageId: outcome.id, sentAt: now, error: null, claimedAt: null })
-              .where(eq(mailerSends.id, r.id));
-          } else if (outcome.transient && r.attempts < MAX_ATTEMPTS) {
-            summary.retrying++;
-            const wait = BACKOFF_MS[Math.min(r.attempts - 1, BACKOFF_MS.length - 1)];
-            await db
-              .update(mailerSends)
-              .set({
-                status: "pending",
-                error: outcome.error,
-                claimedAt: null,
-                nextAttemptAt: new Date(now.getTime() + wait),
-              })
-              .where(eq(mailerSends.id, r.id));
-          } else {
-            summary.failed++;
-            await db
-              .update(mailerSends)
-              .set({ status: "failed", error: outcome.error, claimedAt: null })
-              .where(eq(mailerSends.id, r.id));
-          }
-        }
+      if (error instanceof UserError) {
+        // Not sendable any more (e.g. emptied): back to draft so the owner sees it.
+        await db
+          .update(mailerCampaigns)
+          .set({ status: "draft", scheduledAt: null })
+          .where(and(eq(mailerCampaigns.id, c.id), eq(mailerCampaigns.status, "scheduled")));
+        continue;
       }
-      if (allowance <= 0 || Date.now() - begin >= BUDGET_MS) break;
+      // Nothing was queued and it's still scheduled, so the next run tries again. The others carry on.
+      summary.problem = `"${c.name}" couldn't start, so it's tried again in 10 minutes. ${reasonOf(error)}`;
+      console.error(`[mailer] ${summary.problem}`);
     }
   }
-  summary.sentToday += summary.sent;
 
-  // 4. Close campaigns with nothing left waiting.
+  // 4. Send within today's allowance.
+  summary.sentToday = await sentTodayCount(now, db);
+  summary.allowedThisRun = allowanceThisRun(settings, now, summary.sentToday);
+  const stopped = summary.allowedThisRun > 0 ? await sendDue(db, settings, now, summary) : null;
+  if (stopped?.problem === "account") {
+    summary.paused = true;
+    summary.problem = await pauseItself(
+      db,
+      // On one line and long enough for the link in it: the phone alert stops at a line break.
+      `Brevo refused to send (${stopped.error.replace(/\s+/g, " ").slice(0, 300)}). The waiting emails are still in the queue.`,
+    );
+  } else if (stopped) {
+    summary.problem = stopped.error;
+  }
+
+  // 5. Close campaigns with nothing left waiting.
   const open = await db
     .select({ id: mailerCampaigns.id })
     .from(mailerCampaigns)
@@ -278,7 +366,8 @@ export async function runMailer(now = new Date()): Promise<MailerRunSummary> {
     summary.finished += closed.length;
   }
 
-  await heartbeat(db, now, null);
+  // Pausing has already put its reason on the Sending page.
+  await heartbeat(db, now, summary.paused ? null : (summary.problem ?? null));
   return summary;
 }
 

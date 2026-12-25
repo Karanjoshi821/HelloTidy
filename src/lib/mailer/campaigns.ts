@@ -17,7 +17,8 @@ export function assertReady(c: MailerCampaign | undefined): asserts c is MailerC
 
 /**
  * Starts sending: the status change is the claim (only the call that flips
- * draft/scheduled to sending queues the rows), then one row per person.
+ * draft/scheduled to sending queues the rows), then one row per person. All in
+ * one transaction, so a failure halfway leaves the campaign as it was.
  * `expected` is the number the owner confirmed; if the audience changed since,
  * nothing starts.
  */
@@ -37,20 +38,22 @@ export async function startCampaign(
       throw new UserError(`The audience is now ${reachable} people. Check it and confirm again.`);
     }
   }
-  const flipped = await db
-    .update(mailerCampaigns)
-    .set({ status: "sending", startedAt: now, scheduledAt: null })
-    .where(
-      and(
-        eq(mailerCampaigns.id, campaignId),
-        inArray(mailerCampaigns.status, opts.fromStatus ?? ["draft", "scheduled"]),
-      ),
-    )
-    .returning({ id: mailerCampaigns.id });
-  if (flipped.length !== 1) return null;
-  const q = await queueCampaignSends(campaignId, audience, now, db);
-  await refreshCampaignCounts(campaignId, db);
-  return q;
+  return db.transaction(async (tx) => {
+    const flipped = await tx
+      .update(mailerCampaigns)
+      .set({ status: "sending", startedAt: now, scheduledAt: null })
+      .where(
+        and(
+          eq(mailerCampaigns.id, campaignId),
+          inArray(mailerCampaigns.status, opts.fromStatus ?? ["draft", "scheduled"]),
+        ),
+      )
+      .returning({ id: mailerCampaigns.id });
+    if (flipped.length !== 1) return null;
+    const q = await queueCampaignSends(campaignId, audience, now, tx);
+    await refreshCampaignCounts(campaignId, tx);
+    return q;
+  });
 }
 
 /** Stops a campaign that's sending: whatever hasn't gone out yet is skipped. */
