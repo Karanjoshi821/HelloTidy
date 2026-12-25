@@ -1,5 +1,6 @@
 import type { OrderWithItems } from "../notify/types";
 import { paiseToRupees } from "../money";
+import { courierLandmark } from "./landmark";
 import { packBox, packWeightKg, parcelSize, parcelWeightKg } from "./parcel";
 
 /**
@@ -31,7 +32,7 @@ export function shipyaariDraftPayload(
   const address = [
     order.address1,
     order.address2,
-    order.landmark ? `Near ${order.landmark}` : null,
+    courierLandmark(order.landmark),
     order.city,
     `${order.state} ${order.pincode}`,
   ];

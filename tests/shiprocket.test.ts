@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { courierDeliveryRange } from "@/lib/delivery";
 import type { OrderWithItems } from "@/lib/notify/types";
+import { courierLandmark } from "@/lib/shipping/landmark";
 import { summariseCouriers } from "@/lib/shipping/shiprocket";
 import { shiprocketDate, shiprocketOrderPayload } from "@/lib/shipping/shiprocket-order";
 
@@ -32,6 +33,36 @@ describe("summariseCouriers", () => {
 describe("delivery range", () => {
   it("adds our 1–2 day dispatch and a day's margin to the courier's days", () => {
     expect(courierDeliveryRange(4)).toEqual({ min: 5, max: 7 });
+  });
+});
+
+describe("courierLandmark", () => {
+  it("adds Near to a bare name only, since customers often type where it is", () => {
+    expect(courierLandmark("City Hospital")).toBe("Near City Hospital");
+    for (const typed of [
+      "Near City Hospital",
+      "near city hospital",
+      "Nearby City Hospital",
+      "Nr. City Hospital",
+      "Opp. Bus Stand",
+      "Opposite City Mall",
+      "Behind Town Hall",
+      "Back side of Town Hall",
+      "Beside the bakery",
+      "Next to the ATM",
+      "In front of the temple",
+    ])
+      expect(courierLandmark(typed)).toBe(typed);
+  });
+
+  it("isn't fooled by names that start with the same letters", () => {
+    for (const name of ["Nearbuy Store", "Oppo Showroom", "NRI Colony", "Next Showroom"])
+      expect(courierLandmark(name)).toBe(`Near ${name}`);
+  });
+
+  it("adds nothing when there is no landmark", () => {
+    expect(courierLandmark(null)).toBeNull();
+    expect(courierLandmark("")).toBeNull();
   });
 });
 
@@ -87,6 +118,14 @@ describe("shiprocketOrderPayload", () => {
       breadth: 15,
       height: 8,
     });
+  });
+
+  it("doesn't say Near twice when the customer typed it", () => {
+    const typed = shiprocketOrderPayload(
+      { ...order, landmark: "near City Hospital" },
+      { pickupLocation: "warehouse", weightGramsByPack: new Map(), fallbackEmail: "support@hellotidy.in" },
+    );
+    expect(typed.billing_address_2).toBe("MG Road, near City Hospital");
   });
 
   it("declares the Mega Pack's bigger box, stacked when there is more in the parcel", () => {

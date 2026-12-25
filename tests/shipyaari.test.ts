@@ -102,6 +102,13 @@ describe("shipyaariDraftPayload", () => {
     });
   });
 
+  it("doesn't say Near twice when the customer typed it", () => {
+    const typed = shipyaariDraftPayload({ ...order, landmark: "near City Hospital" }, opts);
+    expect(typed.deliveryDetails.fullAddress).toBe(
+      "Flat 12, Shanti Apartments, MG Road, near City Hospital, Pune, Maharashtra 411001",
+    );
+  });
+
   it("collects cash only on COD orders, and always our own total", () => {
     const cod = (o: OrderWithItems) => shipyaariDraftPayload(o, opts).boxInfo[0]!.codInfo;
     expect(cod(order)).toEqual({ isCod: false, collectableAmount: 0, invoiceValue: 998 });

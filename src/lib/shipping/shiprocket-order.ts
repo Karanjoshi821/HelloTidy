@@ -1,5 +1,6 @@
 import type { OrderWithItems } from "../notify/types";
 import { paiseToRupees } from "../money";
+import { courierLandmark } from "./landmark";
 import { parcelSize, parcelWeightKg } from "./parcel";
 
 /**
@@ -36,7 +37,7 @@ export function shiprocketOrderPayload(
   opts: { pickupLocation: string; weightGramsByPack: Map<string, number>; fallbackEmail: string },
 ) {
   const { first, last } = splitName(order.customerName);
-  const address2 = [order.address2, order.landmark ? `Near ${order.landmark}` : null].filter(Boolean).join(", ");
+  const address2 = [order.address2, courierLandmark(order.landmark)].filter(Boolean).join(", ");
 
   return {
     order_id: order.orderNumber,
